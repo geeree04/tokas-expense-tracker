@@ -13,9 +13,12 @@ import io.github.geeree04.tokas.engine.inbox.Match
 import io.github.geeree04.tokas.engine.inbox.Matcher
 import io.github.geeree04.tokas.engine.receipt.PaymentNotice
 import io.github.geeree04.tokas.engine.receipt.PaymentText
+import io.github.geeree04.tokas.engine.receipt.Statement
 import io.github.geeree04.tokas.engine.receipt.TextLine
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.parts.title
+import io.github.geeree04.tokas.screens.statement.PdfReader
+import io.github.geeree04.tokas.screens.statement.PdfText
 import io.github.geeree04.tokas.store.StoreException
 import io.github.geeree04.tokas.store.TokasStore
 import java.time.Clock
@@ -24,6 +27,7 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +44,7 @@ import kotlinx.coroutines.launch
  */
 class TokasModel(
     private val clock: Clock = Clock.systemUTC(),
+    private val pdfs: PdfReader = PdfReader { _, _ -> PdfText.Unreadable },
     private val openStore: () -> TokasStore,
 ) {
     sealed interface State {
@@ -62,6 +67,8 @@ class TokasModel(
             val readIds: Set<UUID> = emptySet(),
             /** What the app read by itself, newest payment first. It counts nowhere yet. */
             val waiting: List<Waiting> = emptyList(),
+            /** A PDF that waits for its password. */
+            val locked: LockedPdf? = null,
             /** What was just deleted and can still be brought back. */
             val removed: Removed? = null,
             /** What came out of reading something in; null once it has been shown. */
@@ -80,7 +87,14 @@ class TokasModel(
      */
     class Notice(val app: String, val title: String, val text: String, val at: Instant)
 
-    enum class Found { READING, NEW, KNOWN, NOTHING }
+    /** @param wasWrong a password was tried and did not fit */
+    class LockedPdf internal constructor(
+        val wasWrong: Boolean,
+        internal val file: ByteArray,
+        internal val otherwise: () -> Unit,
+    )
+
+    enum class Found { READING, NEW, KNOWN, NOTHING, NOT_ADDING_UP }
 
     class Removed internal constructor(
         val title: String,
@@ -213,12 +227,63 @@ class TokasModel(
         }
     }
 
+    /**
+     * A bank statement, or another PDF with a payment.
+     *
+     * @param otherwise when it holds no text about a payment. It may be a picture.
+     */
+    fun readPdf(
+        file: ByteArray,
+        password: String = "",
+        otherwise: () -> Unit = { readPayment(null) },
+    ) {
+        startReading()
+        // Not on the disk thread: a long statement takes a while, and saving should not wait.
+        scope.launch(Dispatchers.IO) {
+            when (val text = pdfs.read(file, password)) {
+                PdfText.Locked -> ask(LockedPdf(password.isNotEmpty(), file, otherwise))
+                PdfText.Unreadable -> otherwise()
+                is PdfText.Pages -> readPages(text.pages, otherwise)
+            }
+        }
+    }
+
+    fun unlock(pdf: LockedPdf, password: String) {
+        ask(null)
+        readPdf(pdf.file, password, pdf.otherwise)
+    }
+
+    fun leaveLocked() = ask(null)
+
+    private fun ask(pdf: LockedPdf?) {
+        scope.launch {
+            mutableState.update {
+                if (it is State.Open) it.copy(locked = pdf, found = null) else it
+            }
+        }
+    }
+
+    private fun readPages(pages: List<List<TextLine>>, otherwise: () -> Unit) {
+        val now = clock.instant()
+        val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
+        val statement = Statement.read(pages, today).orElse(null)
+        if (statement != null) {
+            // With one wrong row no other row is certain, so it is all or nothing.
+            if (statement.addsUp()) add(statement.toDrafts(now)) else found(Found.NOT_ADDING_UP)
+            return
+        }
+        val draft = pages.firstOrNull()?.let { PaymentText.read(it, today, now).orElse(null) }
+        if (draft == null) otherwise() else add(draft)
+    }
+
     fun forgetFound() = found(null)
 
-    /** It waits in the inbox. What was read before is left out. */
-    private fun add(draft: Draft) = change { store ->
+    private fun add(draft: Draft) = add(listOf(draft))
+
+    /** They wait in the inbox. What was read before is left out. */
+    private fun add(drafts: List<Draft>) = change { store ->
         val before = store.drafts().size
-        store.addDrafts(listOf(draft))
+        store.addDrafts(drafts)
         if (store.drafts().size > before) Found.NEW else Found.KNOWN
     }
 
@@ -239,6 +304,30 @@ class TokasModel(
     fun join(draft: Draft, match: Match) = change {
         val now = clock.instant()
         it.keepDraft(draft.id, match.joinedWith(draft, now), now)
+    }
+
+    /**
+     * Keeps everything that is complete and looks like nothing that is there already. Each one is
+     * compared again, because one that was just kept can be the same payment as the next.
+     */
+    fun keepAll() = change { store ->
+        for (draft in store.drafts().filter { it.isComplete }) {
+            if (store.matcher().find(draft).isEmpty) {
+                val now = clock.instant()
+                store.keepDraft(draft.id, draft.toEntry(now), now)
+            }
+        }
+    }
+
+    /** Joins all that look like an entry. Two drafts never share one. */
+    fun joinAll() = change { store ->
+        for (draft in store.drafts()) {
+            val match = store.matcher().find(draft).orElse(null)
+            if (match != null && !match.expected) {
+                val now = clock.instant()
+                store.keepDraft(draft.id, match.joinedWith(draft, now), now)
+            }
+        }
     }
 
     fun throwAway(draft: Draft) = change(Removed(draft.title) { it.putBack(draft) }) {

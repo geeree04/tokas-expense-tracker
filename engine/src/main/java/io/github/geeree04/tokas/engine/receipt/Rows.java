@@ -18,6 +18,17 @@ final class Rows {
     private Rows() {}
 
     static List<String> of(Collection<TextLine> lines) {
+        return pieces(lines).stream()
+                .map(
+                        row ->
+                                row.stream()
+                                        .map(line -> line.text().strip())
+                                        .collect(Collectors.joining("  ")))
+                .collect(Collectors.toList());
+    }
+
+    /** The rows from top to bottom, each with its pieces from left to right. */
+    static List<List<TextLine>> pieces(Collection<TextLine> lines) {
         double angle = middleAngle(lines);
         List<TextLine> straight =
                 lines.stream()
@@ -33,14 +44,8 @@ final class Rows {
                 rows.add(new ArrayList<>(List.of(line)));
             }
         }
-        return rows.stream()
-                .map(
-                        row ->
-                                row.stream()
-                                        .sorted(Comparator.comparingDouble(TextLine::x))
-                                        .map(line -> line.text().strip())
-                                        .collect(Collectors.joining("  ")))
-                .collect(Collectors.toList());
+        rows.forEach(row -> row.sort(Comparator.comparingDouble(TextLine::x)));
+        return rows;
     }
 
     private static boolean isOnRow(TextLine line, List<TextLine> row) {

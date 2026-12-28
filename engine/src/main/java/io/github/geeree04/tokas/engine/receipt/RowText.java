@@ -1,5 +1,6 @@
 package io.github.geeree04.tokas.engine.receipt;
 
+import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.text.AmountText;
 import java.text.Normalizer;
@@ -27,7 +28,7 @@ final class RowText {
             Pattern.compile("(?<!\\d)(\\d{4})[/.-](\\d{1,2})[/.-](\\d{1,2})(?!\\d)");
     private static final Pattern MONTH_IN_LETTERS =
             Pattern.compile("(?<!\\d)(\\d{1,2})[ -]([a-z]{3})[a-z]*[ ,-]+(\\d{4}|\\d{2})(?!\\d)");
-    private static final List<String> MONTHS =
+    static final List<String> MONTHS =
             List.of(
                     "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
                     "dec");
@@ -70,6 +71,13 @@ final class RowText {
     }
 
     static Optional<LocalDate> day(List<String> rows, LocalDate today) {
+        // A "best before" lies in the future, and an old date is more likely read wrong.
+        return days(rows).stream()
+                .filter(day -> !day.isAfter(today) && day.isAfter(today.minusDays(DAYS_BACK)))
+                .findFirst();
+    }
+
+    static List<LocalDate> days(List<String> rows) {
         List<LocalDate> days = new ArrayList<>();
         for (String row : rows) {
             for (Matcher m = YEAR_FIRST.matcher(row); m.find(); ) {
@@ -82,10 +90,7 @@ final class RowText {
                 add(days, m.group(3), MONTHS.indexOf(m.group(2)) + 1, m.group(1));
             }
         }
-        // A "best before" lies in the future, and an old date is more likely read wrong.
-        return days.stream()
-                .filter(day -> !day.isAfter(today) && day.isAfter(today.minusDays(DAYS_BACK)))
-                .findFirst();
+        return days;
     }
 
     private static void add(List<LocalDate> days, String year, int month, String day) {
@@ -127,6 +132,14 @@ final class RowText {
             AmountText.read(text.replace(" ", "")).ifPresent(found::add);
         }
         return found;
+    }
+
+    /** Banks write "CORNER SHOP". */
+    static String asNote(String name) {
+        boolean shouted = !name.isEmpty() && name.equals(name.toUpperCase(Locale.ROOT));
+        String tidy =
+                shouted ? name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT) : name;
+        return tidy.substring(0, Math.min(tidy.length(), Entry.LONGEST_NOTE)).strip();
     }
 
     static Optional<String> reference(List<String> rows) {

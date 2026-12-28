@@ -19,6 +19,7 @@ java {
 dependencies {
     implementation(project(":screens"))
     implementation(project(":store-desktop"))
+    implementation(libs.pdfbox)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.compose.ui.test)

@@ -185,11 +185,11 @@ class InboxTest {
         )
         for (time in listOf("14:00", "18:40", "21:00")) {
             save("inbox-${time.replace(':', '-')}", picture(time, sharpness = 2f) { sky ->
-                InboxScreen(waiting, today, sky, {}, { _, _ -> }, {}, {}, {})
+                InboxScreen(waiting, today, sky, {}, { _, _ -> }, {}, {}, {}, {}, {})
             })
         }
         save("inbox-large-letters", picture("14:00", 360, 740, 1.6f) { sky ->
-            InboxScreen(waiting, today, sky, {}, { _, _ -> }, {}, {}, {})
+            InboxScreen(waiting, today, sky, {}, { _, _ -> }, {}, {}, {}, {}, {})
         })
         store.saveAll(MadeUp.december)
         store.addDrafts(waiting.map { it.draft })

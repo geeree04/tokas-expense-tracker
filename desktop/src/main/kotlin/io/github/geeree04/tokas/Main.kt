@@ -25,10 +25,15 @@ import io.github.geeree04.tokas.store.DataKey
 import io.github.geeree04.tokas.store.SqlStore
 import io.github.geeree04.tokas.store.desktop.JdbcDatabase
 import io.github.geeree04.tokas.store.desktop.WindowsVault
+import java.awt.FileDialog
+import java.awt.Frame
 import java.io.File
+import java.io.IOException
+
+private const val LARGEST_PDF = 30_000_000L
 
 fun main() {
-    val model = TokasModel { openStore(dataFolder()) }
+    val model = TokasModel(pdfs = DesktopPdfReader()) { openStore(dataFolder()) }
     application { TokasWindow(model, onClose = ::exitApplication) }
 }
 
@@ -63,9 +68,28 @@ internal fun TokasWindow(model: TokasModel, onClose: () -> Unit) {
                 }
             },
         ) {
-            App(model)
+            App(model, onStatement = { chooseStatement(window)?.let { read(it, model) } })
         }
     }
+}
+
+/** Null when nothing was chosen. */
+private fun chooseStatement(window: Frame): File? {
+    val dialog = FileDialog(window, "Choose a statement", FileDialog.LOAD)
+    // Windows looks at the first, other systems at the second.
+    dialog.file = "*.pdf"
+    dialog.setFilenameFilter { _, name -> name.endsWith(".pdf", ignoreCase = true) }
+    dialog.isVisible = true
+    return dialog.files.firstOrNull()
+}
+
+private fun read(chosen: File, model: TokasModel) {
+    try {
+        if (chosen.length() <= LARGEST_PDF) return model.readPdf(chosen.readBytes())
+    } catch (_: IOException) {
+        // It was moved, or nobody may read it.
+    }
+    model.readPayment(null)
 }
 
 private fun appIcon(): Painter =

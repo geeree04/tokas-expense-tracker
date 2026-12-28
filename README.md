@@ -15,6 +15,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Picking the apps whose payment notifications are read](docs/notices.png)
 
+![What a bank statement brought](docs/statement.png)
+
 ![Payments that wait to be checked](docs/inbox.png)
 
 ![Money left at the end of a month](docs/month-end.png)
@@ -119,6 +121,21 @@ without looking at their text. `PaymentNotice` needs a word that says money went
 rupees, and no word such as "failed", "received" or "code". Only a shop is kept, never the name of
 a person. The balance is not kept either.
 
+### Bank statements
+
+Choose the PDF of a statement under Plan, or share it with ToKas on the phone. PDFBox takes out the
+words with their places, and `StatementTable` finds the payments in them. It looks for days,
+amounts and column names, because every bank has its own table.
+
+A statement proves itself: each payment has to lead from one balance to the next. When one row does
+not fit, nothing at all is added. A test damages a made-up statement 3,000 times, and no wrong
+payment ever comes out.
+
+The id of a payment is made from its day, amount and the balance after it. So the same statement,
+or another one with some of the same days, adds nothing twice. What was written down by hand before
+is found by `Matcher`, and one tap answers for all of them. Names in the text may be people, so
+only shops that took a card are kept. If the PDF has a password, it is used once and not saved.
+
 ### Voice
 
 Tap the microphone and say "fifty rupees bus" or "cinquante roupies bus". The words are filled in
@@ -174,7 +191,7 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 - The Android app has no internet permission. A check looks into the finished app, because a library
   can bring one along.
-- Photos of receipts and shared confirmations are read on the phone and not kept.
+- Photos of receipts, shared confirmations and bank statements are read on the phone and not kept.
 - Notifications are read only after you allow it in Android's settings, and only of the apps you
   pick. None is picked at the start.
 - The microphone is asked for when it is first tapped, and listens only until the line is said.
@@ -187,7 +204,8 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 The fonts [Figtree](licenses/Figtree-OFL.txt) and [Inter Tight](licenses/InterTight-OFL.txt) are
 under the SIL Open Font License. The icons are from [Phosphor](licenses/Phosphor-MIT.txt), under
-the MIT licence. Google ML Kit is free to use under Google's own terms and is not open source.
+the MIT licence. Apache PDFBox and PdfBox-Android are under the Apache License 2.0, and Bouncy
+Castle is under its own MIT licence. Google ML Kit is free to use under Google's own terms and is not open source.
 
 ## Build and test
 

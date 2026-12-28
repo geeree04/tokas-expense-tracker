@@ -56,7 +56,7 @@ internal class LockChoice(
     val onChange: (Boolean) -> Unit,
 )
 
-/** The goal, the regular bills, the wallet, the notifications and the lock. */
+/** The goal, the regular bills, the wallet, the statement, the notifications and the lock. */
 @Composable
 internal fun PlanScreen(
     goal: GoalCheck?,
@@ -72,6 +72,7 @@ internal fun PlanScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     lock: LockChoice? = null,
+    onStatement: (() -> Unit)? = null,
     watchedApps: Int = 0,
     /** Null where there are no notifications to read, as on Windows. */
     onNotices: (() -> Unit)? = null,
@@ -103,6 +104,7 @@ internal fun PlanScreen(
             Card { Goal(goal, onGoal) }
             Card { Bills(bills, today, onBill) }
             Card { Wallet(cash, onCount, onAtm) }
+            if (onStatement != null) Card { BankStatement(onStatement) }
             if (onNotices != null) Card { Notices(watchedApps, onNotices) }
             if (lock != null) Card { Lock(lock) }
         }
@@ -211,6 +213,13 @@ private fun Wallet(cash: Money?, onCount: () -> Unit, onAtm: () -> Unit) {
     }
     ActionRow(Icons.Wallet, "Count my cash", onCount)
     ActionRow(Icons.ArrowDown, "I took cash from the ATM", onAtm)
+}
+
+@Composable
+private fun BankStatement(onStatement: () -> Unit) {
+    CardTitle("Bank statement")
+    Explanation("Choose the PDF from your bank. ToKas checks its sums and finds what is missing here.")
+    ActionRow(Icons.FileText, "Choose a statement", onStatement)
 }
 
 @Composable
