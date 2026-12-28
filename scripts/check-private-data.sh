@@ -49,7 +49,7 @@ while IFS= read -r file; do
     lower="$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')"
     case "$lower" in
         # The made-up phrases for the category model. Their text is still searched below.
-        model/training/phrases.csv | model/training/validation.csv | model/training/test.csv | \
+        model/training/phrases.csv | model/training/test.csv | \
             model/src/test/resources/io/github/geeree04/tokas/model/expected.csv) ;;
         *.pdf | *.csv | *.xls | *.xlsx | *.db | *.sqlite | *.p12 | *.jks | *.keystore | *signing.properties | *.env | \
             *.pem | *.key | *.bak | *local.properties | *google-services.json | *client_secret*.json | *credentials*.json)

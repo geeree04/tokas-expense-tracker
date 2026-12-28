@@ -1,44 +1,49 @@
-# How well the category model works
+# How well the category guess works
 
-Trained with 1003 made-up phrases, 8096 with misspelt and longer ones.
-The settings (strength 30, sure from 0.72) were chosen with 97 other phrases.
-The numbers below are from 243 phrases that were used for nothing else.
+Saying nothing is right for phrases that nobody could know, such as a transfer. All
+phrases are made up and by one author, so real notes can be harder.
+
+## With words that it never saw
+
+Trained with 2527 phrases, and tried with 276 new ones after everything was
+chosen. Most of their words were kept out of the training on purpose, so this is the hard case.
 
 | | Right | Wrong | Asks although it could know |
 |---|---|---|---|
-| Word list | 92 (38%) | 6 | 145 |
-| Model | 195 (80%) | 14 | 34 |
-| Word list, then the model | 202 (83%) | 13 | 28 |
+| Word list | 74 (27%) | 5 (2%) | 197 (71%) |
+| Model | 112 (41%) | 15 (5%) | 149 (54%) |
+| Word list, then the model | 118 (43%) | 18 (7%) | 140 (51%) |
 
-Saying nothing is right for the phrases that nobody could know, such as a transfer.
+## With the usual mix of words
 
-| Category | Phrases | Word list right | Model right |
+The 2527 phrases for training, a fifth at a time: a model that learned from the other
+four fifths guesses them. Here more words were seen before in another phrase. The settings
+(strength 10, sure from 0.8) are the best ones here, when a wrong guess costs as much
+as 3 right ones bring.
+
+| | Right | Wrong | Asks although it could know |
 |---|---|---|---|
-| FOOD | 40 | 14 | 32 |
-| BILLS | 36 | 20 | 29 |
-| TRANSPORT | 35 | 11 | 28 |
-| SHOPPING | 36 | 7 | 22 |
-| GOING_OUT | 35 | 12 | 33 |
-| OTHER | 32 | 0 | 25 |
-| NONE | 29 | 28 | 26 |
+| Word list, then the model | 1249 (49%) | 116 (5%) | 1162 (46%) |
 
-All three lists were written by the same author, so real notes will be harder than these.
-After the first look at the wrong answers, the rule for asking was made stricter. The
-phrases and the settings were not changed to fit this list.
+## What it gets wrong
 
-Wrong answers of the model:
+Among the new phrases:
 
-- two dholl puri at the station: TRANSPORT instead of FOOD
-- gato anniversaire: OTHER instead of FOOD
-- water november: OTHER instead of BILLS
-- gas bottle: FOOD instead of BILLS
-- TAXI STAND CENTRAL: BILLS instead of TRANSPORT
-- garage bill: BILLS instead of TRANSPORT
-- toy car: TRANSPORT instead of SHOPPING
-- face cream: FOOD instead of SHOPPING
-- office chair: OTHER instead of SHOPPING
-- swimsuit: FOOD instead of SHOPPING
-- parking fine: TRANSPORT instead of OTHER
-- paid back: FOOD instead of asking
-- loan to a friend: BILLS instead of asking
-- sandra modele: SHOPPING instead of asking
+- weekly food shopping: SHOPPING instead of FOOD
+- sparkling water: BILLS instead of FOOD
+- hot dog: OTHER instead of FOOD
+- music app: GOING_OUT instead of BILLS
+- wiper blades: SHOPPING instead of TRANSPORT
+- car insurance inspection: BILLS instead of TRANSPORT
+- printer: OTHER instead of SHOPPING
+- rice cooker: FOOD instead of SHOPPING
+- vacuum cleaner: OTHER instead of SHOPPING
+- drill: TRANSPORT instead of SHOPPING
+- trampoline park: TRANSPORT instead of GOING_OUT
+- ballet: SHOPPING instead of GOING_OUT
+- pilates: SHOPPING instead of OTHER
+- ngo gift: SHOPPING instead of OTHER
+- cat food: FOOD instead of OTHER
+- driving licence photo: TRANSPORT instead of OTHER
+- pos: OTHER instead of asking
+- chose: SHOPPING instead of asking

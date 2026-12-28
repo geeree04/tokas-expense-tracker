@@ -41,8 +41,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "ToKas"
-            // Windows installers need a version that starts at 1.
-            packageVersion = "1.0.0"
+            packageVersion = providers.gradleProperty("tokas.version").get()
             description = "A private expenses tracker"
             vendor = "ToKas"
             // The libraries use these. ./gradlew :desktop:suggestRuntimeModules lists them.

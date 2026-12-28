@@ -1,6 +1,7 @@
 package io.github.geeree04.tokas.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,7 +25,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** The phrases are made up, and the model was not trained with them. */
+/**
+ * That the app answers as the training measured it. How good the answers are is measured there, with
+ * phrases that the model did not learn: see training/report.md.
+ */
 class TrainedCategoryModelTest {
 
     private static final LocalDate TODAY = LocalDate.of(2027, 2, 10);
@@ -64,9 +68,35 @@ class TrainedCategoryModelTest {
     void itHelpsMoreThanTheWordListAlone() throws IOException {
         int[] alone = rightAndWrong(CategoryModel.NONE);
         int[] together = rightAndWrong(model);
-        int all = phrases().size();
-        assertTrue(together[0] >= alone[0] + all / 3, together[0] + " right, not " + alone[0]);
-        assertTrue(together[1] <= all / 10, together[1] + " of " + all + " are wrong");
+        assertTrue(together[0] >= alone[0] * 2, together[0] + " right, not " + alone[0]);
+    }
+
+    @Test
+    void javaDecidesLikePython() throws IOException {
+        for (String[] row : phrases()) {
+            assertEquals(row[1], model.guess(row[0]).map(Enum::name).orElse("NONE"), row[0]);
+        }
+    }
+
+    /** Pieces of it look like other words, but the word itself was never learned. */
+    @Test
+    void itAsksWhenItKnowsNoWord() {
+        for (String text : List.of("blorfing", "foodelix", "taxonomia", "zzz qqq")) {
+            assertEquals(Optional.empty(), model.guess(text), text);
+        }
+    }
+
+    @Test
+    void oneSlipStillCounts() {
+        assertEquals(Optional.of(Category.TRANSPORT), model.guess("petrl"));
+        assertTrue(Words.oneSlipApart("bread", "bread"));
+        assertTrue(Words.oneSlipApart("bread", "breads"));
+        assertTrue(Words.oneSlipApart("bread", "brad"));
+        assertTrue(Words.oneSlipApart("bread", "broad"));
+        assertTrue(Words.oneSlipApart("bread", "braed"));
+        assertFalse(Words.oneSlipApart("bread", "beard"));
+        assertFalse(Words.oneSlipApart("bread", "brand new"));
+        assertFalse(Words.oneSlipApart("bread", "adder"));
     }
 
     @Test

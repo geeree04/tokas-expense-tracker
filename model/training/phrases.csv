@@ -1002,3 +1002,1527 @@ to check,NONE
 ask,NONE
 thing for work,NONE
 money,NONE
+two dholl puri at the station,FOOD
+bread and butter,FOOD
+chicken for sunday,FOOD
+CORNER SUPERMARKET,FOOD
+SUNRISE BAKERY,FOOD
+Golden Noodles House takeaway,FOOD
+weekly shop groceries,FOOD
+milk and eggs,FOOD
+poisson frais,FOOD
+manze midi,FOOD
+gato anniversaire,FOOD
+tea with colleagues,FOOD
+mine bouille,FOOD
+vegetable market,FOOD
+fruit stall,FOOD
+coffe,FOOD
+supermaket,FOOD
+snacks for the kids,FOOD
+lunch at work,FOOD
+burger and fries,FOOD
+legim bazar,FOOD
+boulangerie du village,FOOD
+rice 5 kg,FOOD
+yaourt et lait,FOOD
+GREEN VALLEY FOODS,FOOD
+ice creams,FOOD
+dipin ek diber,FOOD
+lunch canteen,FOOD
+frozen fish,FOOD
+BUTCHER CORNER,FOOD
+pizza for everyone,FOOD
+dholl puree,FOOD
+kebab after work,FOOD
+water bottles,FOOD
+SPICE GARDEN TAKE AWAY,FOOD
+tomato and onion,FOOD
+baguettes,FOOD
+cup of coffee,FOOD
+boulettes chinois,FOOD
+cereals,FOOD
+electricity october,BILLS
+kouran novam,BILLS
+water november,BILLS
+internet at home,BILLS
+phone recharge,BILLS
+rent december,BILLS
+loyer appartement,BILLS
+car insurance,BILLS
+assurance auto,BILLS
+bank loan,BILLS
+FIBRE HOME INTERNET,BILLS
+MOBILE TOP-UP,BILLS
+gas bottle,BILLS
+bonbonne de gaz,BILLS
+municipality tax,BILLS
+syndic decembre,BILLS
+tv package,BILLS
+films subscription,BILLS
+facture telephone,BILLS
+CREDIT CARD FEE,BILLS
+house loan,BILLS
+electrcity,BILLS
+wi-fi,BILLS
+waste water bill,BILLS
+insurance premium,BILLS
+monthly subscription music,BILLS
+prepaid mobile,BILLS
+mobile bill,BILLS
+loye,BILLS
+alarm company,BILLS
+STANDING ORDER RENT,BILLS
+facture d'eau,BILLS
+data bundle,BILLS
+life assurance,BILLS
+motor vehicle licence,BILLS
+telefonn,BILLS
+bus to port louis,TRANSPORT
+taxi to the airport,TRANSPORT
+TAXI STAND CENTRAL,TRANSPORT
+metro to work,TRANSPORT
+CITY FILLING STATION,TRANSPORT
+petrol for the car,TRANSPORT
+esans loto,TRANSPORT
+parking at the hospital,TRANSPORT
+new tyres,TRANSPORT
+tyre change,TRANSPORT
+garage bill,TRANSPORT
+HIGHWAY SERVICE STATION,TRANSPORT
+repair of the car,TRANSPORT
+bis lekol,TRANSPORT
+bus and metro,TRANSPORT
+ferry tickets,TRANSPORT
+AIR EXAMPLE FLIGHT,TRANSPORT
+motorbike service,TRANSPORT
+oil for the car,TRANSPORT
+spare part,TRANSPORT
+bus tikets,TRANSPORT
+taksi,TRANSPORT
+ride app,TRANSPORT
+essense,TRANSPORT
+carwash,TRANSPORT
+SPEEDY AUTO PARTS,TRANSPORT
+driving lesson,TRANSPORT
+bike repair,TRANSPORT
+train,TRANSPORT
+airport bus,TRANSPORT
+plein d'essence,TRANSPORT
+lavaz loto,TRANSPORT
+reparation moto,TRANSPORT
+car hire,TRANSPORT
+brake repair,TRANSPORT
+new shoes,SHOPPING
+black dress,SHOPPING
+two shirts,SHOPPING
+wedding present,SHOPPING
+christmas gifts,SHOPPING
+BLUE LAGOON FASHION,SHOPPING
+phone charger,SHOPPING
+CITY ELECTRONICS,SHOPPING
+curtains for the room,SHOPPING
+bedsheets,SHOPPING
+toy car,SHOPPING
+school books,SHOPPING
+LUCKY STATIONERY,SHOPPING
+cadeau de noel,SHOPPING
+jean et t-shirt,SHOPPING
+hand bag,SHOPPING
+necklace for mum,SHOPPING
+kitchen knives,SHOPPING
+paint for the wall,SHOPPING
+EXAMPLE HARDWARE,SHOPPING
+shopping mall,SHOPPING
+usb cable,SHOPPING
+face cream,SHOPPING
+sandals for the beach,SHOPPING
+linz lekol,SHOPPING
+kado mama,SHOPPING
+soulier noir,SHOPPING
+office chair,SHOPPING
+garden tools,SHOPPING
+swimsuit,SHOPPING
+dishwashing liquid,SHOPPING
+lipstick,SHOPPING
+blanket,SHOPPING
+HOME AND LIVING,SHOPPING
+online shop order,SHOPPING
+bluetooth speaker,SHOPPING
+movie with friends,GOING_OUT
+cinema tickets,GOING_OUT
+popcorn and movie,GOING_OUT
+restaurant with family,GOING_OUT
+SEASIDE RESTAURANT,GOING_OUT
+beer with friends,GOING_OUT
+drinks friday,GOING_OUT
+HARBOUR PUB,GOING_OUT
+hotel weekend,GOING_OUT
+BLUE BAY HOTEL,GOING_OUT
+night out,GOING_OUT
+concert tickets,GOING_OUT
+boite,GOING_OUT
+bowling with kids,GOING_OUT
+catamaran day,GOING_OUT
+lottery ticket,GOING_OUT
+horse races,GOING_OUT
+zoo entrance,GOING_OUT
+resto,GOING_OUT
+restaurent,GOING_OUT
+birthday party at the bar,GOING_OUT
+karaoke bar,GOING_OUT
+STAR CINEMAS,GOING_OUT
+day at the water park,GOING_OUT
+football ticket,GOING_OUT
+festival entry,GOING_OUT
+sortie en mer,GOING_OUT
+theatre show,GOING_OUT
+museum entrance,GOING_OUT
+holiday bungalow,GOING_OUT
+cocktail bar,GOING_OUT
+laplaz ek kamarad,GOING_OUT
+diner au restaurant,GOING_OUT
+escape game,GOING_OUT
+SUNSET GRILL AND BAR,GOING_OUT
+doctor visit,OTHER
+EXAMPLE PHARMACY,OTHER
+pharmcy,OTHER
+medicine for the cold,OTHER
+dentist appointment,OTHER
+hair cut,OTHER
+coupe de cheveux,OTHER
+salon de coiffure,OTHER
+gym monthly,OTHER
+school fee,OTHER
+tuition maths,OTHER
+piano lessons,OTHER
+donation to the temple,OTHER
+vet for the cat,OTHER
+passport renewal,OTHER
+parking fine,OTHER
+laundry service,OTHER
+dry cleaner,OTHER
+plumber visit,OTHER
+post office parcel,OTHER
+blood tests,OTHER
+CITY CLINIC,OTHER
+glasses for reading,OTHER
+physio,OTHER
+lekol prive,OTHER
+kwafez,OTHER
+photocopie,OTHER
+nail salon,OTHER
+baby sitter,OTHER
+medicament,OTHER
+lawyer fee,OTHER
+vaccin,OTHER
+transfer to ana,NONE
+JUICE TRANSFER JOHN SAMPLE,NONE
+payment ref,NONE
+mr example,NONE
+for a friend,NONE
+virement a marie,NONE
+payment 2,NONE
+PRIYA SAMPLE,NONE
+paid back,NONE
+LOCAL TRANSFER,NONE
+MOBILE TRANSFER TO RAVI,NONE
+kevin,NONE
+loan to a friend,NONE
+EXAMPLE TRADING LTD,NONE
+SAMPLE AND SONS LTD,NONE
+various,NONE
+i forgot,NONE
+what was this,NONE
+abc,NONE
+xyz ltd,NONE
+PAYMENT ONLINE,NONE
+to david,NONE
+transfert,NONE
+INSTANT PAYMENT,NONE
+general,NONE
+nothing,NONE
+monthly payment,NONE
+sandra modele,NONE
+tfr own account,NONE
+toast,FOOD
+bagel,FOOD
+brioche,FOOD
+croissant,FOOD
+muffin,FOOD
+cupcake,FOOD
+tart,FOOD
+tarte,FOOD
+pie,FOOD
+quiche,FOOD
+omelette,FOOD
+pancake,FOOD
+porridge,FOOD
+oats,FOOD
+granola,FOOD
+muesli,FOOD
+beef,FOOD
+boeuf,FOOD
+pork,FOOD
+porc,FOOD
+mouton,FOOD
+mutton,FOOD
+goat,FOOD
+cabri,FOOD
+duck,FOOD
+canard,FOOD
+turkey,FOOD
+bacon,FOOD
+ham,FOOD
+jambon,FOOD
+salami,FOOD
+steak,FOOD
+ribs,FOOD
+meatballs,FOOD
+mince,FOOD
+shrimp,FOOD
+crevettes,FOOD
+kreve,FOOD
+crab,FOOD
+octopus,FOOD
+ourite,FOOD
+lobster,FOOD
+salmon,FOOD
+squid,FOOD
+calamari,FOOD
+sardines,FOOD
+pilchards,FOOD
+carrots,FOOD
+karot,FOOD
+cabbage,FOOD
+lisou,FOOD
+cauliflower,FOOD
+broccoli,FOOD
+spinach,FOOD
+cucumber,FOOD
+konkom,FOOD
+eggplant,FOOD
+brinzel,FOOD
+giraumon,FOOD
+chillies,FOOD
+pima,FOOD
+peppers,FOOD
+lay,FOOD
+zinzam,FOOD
+coriander,FOOD
+kotomili,FOOD
+celery,FOOD
+peas,FOOD
+corn,FOOD
+maize,FOOD
+avocado,FOOD
+zavoka,FOOD
+apple,FOOD
+pom,FOOD
+pommes,FOOD
+orange,FOOD
+zoranz,FOOD
+grapes,FOOD
+rezin,FOOD
+lychee,FOOD
+letsi,FOOD
+longan,FOOD
+papaya,FOOD
+papay,FOOD
+watermelon,FOOD
+melondo,FOOD
+strawberries,FOOD
+fraises,FOOD
+guava,FOOD
+gouyav,FOOD
+pears,FOOD
+peaches,FOOD
+lemon,FOOD
+limon,FOOD
+dates,FOOD
+cashews,FOOD
+almonds,FOOD
+popcorn snack,FOOD
+crackers,FOOD
+crisps,FOOD
+candy,FOOD
+chewing gum,FOOD
+dessert,FOOD
+custard,FOOD
+jelly,FOOD
+mousse,FOOD
+macaroons,FOOD
+napkin cake,FOOD
+gulab jamun,FOOD
+ladoo,FOOD
+barfi,FOOD
+jalebi,FOOD
+samosas,FOOD
+pakora,FOOD
+chana puri,FOOD
+alooda,FOOD
+vermicelli,FOOD
+vermisel,FOOD
+instant noodles,FOOD
+mines,FOOD
+ramen,FOOD
+pho,FOOD
+dumplings,FOOD
+niouk yen,FOOD
+spring rolls,FOOD
+croquettes,FOOD
+hakien,FOOD
+tofu,FOOD
+paneer,FOOD
+soy sauce,FOOD
+ketchup,FOOD
+mayonnaise,FOOD
+mustard,FOOD
+vinegar,FOOD
+margarine,FOOD
+ghee,FOOD
+cream,FOOD
+condensed milk,FOOD
+dile an poud,FOOD
+espresso,FOOD
+mocha,FOOD
+iced tea,FOOD
+lemonade,FOOD
+limonad,FOOD
+soda,FOOD
+cola,FOOD
+energy drink,FOOD
+mineral water,FOOD
+juice carton,FOOD
+tart banane,FOOD
+curry puff,FOOD
+rice and curry,FOOD
+vindaye,FOOD
+daube,FOOD
+civet,FOOD
+brede,FOOD
+bouillon,FOOD
+bouyon,FOOD
+grill lunch,FOOD
+lunch meeting,FOOD
+staff lunch,FOOD
+packed lunch,FOOD
+tiffin,FOOD
+coffee break,FOOD
+cafe,FOOD
+cafeteria,FOOD
+tea and cake,FOOD
+meal voucher,FOOD
+food hall,FOOD
+food truck,FOOD
+roadside food,FOOD
+grocer,FOOD
+greengrocer,FOOD
+market stall,FOOD
+farmers market,FOOD
+marse,FOOD
+bazar,FOOD
+foodstuff,FOOD
+provisions,FOOD
+rasyon,FOOD
+ration du mois,FOOD
+courses,FOOD
+courses du mois,FOOD
+komisyon,FOOD
+wholesale food,FOOD
+frozen chicken,FOOD
+fresh milk,FOOD
+fresh juice,FOOD
+health food,FOOD
+delicatessen,FOOD
+noodle bar,FOOD
+rice bag,FOOD
+bread rolls,FOOD
+dipin frir,FOOD
+dipin burger,FOOD
+roti chaud,FOOD
+fish and chips,FOOD
+chicken nuggets,FOOD
+fried chicken,FOOD
+rotisserie,FOOD
+charcuterie,FOOD
+epicerie,FOOD
+tabagie snack,FOOD
+chinese food,FOOD
+indian food,FOOD
+italian food,FOOD
+lunch special,FOOD
+energy bill,BILLS
+meter reading,BILLS
+prepaid meter,BILLS
+solar loan,BILLS
+fakter dilo,BILLS
+dilo cwa,BILLS
+gaz lakaz,BILLS
+internet package,BILLS
+internet recharge,BILLS
+router rental,BILLS
+landline,BILLS
+mobile plan,BILLS
+phone plan,BILLS
+credit telephone,BILLS
+recharge,BILLS
+recharge telephone,BILLS
+kredi telefonn,BILLS
+roaming,BILLS
+data top up,BILLS
+tenant,BILLS
+lease,BILLS
+house lease,BILLS
+room rent,BILLS
+rent deposit,BILLS
+caution loyer,BILLS
+property rent,BILLS
+land lease,BILLS
+loan monthly,BILLS
+bank loan repayment,BILLS
+monthly fee bank,BILLS
+account maintenance fee,BILLS
+sms banking fee,BILLS
+credit card bill,BILLS
+card fees,BILLS
+interets,BILLS
+financing,BILLS
+finance payment,BILLS
+installments,BILLS
+versement,BILLS
+pret,BILLS
+pre labank,BILLS
+microcredit,BILLS
+insurance monthly,BILLS
+fire insurance,BILLS
+motor insurance,BILLS
+insurance renewal,BILLS
+prime assurance,BILLS
+lasirans,BILLS
+lasirans loto,BILLS
+mutuelle,BILLS
+medical scheme,BILLS
+tax,BILLS
+taxes,BILLS
+tax office,BILLS
+vat,BILLS
+tva,BILLS
+customs duty,BILLS
+municipality,BILLS
+minisipalite,BILLS
+district council,BILLS
+trade fee,BILLS
+business licence,BILLS
+cable tv,BILLS
+video streaming,BILLS
+music streaming,BILLS
+streaming,BILLS
+online subscription,BILLS
+app subscription,BILLS
+yearly subscription,BILLS
+annual subscription,BILLS
+magazine subscription,BILLS
+newspaper subscription,BILLS
+game subscription,BILLS
+storage plan,BILLS
+email hosting,BILLS
+web hosting,BILLS
+office suite licence,BILLS
+vpn,BILLS
+password manager,BILLS
+security guard,BILLS
+building fees,BILLS
+condo fees,BILLS
+homeowners fee,BILLS
+lift maintenance,BILLS
+waste collection,BILLS
+refuse,BILLS
+septic tank,BILLS
+salary of the maid,BILLS
+bonne,BILLS
+servant salary,BILLS
+monthly payment house,BILLS
+repayment,BILLS
+arrears,BILLS
+late fee,BILLS
+penalty fee,BILLS
+reconnection fee,BILLS
+invoice electricity,BILLS
+invoice internet,BILLS
+invoice water,BILLS
+bus month pass,TRANSPORT
+bus return,TRANSPORT
+coach,TRANSPORT
+minibus,TRANSPORT
+express bus,TRANSPORT
+tiket bis,TRANSPORT
+metro pass,TRANSPORT
+metro ticket,TRANSPORT
+metro top up,TRANSPORT
+rail,TRANSPORT
+train pass,TRANSPORT
+subway,TRANSPORT
+cab home,TRANSPORT
+cab fare,TRANSPORT
+taxi night,TRANSPORT
+taxi to work,TRANSPORT
+taxi town,TRANSPORT
+taxi rank,TRANSPORT
+taxi hospital,TRANSPORT
+car,TRANSPORT
+motor car,TRANSPORT
+car wash and wax,TRANSPORT
+car parts,TRANSPORT
+car accessories,TRANSPORT
+car paint,TRANSPORT
+tolri,TRANSPORT
+panel beater,TRANSPORT
+car electrician,TRANSPORT
+car air con,TRANSPORT
+aircon loto,TRANSPORT
+car key,TRANSPORT
+car tow,TRANSPORT
+breakdown,TRANSPORT
+jump start,TRANSPORT
+engine repair,TRANSPORT
+motor oil,TRANSPORT
+delwil loto,TRANSPORT
+gear oil,TRANSPORT
+brake fluid,TRANSPORT
+brake,TRANSPORT
+radiator,TRANSPORT
+alternator,TRANSPORT
+spark plugs,TRANSPORT
+filters,TRANSPORT
+fan belt,TRANSPORT
+suspension,TRANSPORT
+shock absorber,TRANSPORT
+headlight,TRANSPORT
+car bulb,TRANSPORT
+windshield,TRANSPORT
+tyre,TRANSPORT
+tire,TRANSPORT
+tyre repair,TRANSPORT
+wheel,TRANSPORT
+wheel balancing,TRANSPORT
+balancing,TRANSPORT
+alignment,TRANSPORT
+gas for car,TRANSPORT
+petrol full tank,TRANSPORT
+petrol moto,TRANSPORT
+petrol scooter,TRANSPORT
+fill up,TRANSPORT
+fuel top up,TRANSPORT
+super petrol,TRANSPORT
+gasoline,TRANSPORT
+gasoil,TRANSPORT
+carburant,TRANSPORT
+plein,TRANSPORT
+plein essence,TRANSPORT
+pompe essence,TRANSPORT
+parking fee,TRANSPORT
+parking lot,TRANSPORT
+parking meter,TRANSPORT
+paid parking,TRANSPORT
+parking space,TRANSPORT
+valet,TRANSPORT
+highway,TRANSPORT
+bridge toll,TRANSPORT
+motorbike parts,TRANSPORT
+motorbike tyre,TRANSPORT
+motorcycle,TRANSPORT
+bike,TRANSPORT
+bike parts,TRANSPORT
+cycle shop,TRANSPORT
+helmet moto,TRANSPORT
+ebike,TRANSPORT
+scooter repair,TRANSPORT
+chain bike,TRANSPORT
+plane,TRANSPORT
+airfare,TRANSPORT
+avion,TRANSPORT
+luggage fee,TRANSPORT
+extra baggage,TRANSPORT
+airport shuttle,TRANSPORT
+taxi airport night,TRANSPORT
+boat,TRANSPORT
+boat transfer,TRANSPORT
+speedboat transfer,TRANSPORT
+ferry return,TRANSPORT
+water taxi,TRANSPORT
+cruise transfer,TRANSPORT
+hire car,TRANSPORT
+car hire deposit,TRANSPORT
+rental car,TRANSPORT
+contract van,TRANSPORT
+van transport,TRANSPORT
+school van,TRANSPORT
+school bus,TRANSPORT
+van lekol,TRANSPORT
+transport lekol,TRANSPORT
+lorry,TRANSPORT
+lorry hire,TRANSPORT
+delivery bike,TRANSPORT
+driving test,TRANSPORT
+driving school,TRANSPORT
+driving instructor,TRANSPORT
+leson kondwir,TRANSPORT
+car registration,TRANSPORT
+vehicle fitness,TRANSPORT
+car fitness,TRANSPORT
+number plates,TRANSPORT
+travel to work,TRANSPORT
+commute,TRANSPORT
+fare,TRANSPORT
+fares,TRANSPORT
+trip home,TRANSPORT
+ride home,TRANSPORT
+ride to town,TRANSPORT
+blouse,SHOPPING
+top,SHOPPING
+polo,SHOPPING
+tank top,SHOPPING
+cardigan,SHOPPING
+hoodie,SHOPPING
+suit,SHOPPING
+costume,SHOPPING
+sari,SHOPPING
+saree,SHOPPING
+churidar,SHOPPING
+kurta,SHOPPING
+lingerie,SHOPPING
+pyjamas,SHOPPING
+pajamas,SHOPPING
+bathrobe,SHOPPING
+baby shoes,SHOPPING
+kids clothes,SHOPPING
+school shoes,SHOPPING
+soulie lekol,SHOPPING
+flip flops,SHOPPING
+heels,SHOPPING
+slippers,SHOPPING
+trainers,SHOPPING
+cap,SHOPPING
+kasket,SHOPPING
+handkerchief,SHOPPING
+bracelet,SHOPPING
+chain gold,SHOPPING
+bijoux,SHOPPING
+bizou,SHOPPING
+gold ring,SHOPPING
+silver chain,SHOPPING
+smart watch,SHOPPING
+purse,SHOPPING
+luggage,SHOPPING
+valise,SHOPPING
+valiz,SHOPPING
+sac a main,SHOPPING
+sak,SHOPPING
+sac a dos,SHOPPING
+present,SHOPPING
+present for friend,SHOPPING
+gift card,SHOPPING
+gift shop,SHOPPING
+souvenir,SHOPPING
+souvenirs,SHOPPING
+birthday gift,SHOPPING
+baby gift,SHOPPING
+anniversary gift,SHOPPING
+kado noel,SHOPPING
+christmas tree,SHOPPING
+christmas decoration,SHOPPING
+computer,SHOPPING
+pc,SHOPPING
+pc parts,SHOPPING
+hard disk,SHOPPING
+ssd,SHOPPING
+memory card,SHOPPING
+usb stick,SHOPPING
+usb key,SHOPPING
+router,SHOPPING
+webcam,SHOPPING
+game console,SHOPPING
+video game,SHOPPING
+controller,SHOPPING
+television,SHOPPING
+tv,SHOPPING
+smart tv,SHOPPING
+projector,SHOPPING
+speaker,SHOPPING
+radio,SHOPPING
+headset,SHOPPING
+earphones,SHOPPING
+telefonn nef,SHOPPING
+phone cover,SHOPPING
+tempered glass,SHOPPING
+battery,SHOPPING
+batteries,SHOPPING
+torch,SHOPPING
+adapter,SHOPPING
+extension cord,SHOPPING
+plug,SHOPPING
+cable,SHOPPING
+stove,SHOPPING
+oven,SHOPPING
+air fryer,SHOPPING
+mixer,SHOPPING
+juicer,SHOPPING
+freezer,SHOPPING
+air conditioner,SHOPPING
+heater,SHOPPING
+water heater,SHOPPING
+dishwasher,SHOPPING
+dryer,SHOPPING
+hoover,SHOPPING
+broom,SHOPPING
+balye,SHOPPING
+mop,SHOPPING
+bucket,SHOPPING
+seo,SHOPPING
+bin,SHOPPING
+trash bags,SHOPPING
+sponge,SHOPPING
+dish soap,SHOPPING
+hand soap,SHOPPING
+hand wash,SHOPPING
+lapoud savon,SHOPPING
+fabric softener,SHOPPING
+insecticide,SHOPPING
+air freshener,SHOPPING
+tissues,SHOPPING
+sanitary pads,SHOPPING
+nappies,SHOPPING
+diapers,SHOPPING
+couches bebe,SHOPPING
+kous baba,SHOPPING
+wipes,SHOPPING
+baby products,SHOPPING
+baby toys,SHOPPING
+pram,SHOPPING
+stroller,SHOPPING
+cot,SHOPPING
+toy,SHOPPING
+stuffed toy,SHOPPING
+board game,SHOPPING
+balloons,SHOPPING
+party decorations,SHOPPING
+cushion,SHOPPING
+blanket cover,SHOPPING
+duvet,SHOPPING
+couette,SHOPPING
+bed linen,SHOPPING
+tablecloth,SHOPPING
+cutlery,SHOPPING
+spoons,SHOPPING
+knife set,SHOPPING
+glasses set,SHOPPING
+cups,SHOPPING
+mugs,SHOPPING
+plates and cups,SHOPPING
+pan,SHOPPING
+karay,SHOPPING
+marmit,SHOPPING
+storage box,SHOPPING
+wardrobe,SHOPPING
+armoire,SHOPPING
+larmwar,SHOPPING
+cupboard,SHOPPING
+shelf,SHOPPING
+bookcase,SHOPPING
+couch,SHOPPING
+dining table,SHOPPING
+stool,SHOPPING
+garden chair,SHOPPING
+wood,SHOPPING
+planks,SHOPPING
+ladder,SHOPPING
+wrench,SHOPPING
+screwdriver,SHOPPING
+paint brush,SHOPPING
+plumbing parts,SHOPPING
+pipe,SHOPPING
+tap,SHOPPING
+door lock,SHOPPING
+padlock,SHOPPING
+kadna,SHOPPING
+bulb,SHOPPING
+led light,SHOPPING
+wire,SHOPPING
+tiles,SHOPPING
+sand,SHOPPING
+bricks,SHOPPING
+roofing sheets,SHOPPING
+hardware,SHOPPING
+garden hose,SHOPPING
+fertiliser,SHOPPING
+soil,SHOPPING
+pot plant,SHOPPING
+flower bouquet,SHOPPING
+bouquet,SHOPPING
+roses,SHOPPING
+pen,SHOPPING
+pencil,SHOPPING
+crayon,SHOPPING
+notebook,SHOPPING
+copybook,SHOPPING
+ruler,SHOPPING
+eraser,SHOPPING
+calculator,SHOPPING
+ink,SHOPPING
+exercise books,SHOPPING
+textbook,SHOPPING
+text books,SHOPPING
+reading book,SHOPPING
+magazine,SHOPPING
+gazet,SHOPPING
+hair gel,SHOPPING
+hair dye,SHOPPING
+conditioner,SHOPPING
+shower gel,SHOPPING
+creme visage,SHOPPING
+sunscreen,SHOPPING
+creme solaire,SHOPPING
+moisturiser,SHOPPING
+foundation,SHOPPING
+mascara,SHOPPING
+eyeliner,SHOPPING
+razors,SHOPPING
+shaving foam,SHOPPING
+cotton,SHOPPING
+hair clips,SHOPPING
+comb,SHOPPING
+brush,SHOPPING
+tennis racket,SHOPPING
+football,SHOPPING
+ball,SHOPPING
+boul,SHOPPING
+fishing rod,SHOPPING
+gym clothes,SHOPPING
+swimming goggles,SHOPPING
+tent,SHOPPING
+marketplace order,SHOPPING
+web order,SHOPPING
+imported parcel,SHOPPING
+clothes online,SHOPPING
+shopping online,SHOPPING
+clothes sale,SHOPPING
+outlet,SHOPPING
+discount store,SHOPPING
+bazaar clothes,SHOPPING
+second hand,SHOPPING
+thrift shop,SHOPPING
+film night,GOING_OUT
+movie rental,GOING_OUT
+cinema snacks,GOING_OUT
+pop concert,GOING_OUT
+music festival,GOING_OUT
+dj night,GOING_OUT
+dance party,GOING_OUT
+clubbing,GOING_OUT
+club entry,GOING_OUT
+disco entrance,GOING_OUT
+pub quiz,GOING_OUT
+pub lunch,GOING_OUT
+bar snacks,GOING_OUT
+round of drinks,GOING_OUT
+drinks after work,GOING_OUT
+beer,GOING_OUT
+bier,GOING_OUT
+wine,GOING_OUT
+divin,GOING_OUT
+vodka,GOING_OUT
+whiskey,GOING_OUT
+champagne,GOING_OUT
+gin,GOING_OUT
+liquor,GOING_OUT
+alcohol,GOING_OUT
+lalkol,GOING_OUT
+boisson,GOING_OUT
+boisson soiree,GOING_OUT
+aperitif,GOING_OUT
+apero,GOING_OUT
+wine and cheese night,GOING_OUT
+restaurant bill,GOING_OUT
+restaurant lunch,GOING_OUT
+restaurant birthday,GOING_OUT
+family restaurant,GOING_OUT
+chinese restaurant,GOING_OUT
+indian restaurant,GOING_OUT
+italian restaurant,GOING_OUT
+fine dining,GOING_OUT
+dine out,GOING_OUT
+dinner with friends,GOING_OUT
+dinner date,GOING_OUT
+date night,GOING_OUT
+romantic dinner,GOING_OUT
+eat out,GOING_OUT
+eating out,GOING_OUT
+manze deor,GOING_OUT
+sorti restoran,GOING_OUT
+tip waiter,GOING_OUT
+pourboire,GOING_OUT
+hotel booking,GOING_OUT
+hotel room,GOING_OUT
+hotel night,GOING_OUT
+motel,GOING_OUT
+hostel,GOING_OUT
+lodge,GOING_OUT
+chalet,GOING_OUT
+kanpman,GOING_OUT
+campement,GOING_OUT
+campement weekend,GOING_OUT
+bungalow by the sea,GOING_OUT
+holiday rental,GOING_OUT
+holiday home,GOING_OUT
+vacation,GOING_OUT
+holiday trip,GOING_OUT
+travel agency,GOING_OUT
+tour,GOING_OUT
+tour guide,GOING_OUT
+sightseeing,GOING_OUT
+sorti zil,GOING_OUT
+boat party,GOING_OUT
+fishing trip,GOING_OUT
+beach party,GOING_OUT
+beach picnic,GOING_OUT
+beach bar,GOING_OUT
+barbecue beach,GOING_OUT
+bbq,GOING_OUT
+bbq meat party,GOING_OUT
+pool entry,GOING_OUT
+swimming pool entry,GOING_OUT
+water slides,GOING_OUT
+aquarium,GOING_OUT
+botanical garden,GOING_OUT
+nature park,GOING_OUT
+park entrance,GOING_OUT
+adventure park,GOING_OUT
+rides,GOING_OUT
+fair,GOING_OUT
+circus,GOING_OUT
+sirk,GOING_OUT
+magic show,GOING_OUT
+puppet show,GOING_OUT
+theatre ticket,GOING_OUT
+musical,GOING_OUT
+exhibition,GOING_OUT
+expo,GOING_OUT
+exhibition entry,GOING_OUT
+museum ticket,GOING_OUT
+concert hall,GOING_OUT
+comedy,GOING_OUT
+comedy night,GOING_OUT
+quiz night,GOING_OUT
+game night,GOING_OUT
+board game cafe,GOING_OUT
+arcade tokens,GOING_OUT
+billiard,GOING_OUT
+snooker,GOING_OUT
+darts,GOING_OUT
+pool table,GOING_OUT
+tenpin,GOING_OUT
+cricket match,GOING_OUT
+rugby match,GOING_OUT
+match,GOING_OUT
+sports event,GOING_OUT
+marathon entry,GOING_OUT
+race ticket,GOING_OUT
+horse race bet,GOING_OUT
+bet,GOING_OUT
+bets,GOING_OUT
+paris sportif,GOING_OUT
+lotto,GOING_OUT
+loto ticket,GOING_OUT
+lottery tickets,GOING_OUT
+gambling,GOING_OUT
+slot machines,GOING_OUT
+kazino,GOING_OUT
+bingo,GOING_OUT
+wedding party,GOING_OUT
+engagement party,GOING_OUT
+birthday party,GOING_OUT
+birthday bash,GOING_OUT
+fete anniversaire,GOING_OUT
+party food,GOING_OUT
+party drinks,GOING_OUT
+staff party,GOING_OUT
+office party,GOING_OUT
+christmas party,GOING_OUT
+reveillon,GOING_OUT
+fireworks,GOING_OUT
+petar,GOING_OUT
+spa,GOING_OUT
+spa weekend,GOING_OUT
+sauna,GOING_OUT
+hammam,GOING_OUT
+surf,GOING_OUT
+windsurf,GOING_OUT
+kite surfing,GOING_OUT
+sailing,GOING_OUT
+jet ski,GOING_OUT
+scuba,GOING_OUT
+trekking,GOING_OUT
+hike,GOING_OUT
+climbing,GOING_OUT
+excursion family,GOING_OUT
+family outing,GOING_OUT
+sorti fami,GOING_OUT
+sorti lamer,GOING_OUT
+lamer,GOING_OUT
+beach,GOING_OUT
+general practitioner,OTHER
+dokter prive,OTHER
+doctor fee,OTHER
+doctor consultation,OTHER
+hospital bill,OTHER
+emergency room,OTHER
+operation,OTHER
+nurse,OTHER
+maternity,OTHER
+gynaecologist,OTHER
+paediatrician,OTHER
+pediatrician,OTHER
+dermatologist,OTHER
+cardiologist,OTHER
+ultrasound,OTHER
+echography,OTHER
+radio poumon,OTHER
+ecg,OTHER
+lab test,OTHER
+pcr test,OTHER
+medical test,OTHER
+medical check,OTHER
+check up,OTHER
+bilan sante,OTHER
+tablets,OTHER
+pills,OTHER
+antibiotics,OTHER
+paracetamol,OTHER
+siro,OTHER
+eye drops,OTHER
+ointment,OTHER
+pomade,OTHER
+bandage,OTHER
+first aid,OTHER
+plaster,OTHER
+thermometer,OTHER
+inhaler,OTHER
+insulin,OTHER
+supplements,OTHER
+tooth filling,OTHER
+tooth extraction,OTHER
+teeth cleaning,OTHER
+root canal,OTHER
+dent,OTHER
+eyeglasses,OTHER
+linet,OTHER
+spectacles,OTHER
+lens,OTHER
+hearing aid,OTHER
+chiropractor,OTHER
+osteopath,OTHER
+acupuncture,OTHER
+counselling,OTHER
+counselor,OTHER
+haircut kids,OTHER
+hair cut men,OTHER
+hair wash,OTHER
+hair treatment,OTHER
+hair braids,OTHER
+hair straightening,OTHER
+brushing,OTHER
+shave,OTHER
+beautician,OTHER
+eyebrows,OTHER
+threading,OTHER
+massage therapy,OTHER
+gym fee,OTHER
+gym pass,OTHER
+fitness,OTHER
+karate,OTHER
+judo,OTHER
+dance class,OTHER
+swimming class,OTHER
+tennis lessons,OTHER
+football academy,OTHER
+guitar lessons,OTHER
+music lessons,OTHER
+school,OTHER
+school payment,OTHER
+school registration,OTHER
+school donation,OTHER
+tuition fees,OTHER
+tuition english,OTHER
+leson prive,OTHER
+lekol fees,OTHER
+college,OTHER
+college fees,OTHER
+university,OTHER
+campus,OTHER
+degree,OTHER
+certificate course,OTHER
+training,OTHER
+workshop,OTHER
+seminar,OTHER
+exam,OTHER
+examination fees,OTHER
+textbook deposit,OTHER
+creche monthly,OTHER
+daycare,OTHER
+nanny,OTHER
+nurs,OTHER
+child support,OTHER
+allowance,OTHER
+pocket money kids,OTHER
+larzan pos zanfan,OTHER
+zakat,OTHER
+tithe,OTHER
+offering,OTHER
+temple,OTHER
+legliz,OTHER
+moske,OTHER
+puja,OTHER
+prayer,OTHER
+pilgrimage,OTHER
+charity walk,OTHER
+fundraising,OTHER
+help neighbour,OTHER
+funeral wreath,OTHER
+cemetery,OTHER
+vet visit,OTHER
+pet,OTHER
+pets,OTHER
+dog,OTHER
+cat,OTHER
+bird seed,OTHER
+fish tank,OTHER
+aquarium fish food,OTHER
+dog vaccine,OTHER
+penalty,OTHER
+court,OTHER
+legal fees,OTHER
+legal advice,OTHER
+accountant,OTHER
+stamp duty,OTHER
+affidavit,OTHER
+birth act,OTHER
+marriage certificate,OTHER
+id renewal,OTHER
+visa,OTHER
+visa fee,OTHER
+embassy,OTHER
+translation,OTHER
+document copy,OTHER
+scan and print,OTHER
+print,OTHER
+photographer,OTHER
+parcel postage,OTHER
+shipping,OTHER
+shipping fee,OTHER
+courier service,OTHER
+freight,OTHER
+repassage,OTHER
+alteration,OTHER
+seamstress,OTHER
+cobbler,OTHER
+shoe mending,OTHER
+phone repair,OTHER
+computer repair,OTHER
+laptop repair,OTHER
+fridge repair,OTHER
+repair washing machine,OTHER
+house painting,OTHER
+painter,OTHER
+mason,OTHER
+mason work,OTHER
+labour,OTHER
+workers,OTHER
+welding,OTHER
+welder,OTHER
+glass repair,OTHER
+window repair,OTHER
+plumbing,OTHER
+cleaning service,OTHER
+house cleaning,OTHER
+pool cleaning,OTHER
+garden cleaning,OTHER
+grass cutting,OTHER
+tree cutting,OTHER
+termites,OTHER
+fumigation,OTHER
+removal service,OTHER
+storage,OTHER
+cigars,OTHER
+vape,OTHER
+briket,OTHER
+lighter,OTHER
+lost,OTHER
+stolen,OTHER
+damage,OTHER
+compensation,OTHER
+union fee,OTHER
+association fee,OTHER
+club membership,OTHER
+scout,OTHER
+library fee,OTHER
+transfer in,NONE
+transfer out,NONE
+fund transfer,NONE
+funds transfer,NONE
+wire transfer,NONE
+remittance,NONE
+transfer savings,NONE
+to savings account,NONE
+own account,NONE
+send money,NONE
+sent to,NONE
+sent money,NONE
+larzan avoye,NONE
+avoy larzan,NONE
+given to,NONE
+give,NONE
+gave,NONE
+borrowed,NONE
+lent,NONE
+loan friend,NONE
+lent to friend,NONE
+repay friend,NONE
+refunded,NONE
+reimburse,NONE
+return money,NONE
+returned,NONE
+shared bill,NONE
+contribution,NONE
+for dad,NONE
+for mother,NONE
+for the boss,NONE
+for her,NONE
+for him,NONE
+for them,NONE
+to him,NONE
+to her,NONE
+to peter sample,NONE
+to nadia example,NONE
+arun example,NONE
+nadia sample,NONE
+david example,NONE
+lina modele,NONE
+olivier exemple,NONE
+mr sample,NONE
+mrs sample,NONE
+dr sample,NONE
+ms example,NONE
+sample brothers,NONE
+example enterprises,NONE
+example co ltd,NONE
+sample group ltd,NONE
+example services,NONE
+example store,NONE
+example shop,NONE
+general store ltd,NONE
+mini shop,NONE
+city centre,NONE
+south branch,NONE
+grand baie,NONE
+flacq,NONE
+mahebourg,NONE
+vacoas,NONE
+ebene,NONE
+moka,NONE
+online,NONE
+web payment,NONE
+internet payment,NONE
+mobile transfer,NONE
+card payment,NONE
+contactless,NONE
+chip and pin,NONE
+atm,NONE
+withdrawal,NONE
+deposit,NONE
+bank,NONE
+account,NONE
+balance,NONE
+opening balance,NONE
+fee,NONE
+charge,NONE
+total,NONE
+amount,NONE
+number,NONE
+ref no,NONE
+receipt,NONE
+receipt number,NONE
+order number,NONE
+invoice number,NONE
+paid,NONE
+unpaid,NONE
+pending,NONE
+urgent,NONE
+important,NONE
+note,NONE
+notes to self,NONE
+todo,NONE
+later,NONE
+now,NONE
+night,NONE
+last month,NONE
+tuesday,NONE
+friday,NONE
+sunday,NONE
+february,NONE
+march,NONE
+june,NONE
+july,NONE
+october,NONE
+yes,NONE
+no,NONE
+maybe,NONE
+same,NONE
+same as before,NONE
+again,NONE
+one,NONE
+two,NONE
+three,NONE
+first,NONE
+second,NONE
+other,NONE
+others,NONE
+extra,NONE
+more,NONE
+some,NONE
+one thing,NONE
+kitsoz,NONE
+enn zafer,NONE
+lot,NONE
+dan bis kitsoz,NONE
+pa kone,NONE
+don t know,NONE
+no idea,NONE
+forgot,NONE
+blank,NONE
+none,NONE
+na,NONE
+aaa,NONE
+qwerty,NONE
+xxx,NONE
+zzz,NONE
+item,NONE
+items,NONE
+product,NONE
+products,NONE
+service,NONE
+services,NONE
+goods,NONE
+work,NONE
+home,NONE
+lakaz,NONE
+travay,NONE
+family,NONE
+fami,NONE
+kids,NONE
+zanfan,NONE
+wife,NONE
+husband,NONE
+madam,NONE
+misie,NONE
+boss,NONE
+colleague,NONE
+neighbour,NONE
+vwazin,NONE
+fresh bread,FOOD
+market fruit,FOOD
+chicken and rice,FOOD
+LUNCH BOX CORNER,FOOD
+gato zanana,FOOD
+milk powder,FOOD
+MORNING BAKERY,FOOD
+noodle soup,FOOD
+take-away dinner,FOOD
+supermarche du centre,FOOD
+groceries for the week,FOOD
+farata cari,FOOD
+vegetables and fish,FOOD
+coffee shop,FOOD
+cheese and ham,FOOD
+lunch today,FOOD
+diri 10 kg,FOOD
+biscuit,FOOD
+sandwiches,FOOD
+electric bill,BILLS
+ceb december,BILLS
+water,BILLS
+home internet,BILLS
+rent for january,BILLS
+assurance maison,BILLS
+phone credit,BILLS
+gas refill,BILLS
+loan instalment,BILLS
+fakter kouran,BILLS
+bank charges,BILLS
+tv bill,BILLS
+abonnement mensuel,BILLS
+mobile phone bill,BILLS
+income taxes,BILLS
+building syndic,BILLS
+annual insurance,BILLS
+telephone bill,BILLS
+bus fare to work,TRANSPORT
+petrol 500,TRANSPORT
+EXAMPLE PETROL STATION,TRANSPORT
+garage repair,TRANSPORT
+parking town,TRANSPORT
+flight ticket,TRANSPORT
+metro card top,TRANSPORT
+CAR SPARES LTD,TRANSPORT
+bis rose hill,TRANSPORT
+lift,TRANSPORT
+ferry ride,TRANSPORT
+vidange moto,TRANSPORT
+airport taxi,TRANSPORT
+motor garage,TRANSPORT
+present for ana,SHOPPING
+STYLE BOUTIQUE,SHOPPING
+new laptop,SHOPPING
+headphone,SHOPPING
+pillows,SHOPPING
+books for school,SHOPPING
+toys for kids,SHOPPING
+hardware shop,SHOPPING
+perfume gift,SHOPPING
+sunglass,SHOPPING
+chaussure,SHOPPING
+kitchen things,SHOPPING
+TECH STORE,SHOPPING
+sport shoes,SHOPPING
+clothes for work,SHOPPING
+pub night,GOING_OUT
+dinner restaurant,GOING_OUT
+LAGOON BEACH HOTEL,GOING_OUT
+drinks,GOING_OUT
+weekend at the hotel,GOING_OUT
+bar tab,GOING_OUT
+party tickets,GOING_OUT
+boat trip,GOING_OUT
+cine,GOING_OUT
+night club entry,GOING_OUT
+restaurant chinois,GOING_OUT
+match de foot,GOING_OUT
+haircut for kids,OTHER
+school trip fee,OTHER
+clinic visit,OTHER
+course fee,OTHER
+eye doctor,OTHER
+exam fee,OTHER
+transfer to sarah,NONE
+JUICE JOHN,NONE
+payment to mr sample,NONE
+friend paid,NONE
+xx,NONE
+ref 12,NONE
+ONLINE PURCHASE,NONE
+ravi,NONE
+other thing,NONE
+bank transfer own,NONE
+pay back,NONE
+dont know,NONE
+TRANSFER ANA EXAMPLE,NONE
