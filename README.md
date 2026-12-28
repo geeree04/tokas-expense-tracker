@@ -174,6 +174,11 @@ it was made from. There are three steps, and only one of them can use an AI mode
    or an amount, and it never answers.
 3. `Answer` adds up the entries in Java.
 
+The first try with a real model (`qwen3.5:4b` on a laptop) read 7 of 24 made-up questions wrongly, for
+example "bus" as all of transport. Now the app refuses a simpler question that drops or adds a thing, a
+time, a category or a way of paying. In the second try, with 35 questions, 18 of the 20 that can be
+answered were read rightly, the other 17 got no answer, and none was read wrongly.
+
 So a model that makes something up leads to "I don't know" and not to a wrong amount. The page also
 says how it understood the question. "Nothing written down" is not shown as Rs 0. Phones use the
 rules alone. ToKas never downloads a model, and works without one.
