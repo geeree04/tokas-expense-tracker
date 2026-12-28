@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.geeree04.tokas.ai.LocalModel
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.model.TrainedCategoryModel
 import io.github.geeree04.tokas.screens.App
@@ -37,6 +38,8 @@ private const val LARGEST_PDF = 30_000_000L
 
 /** Shows made-up figures instead of the real ones. */
 internal const val MADE_UP_YEAR = "--made-up-year"
+
+private val localModel = LocalModel()
 
 fun main(arguments: Array<String>) {
     val folder = dataFolder().apply { mkdirs() }
@@ -85,7 +88,11 @@ internal fun TokasWindow(model: TokasModel, onClose: () -> Unit, title: String =
                 }
             },
         ) {
-            App(model, onStatement = { chooseStatement(window)?.let { read(it, model) } })
+            App(
+                model,
+                onStatement = { chooseStatement(window)?.let { read(it, model) } },
+                rephraser = localModel,
+            )
         }
     }
 }

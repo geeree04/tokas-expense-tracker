@@ -49,6 +49,7 @@ import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.Usual
 import io.github.geeree04.tokas.engine.inbox.Matcher
+import io.github.geeree04.tokas.engine.ask.Rephraser
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.add.AddScreen
@@ -57,6 +58,7 @@ import io.github.geeree04.tokas.screens.home.HomeScreen
 import io.github.geeree04.tokas.screens.inbox.InboxScreen
 import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.screens.lock.DeviceLock
+import io.github.geeree04.tokas.screens.ask.AskScreen
 import io.github.geeree04.tokas.screens.lock.LockScreen
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.look.TokasTheme
@@ -95,6 +97,7 @@ private const val MESSAGE_MILLIS = 6_000L
  * @param voice null where the phone cannot turn speech into text by itself
  * @param noticeApps null where the notifications of other apps cannot be read
  * @param onStatement lets someone choose the PDF of a statement; null where that is not possible
+ * @param rephraser an AI model on this device that helps to read questions; it never sees amounts
  * @param juiceAsked the quick button "Paid by Juice" was tapped outside the app
  * @param onJuiceOpened its page is open now
  */
@@ -108,6 +111,7 @@ fun App(
     voice: Voice? = null,
     noticeApps: NoticeApps? = null,
     onStatement: (() -> Unit)? = null,
+    rephraser: Rephraser = Rephraser.NONE,
     juiceAsked: Boolean = false,
     onJuiceOpened: () -> Unit = {},
 ) {
@@ -134,7 +138,8 @@ fun App(
                             WithRoom {
                                 OpenApp(
                                     model, current, now, sky, clock, lock, device, photos,
-                                    voice, noticeApps, onStatement, juiceAsked, onJuiceOpened,
+                                    voice, noticeApps, onStatement, rephraser, juiceAsked,
+                                    onJuiceOpened,
                                 )
                             }
                         }
@@ -158,12 +163,18 @@ private fun OpenApp(
     voice: Voice?,
     noticeApps: NoticeApps?,
     onStatement: (() -> Unit)?,
+    rephraser: Rephraser,
     juiceAsked: Boolean,
     onJuiceOpened: () -> Unit,
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
     LaunchedEffect(model, today) { model.startDay(today) }
     var page by rememberSaveable(stateSaver = Page.saver(state)) { mutableStateOf(Page.Tabs) }
+    // Kept here, so that closing a page leads back to where it was opened.
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    val thisMonth = YearMonth.from(today)
+    // Goes to the new month when one begins while the app is open.
+    var chosenMonth by rememberSaveable(thisMonth) { mutableStateOf(thisMonth) }
 
     LaunchedEffect(state.found) {
         if (state.found == TokasModel.Found.NEW) {
@@ -217,7 +228,9 @@ private fun OpenApp(
 
         when (shown) {
             Page.Tabs -> TabsPage(
-                model, state, today, sky, goal,
+                model, state, today, sky, goal, tab, chosenMonth,
+                onTab = { tab = it },
+                onMonth = { chosenMonth = it },
                 onOpen = { page = it },
             )
             is Page.OfEntry -> AddScreen(
@@ -297,6 +310,14 @@ private fun OpenApp(
                 onDelete = { closeAfter { shown.form.editing?.let(model::deleteBill) } },
                 onClose = close,
             )
+            Page.Ask -> AskScreen(
+                entries = state.entries,
+                today = today,
+                sky = sky,
+                rephraser = rephraser,
+                onEntry = { page = Page.OfEntry(EntryForm.edit(it)) },
+                onClose = close,
+            )
             Page.Inbox -> InboxScreen(
                 waiting = state.waiting,
                 today = today,
@@ -363,16 +384,17 @@ private fun TabsPage(
     today: LocalDate,
     sky: Sky,
     goal: GoalCheck?,
+    tab: Tab,
+    chosenMonth: YearMonth,
+    onTab: (Tab) -> Unit,
+    onMonth: (YearMonth) -> Unit,
     onOpen: (Page) -> Unit,
 ) {
     val thisMonth = YearMonth.from(today)
     val months = remember(state.entries, thisMonth) { Months.all(state.entries, thisMonth) }
-    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
-    // Goes to the new month when one begins while the app is open.
-    var chosenMonth by rememberSaveable(thisMonth) { mutableStateOf(thisMonth) }
     val openEntry = { entry: Entry -> onOpen(Page.OfEntry(EntryForm.edit(entry))) }
 
-    if (tab != Tab.HOME) LocalBackHandler.current { tab = Tab.HOME }
+    if (tab != Tab.HOME) LocalBackHandler.current { onTab(Tab.HOME) }
     Box(Modifier.fillMaxSize()) {
         Crossfade(tab) { shownTab ->
             when (shownTab) {
@@ -389,7 +411,7 @@ private fun TabsPage(
                     onMonthEnd = { end, save ->
                         if (save) model.saveMonthEnd(end) else model.leaveMonthEnd(end)
                     },
-                    onMonths = { tab = Tab.MONTHS },
+                    onMonths = { onTab(Tab.MONTHS) },
                     onPlan = { onOpen(Page.Plan) },
                     onEntry = openEntry,
                 )
@@ -398,7 +420,8 @@ private fun TabsPage(
                     chosen = chosenMonth,
                     today = today,
                     sky = sky,
-                    onChoose = { chosenMonth = it },
+                    onChoose = onMonth,
+                    onAsk = { onOpen(Page.Ask) },
                     onEntry = openEntry,
                 )
             }
@@ -411,7 +434,7 @@ private fun TabsPage(
             BottomBar(
                 selected = tab,
                 night = isNight(sky),
-                onSelect = { tab = it },
+                onSelect = onTab,
                 onAdd = { onOpen(Page.OfEntry(EntryForm.new(today))) },
             )
         }

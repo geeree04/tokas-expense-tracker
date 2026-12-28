@@ -16,7 +16,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "tokas"
 
-include(":engine", ":model")
+include(":engine", ":model", ":ai")
 include(":store", ":store-android", ":store-desktop", ":sync")
 include(":screens")
 include(":android", ":desktop")
