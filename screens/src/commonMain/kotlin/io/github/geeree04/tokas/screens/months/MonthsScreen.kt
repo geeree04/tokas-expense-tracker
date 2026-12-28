@@ -55,6 +55,7 @@ import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.EntryRow
 import io.github.geeree04.tokas.screens.parts.FittingText
 import io.github.geeree04.tokas.screens.parts.LocalIsWide
+import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.Totals
 import io.github.geeree04.tokas.screens.parts.TwoColumns
@@ -78,6 +79,7 @@ internal fun MonthsScreen(
     today: LocalDate,
     sky: Sky,
     onChoose: (YearMonth) -> Unit,
+    onAsk: () -> Unit,
     onEntry: (Entry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -139,6 +141,14 @@ internal fun MonthsScreen(
                     }
                 } else {
                     SceneWithCard(sky, header, totals)
+                }
+            }
+            item {
+                Pill(onAsk, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                    Text(
+                        "Ask about your money",
+                        color = colors.selected, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    )
                 }
             }
             val hasComparison =

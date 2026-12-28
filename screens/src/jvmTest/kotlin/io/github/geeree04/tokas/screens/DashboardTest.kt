@@ -172,6 +172,7 @@ class DashboardTest {
                 today = today,
                 sky = sky,
                 onChoose = {},
+                onAsk = {},
                 onEntry = {},
             )
         }

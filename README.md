@@ -43,6 +43,7 @@ Every name and amount in this repository is made up.
 | `model` | Guesses what a payment was for, and the Python code that trains it | Java 17, Python |
 | `store` | How entries are saved, written once for both systems | Java 17 |
 | `store-android`, `store-desktop` | The encrypted database file on each system | Java 17 |
+| `ai` | Lets an AI model on this computer say a question in simpler words | Java 17 |
 | `sync` | Keeps the devices of one person the same, through their own Google Drive | Java 17 |
 | `screens` | The screens that both apps show | Kotlin, Compose Multiplatform |
 | `android` | The Android app (Android 8 or later) | Kotlin |
@@ -155,6 +156,25 @@ answers. For 243 phrases that it never saw, the word list alone is right for 38%
 for 83%. When the model is not sure, the app asks. The [report](model/training/report.md) also shows
 what it gets wrong.
 
+### Questions in words
+
+![An answer with the payments it was made from, and a question that was not understood](docs/ask.png)
+
+Ask "How much did I spend on food last month?" and the sum comes from the entries, with the payments
+it was made from. There are three steps, and only one of them can use an AI model:
+
+1. `PlainQuestions` reads the usual questions by rules, in English and with some French and Creole
+   words. It has to understand every word. "Everything except food" has a word it does not know, so
+   it gives up instead of adding up the food.
+2. On a computer with [Ollama](https://ollama.com), `AnyQuestions` lets the model on that computer
+   say the question again in simpler words. The rules then read those. The model never sees an entry
+   or an amount, and it never answers.
+3. `Answer` adds up the entries in Java.
+
+So a model that makes something up leads to "I don't know" and not to a wrong amount. The page also
+says how it understood the question. "Nothing written down" is not shown as Rs 0. Phones use the
+rules alone. ToKas never downloads a model, and works without one.
+
 ### Voice
 
 Tap the microphone and say "fifty rupees bus" or "cinquante roupies bus". The words are filled in
@@ -265,7 +285,7 @@ You need a JDK (17 or later). The Android app and its tests also need the Androi
 
 ```
 git config core.hooksPath .githooks                # once per clone: switches the guard on
-./gradlew :engine:test :model:test :store:test :store-desktop:test :sync:test :screens:jvmTest :desktop:test  # tests
+./gradlew :engine:test :model:test :store:test :store-desktop:test :sync:test :ai:test :screens:jvmTest :desktop:test  # tests
 ./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :desktop:run --args=--made-up-year       # the same with a made-up year

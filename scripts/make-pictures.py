@@ -23,6 +23,7 @@ PICTURES = {
     "month-end": ["month-end-14-00", "month-end-21-00"],
     "inbox": ["inbox-14-00", "inbox-18-40", "inbox-21-00"],
     "lock": ["lock-14-00", "lock-18-40", "lock-21-00"],
+    "ask": ["ask-answer", "ask-unknown"],
     "wide": ["wide-home-14-00", "wide-home-21-00"],
     "months": ["months-14-00", "months-21-00"],
 }
