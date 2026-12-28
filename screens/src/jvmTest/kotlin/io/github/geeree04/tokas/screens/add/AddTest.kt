@@ -25,7 +25,7 @@ import io.github.geeree04.tokas.screens.look.LocalFrozenMotion
 import io.github.geeree04.tokas.screens.look.TokasTheme
 import io.github.geeree04.tokas.screens.openModel
 import io.github.geeree04.tokas.screens.save
-import io.github.geeree04.tokas.store.InMemoryEntryStore
+import io.github.geeree04.tokas.store.InMemoryStore
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class AddTest {
 
-    private val store = InMemoryEntryStore()
+    private val store = InMemoryStore()
     private val today = MadeUp.day(12, 28)
 
     private fun bus(daysAgo: Long) =
@@ -110,7 +110,7 @@ class AddTest {
 
         waitUntil { onAllNodesWithText("Dholl puri").fetchSemanticsNodes().size == 1 }
         onNodeWithText("Dholl puri").performScrollTo().performClick()
-        onNodeWithContentDescription("Delete entry").performClick()
+        onNodeWithContentDescription("Delete").performClick()
         waitUntil { onAllNodesWithText("Deleted Dholl puri").fetchSemanticsNodes().size == 1 }
         assertTrue(store.all().isEmpty())
 

@@ -16,7 +16,7 @@ import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
 import io.github.geeree04.tokas.screens.TokasModel
 import io.github.geeree04.tokas.store.DataKey
-import io.github.geeree04.tokas.store.SqlEntryStore
+import io.github.geeree04.tokas.store.SqlStore
 import io.github.geeree04.tokas.store.desktop.JdbcDatabase
 import io.github.geeree04.tokas.store.desktop.WindowsVault
 import java.io.File
@@ -58,9 +58,9 @@ fun main() {
 private fun dataFolder(): File =
     File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "ToKas")
 
-private fun openStore(folder: File): SqlEntryStore {
+private fun openStore(folder: File): SqlStore {
     folder.mkdirs()
     val data = folder.resolve("tokas.db")
     val key = DataKey.loadOrCreate(WindowsVault(folder.resolve("tokas.key").toPath()), data.exists())
-    return SqlEntryStore(JdbcDatabase.open(data, key))
+    return SqlStore(JdbcDatabase.open(data, key))
 }

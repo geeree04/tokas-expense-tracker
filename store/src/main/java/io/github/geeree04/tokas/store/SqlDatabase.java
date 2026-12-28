@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * The few things {@link SqlEntryStore} needs from a database. Android and Windows reach SQLite
+ * The few things {@link SqlStore} needs from a database. Android and Windows reach SQLite
  * in different ways; each has a small class that does just this, and shares everything else.
  *
  * <p>Arguments are {@code String}, {@code Long} or {@code null}. Failures are reported as

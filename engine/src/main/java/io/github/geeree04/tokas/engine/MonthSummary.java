@@ -64,6 +64,7 @@ public record MonthSummary(
                 case INCOME -> moneyIn = moneyIn.plus(entry.amount());
                 case TO_SAVINGS -> saved = saved.plus(entry.amount());
                 case FROM_SAVINGS -> saved = saved.minus(entry.amount());
+                case TO_CASH -> {}
                 case EXPENSE -> {
                     spent = spent.plus(entry.amount());
                     totals.merge(entry.category(), entry.amount(), Money::plus);

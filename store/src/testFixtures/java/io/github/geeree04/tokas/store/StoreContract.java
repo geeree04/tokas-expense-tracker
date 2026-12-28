@@ -4,13 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import io.github.geeree04.tokas.engine.CashCount;
 import io.github.geeree04.tokas.engine.Category;
 import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
+import io.github.geeree04.tokas.engine.RegularBill;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -26,14 +29,14 @@ import org.junit.Test;
  * What every store must do. The stand-in, the Windows database and the Android database all run
  * these same tests, so a part that works with one works with the others.
  */
-public abstract class EntryStoreContract {
+public abstract class StoreContract {
 
     protected static final Instant NOW = Instant.parse("2026-12-28T10:00:00.123Z");
     private static final LocalDate DAY = LocalDate.of(2026, 12, 28);
 
-    protected EntryStore store;
+    protected TokasStore store;
 
-    protected abstract EntryStore open() throws Exception;
+    protected abstract TokasStore open() throws Exception;
 
     @Before
     public final void openStore() throws Exception {
@@ -179,5 +182,57 @@ public abstract class EntryStoreContract {
             EntryKind kind, Category category, PaidWith paidWith, String note) {
         return new Entry(
                 UUID.randomUUID(), kind, new Money(6_050), DAY, category, paidWith, note, NOW);
+    }
+
+    @Test
+    public void billsComeBackTheSame() {
+        RegularBill bill = internet(31);
+        store.saveBill(bill);
+        assertEquals(List.of(bill), store.bills());
+
+        RegularBill dearer =
+                new RegularBill(
+                        bill.id(), "Internet and phone", new Money(130_050), Category.OTHER,
+                        PaidWith.CARD, 1, YearMonth.of(2027, 2), NOW.plusSeconds(5));
+        store.saveBill(dearer);
+        assertEquals(List.of(dearer), store.bills());
+    }
+
+    @Test
+    public void aDeletedBillLeavesOnlyItsIdAndCanComeBack() {
+        RegularBill bill = internet(5);
+        store.saveBill(bill);
+        store.deleteBill(bill.id(), NOW);
+        store.deleteBill(UUID.randomUUID(), NOW);
+        assertTrue(store.bills().isEmpty());
+        assertEquals(List.of(new EntryStore.Deleted(bill.id(), NOW)), store.deletedBills());
+
+        store.saveBill(bill);
+        assertEquals(List.of(bill), store.bills());
+        assertTrue(store.deletedBills().isEmpty());
+    }
+
+    @Test
+    public void theGoalCanBeSetAndTakenAway() {
+        assertEquals(Optional.empty(), store.goal());
+        store.saveGoal(Money.rupees(8_000), NOW);
+        assertEquals(Optional.of(Money.rupees(8_000)), store.goal());
+        store.saveGoal(null, NOW);
+        assertEquals(Optional.empty(), store.goal());
+    }
+
+    @Test
+    public void theLastCashCountIsKept() {
+        assertEquals(Optional.empty(), store.cashCount());
+        store.saveCashCount(new CashCount(Money.rupees(500), DAY, Money.ZERO), NOW);
+        CashCount newer = new CashCount(Money.ZERO, DAY.plusDays(1), Money.rupees(-140));
+        store.saveCashCount(newer, NOW);
+        assertEquals(Optional.of(newer), store.cashCount());
+    }
+
+    protected static RegularBill internet(int day) {
+        return new RegularBill(
+                UUID.randomUUID(), "Internet", Money.rupees(1_140), Category.BILLS, PaidWith.BANK,
+                day, YearMonth.of(2027, 1), NOW);
     }
 }

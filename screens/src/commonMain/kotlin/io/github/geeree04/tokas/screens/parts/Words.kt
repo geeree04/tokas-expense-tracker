@@ -47,12 +47,14 @@ internal val EntryKind.label: String
         EntryKind.EXPENSE -> "Expense"
         EntryKind.TO_SAVINGS -> "Put into savings"
         EntryKind.FROM_SAVINGS -> "Taken from savings"
+        EntryKind.TO_CASH -> "Cash from the ATM"
     }
 
 internal val Entry.icon: ImageVector
     get() = when (kind) {
         EntryKind.EXPENSE -> category!!.icon
         EntryKind.INCOME -> Icons.Briefcase
+        EntryKind.TO_CASH -> Icons.Wallet
         else -> Icons.PiggyBank
     }
 
@@ -82,6 +84,18 @@ internal fun Entry.signedAmount(): String = when (kind) {
 
 /** Without "Rs", for places where that is already clear. */
 internal fun Money.bare(): String = format().replace("Rs ", "")
+
+/** Without "Rs" and commas, so that the number keys can go on where the amount stops. */
+internal fun plainText(amount: Money): String = amount.bare().replace(",", "")
+
+/** 1st, 2nd, 3rd, 4th, 11th, 21st. */
+internal fun ordinal(number: Int): String = "$number" + when {
+    number % 100 in 11..13 -> "th"
+    number % 10 == 1 -> "st"
+    number % 10 == 2 -> "nd"
+    number % 10 == 3 -> "rd"
+    else -> "th"
+}
 
 internal val YearMonth.fullName: String
     get() = "${month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.ENGLISH)} $year"

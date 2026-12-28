@@ -7,6 +7,7 @@ import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.text.AmountText
 import io.github.geeree04.tokas.engine.text.QuickText
+import io.github.geeree04.tokas.screens.parts.plainText
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -149,10 +150,6 @@ internal data class EntryForm(
             words = entry.note,
             editing = entry,
         )
-
-        /** Without commas, so that the keys can go on where the amount stops. */
-        private fun plainText(amount: Money): String =
-            amount.format().removePrefix("Rs ").replace(",", "")
     }
 }
 
@@ -161,7 +158,7 @@ internal enum class Key(val label: String) {
     ONE("1"), TWO("2"), THREE("3"),
     FOUR("4"), FIVE("5"), SIX("6"),
     SEVEN("7"), EIGHT("8"), NINE("9"),
-    POINT("."), ZERO("0"), DELETE("Delete");
+    POINT("."), ZERO("0"), DELETE("Erase");
 
     /** The text after this key is pressed. A key that would make no sense does nothing. */
     fun after(text: String): String {

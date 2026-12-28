@@ -29,6 +29,32 @@ final class Schema {
                                 id TEXT NOT NULL PRIMARY KEY,
                                 deleted_at INTEGER NOT NULL
                             )
+                            """),
+                    List.of(
+                            """
+                            CREATE TABLE regular_bill (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                name TEXT NOT NULL,
+                                cents INTEGER NOT NULL CHECK (cents > 0),
+                                category TEXT NOT NULL,
+                                paid_with TEXT NOT NULL,
+                                day_of_month INTEGER NOT NULL CHECK (day_of_month BETWEEN 1 AND 31),
+                                first_month TEXT NOT NULL,
+                                changed_at INTEGER NOT NULL
+                            )
+                            """,
+                            """
+                            CREATE TABLE deleted_bill (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                deleted_at INTEGER NOT NULL
+                            )
+                            """,
+                            """
+                            CREATE TABLE setting (
+                                name TEXT NOT NULL PRIMARY KEY,
+                                value TEXT NOT NULL,
+                                changed_at INTEGER NOT NULL
+                            )
                             """));
 
     private Schema() {}
