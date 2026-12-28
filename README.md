@@ -4,7 +4,8 @@ A private expenses tracker for Android and Windows. It shows what came in, what 
 was saved and what is left this month, on a home screen that follows the real day in Mauritius.
 
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
-engine, and part 2, the engine's months, totals and savings.
+engine, part 2, the engine's months, totals and savings,
+and part 3, encrypted storage.
 
 Every name and amount in this repository is made up.
 
@@ -13,6 +14,8 @@ Every name and amount in this repository is made up.
 | Folder | What it is | Language |
 |---|---|---|
 | `engine` | All rules and sums. It knows nothing about screens, files or the internet | Java 17 |
+| `store` | How entries are saved, written once for both systems | Java 17 |
+| `store-android`, `store-desktop` | The encrypted database file on each system | Java 17 |
 | `screens` | The screens that both apps show | Kotlin, Compose Multiplatform |
 | `android` | The Android app (Android 8 or later) | Kotlin |
 | `desktop` | The Windows app | Kotlin |
@@ -32,6 +35,16 @@ Entries are Java records, so they cannot change. An edit is a new entry with the
 Amounts are whole cents in a `long`, never a `double`, because 0.1 + 0.2 is not exactly 0.3 in
 floating point.
 
+### The storage
+
+`EntryStore` is an interface, so the rest of the app does not know that there is a database.
+`EntryStoreContract` is one set of tests that the in-memory stand-in, the Windows database and the
+Android database all have to pass.
+
+The file is encrypted by SQLCipher with a random 256-bit key. The key is wrapped by the Android
+Keystore on a phone, and by the Windows account (DPAPI) on a computer. When a key does not fit, or
+a file is damaged, the app refuses to open it and never deletes or replaces it.
+
 ## Privacy
 
 - The Android app has no internet permission.
@@ -45,7 +58,8 @@ You need a JDK (17 or later) and the Android SDK.
 
 ```
 git config core.hooksPath .githooks                # once per clone: switches the guard on
-./gradlew :engine:test :screens:jvmTest            # tests
+./gradlew :engine:test :store:test :store-desktop:test :screens:jvmTest   # tests
+./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app
 scripts/check-private-data-test.sh                 # tests of the guard
