@@ -4,6 +4,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.decodeToImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -28,6 +31,7 @@ fun main() {
 
     singleWindowApplication(
         title = "ToKas",
+        icon = appIcon(),
         state = WindowState(size = DpSize(1100.dp, 720.dp)),
         onKeyEvent = { event ->
             val back = backActions.lastOrNull()
@@ -53,6 +57,11 @@ fun main() {
         }
     }
 }
+
+private fun appIcon(): Painter =
+    object {}.javaClass.getResourceAsStream("/tokas.png")!!.use {
+        BitmapPainter(it.readAllBytes().decodeToImageBitmap())
+    }
 
 /** Stays on this computer: Windows copies "Roaming" to other computers, but not "Local". */
 private fun dataFolder(): File =
