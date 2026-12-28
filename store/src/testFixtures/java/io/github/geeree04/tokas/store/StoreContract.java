@@ -11,6 +11,8 @@ import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
 import io.github.geeree04.tokas.engine.RegularBill;
+import io.github.geeree04.tokas.engine.inbox.Draft;
+import io.github.geeree04.tokas.engine.inbox.Source;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -18,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -237,6 +240,77 @@ public abstract class StoreContract {
         assertEquals(false, store.lockWanted());
         store.saveLockWanted(true, NOW);
         assertTrue(store.lockWanted());
+    }
+
+    @Test
+    public void draftsComeBackTheSameAndCountNowhere() {
+        Draft whole = draft(Money.rupees(350), Category.TRANSPORT);
+        Draft unclear = draft(null, null);
+        store.addDrafts(List.of(whole, unclear));
+        assertEquals(Set.of(whole, unclear), new HashSet<>(store.drafts()));
+        assertTrue(store.all().isEmpty());
+
+        Draft filledIn =
+                new Draft(
+                        unclear.id(), Source.JUICE, EntryKind.INCOME, new Money(5), DAY, null,
+                        PaidWith.BANK, "Gift", NOW);
+        store.changeDraft(filledIn);
+        assertEquals(Set.of(whole, filledIn), new HashSet<>(store.drafts()));
+    }
+
+    @Test
+    public void aKeptDraftBecomesOneEntryAndIsNotReadAgain() {
+        Draft draft = draft(Money.rupees(350), Category.TRANSPORT);
+        store.addDrafts(List.of(draft));
+        store.keepDraft(draft.id(), draft.toEntry(NOW), NOW);
+        store.keepDraft(draft.id(), lunch(60), NOW);
+
+        store.addDrafts(List.of(draft));
+        store.changeDraft(draft);
+
+        assertTrue(store.drafts().isEmpty());
+        assertEquals(List.of(draft.toEntry(NOW)), store.all());
+        assertEquals(Map.of(draft.id(), Set.of(Source.JUICE)), store.seenBy());
+    }
+
+    @Test
+    public void anEntryRemembersEverySourceThatReportedIt() {
+        Entry typed = lunch(60);
+        store.save(typed);
+        Draft juice = draft(Money.rupees(60), Category.FOOD);
+        Draft receipt =
+                new Draft(
+                        UUID.randomUUID(), Source.RECEIPT, EntryKind.EXPENSE, Money.rupees(60), DAY,
+                        Category.FOOD, PaidWith.CASH, "", NOW);
+        store.addDrafts(List.of(juice, receipt));
+        store.keepDraft(juice.id(), typed, NOW);
+        store.keepDraft(receipt.id(), typed, NOW);
+
+        assertEquals(List.of(typed), store.all());
+        assertEquals(Map.of(typed.id(), Set.of(Source.JUICE, Source.RECEIPT)), store.seenBy());
+    }
+
+    @Test
+    public void aThrownAwayDraftStaysAwayUntilItIsPutBack() {
+        Draft draft = draft(Money.rupees(350), null);
+        store.addDrafts(List.of(draft));
+        store.throwAway(draft.id(), NOW);
+        store.throwAway(draft.id(), NOW);
+        store.throwAway(UUID.randomUUID(), NOW);
+        store.addDrafts(List.of(draft));
+        assertTrue(store.drafts().isEmpty());
+        assertTrue(store.all().isEmpty());
+
+        store.putBack(draft);
+        assertEquals(List.of(draft), store.drafts());
+        store.throwAway(draft.id(), NOW);
+        assertTrue(store.drafts().isEmpty());
+    }
+
+    private static Draft draft(Money amount, Category category) {
+        return new Draft(
+                UUID.randomUUID(), Source.JUICE, EntryKind.EXPENSE, amount, DAY, category,
+                PaidWith.JUICE, "Taxi, é 🚕", NOW);
     }
 
     protected static RegularBill internet(int day) {

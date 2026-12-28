@@ -6,6 +6,8 @@ import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.EntryKind
 import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.PaidWith
+import io.github.geeree04.tokas.engine.inbox.Draft
+import io.github.geeree04.tokas.engine.inbox.Source
 import io.github.geeree04.tokas.screens.look.Icons
 import java.time.LocalDate
 import java.time.YearMonth
@@ -56,6 +58,19 @@ internal val Entry.icon: ImageVector
         EntryKind.INCOME -> Icons.Briefcase
         EntryKind.TO_CASH -> Icons.Wallet
         else -> Icons.PiggyBank
+    }
+
+internal val Draft.title: String
+    get() = note.ifEmpty { category?.label ?: kind.label }
+
+/** Where a draft comes from. */
+internal val Source.label: String
+    get() = when (this) {
+        Source.RECEIPT -> "Receipt"
+        Source.JUICE -> "Juice"
+        Source.VOICE -> "Voice"
+        Source.NOTIFICATION -> "Notification"
+        Source.STATEMENT -> "Bank statement"
     }
 
 /** The note if there is one, otherwise what the entry is. */

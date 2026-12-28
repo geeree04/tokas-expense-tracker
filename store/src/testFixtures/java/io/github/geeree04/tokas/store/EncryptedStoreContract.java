@@ -141,7 +141,10 @@ public abstract class EncryptedStoreContract extends StoreContract {
         store.save(lunch(60));
         store.close();
         try (SqlDatabase database = openDatabase(file(), KEY)) {
-            for (String table : List.of("regular_bill", "deleted_bill", "setting")) {
+            for (String table :
+                    List.of(
+                            "regular_bill", "deleted_bill", "setting", "draft", "settled_draft",
+                            "seen_by")) {
                 database.execute("DROP TABLE " + table);
             }
             database.execute("PRAGMA user_version = 1");
@@ -150,6 +153,23 @@ public abstract class EncryptedStoreContract extends StoreContract {
         assertEquals(1, store.all().size());
         store.saveBill(internet(5));
         assertEquals(1, store.bills().size());
+    }
+
+    @Test
+    public void aFileFromVersion01CatchesUp() {
+        store.save(lunch(60));
+        store.saveBill(internet(5));
+        store.close();
+        try (SqlDatabase database = openDatabase(file(), KEY)) {
+            for (String table : List.of("draft", "settled_draft", "seen_by")) {
+                database.execute("DROP TABLE " + table);
+            }
+            database.execute("PRAGMA user_version = 2");
+        }
+        store = open();
+        assertEquals(1, store.all().size());
+        assertEquals(1, store.bills().size());
+        assertTrue(store.drafts().isEmpty());
     }
 
     private static List<List<String>> withOneMore(String... statements) {

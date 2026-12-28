@@ -7,12 +7,18 @@ import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
 import io.github.geeree04.tokas.engine.RegularBill;
+import io.github.geeree04.tokas.engine.inbox.Draft;
+import io.github.geeree04.tokas.engine.inbox.Source;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Keeps everything in SQLite, the same way on Android and Windows. */
@@ -22,6 +28,8 @@ public final class SqlStore implements TokasStore {
             "id, kind, cents, day, category, paid_with, note, changed_at";
     private static final String BILL_COLUMNS =
             "id, name, cents, category, paid_with, day_of_month, first_month, changed_at";
+    private static final String DRAFT_COLUMNS =
+            "id, source, kind, cents, day, category, paid_with, note, found_at";
     private static final String GOAL = "goal";
     private static final String CASH_COUNT = "cash_count";
     private static final String LOCK = "lock";
@@ -42,23 +50,7 @@ public final class SqlStore implements TokasStore {
     @Override
     public synchronized void saveAll(Collection<Entry> entries) {
         database.inTransaction(
-                () -> {
-                    for (Entry entry : entries) {
-                        String id = entry.id().toString();
-                        database.execute("DELETE FROM deleted_entry WHERE id = ?", id);
-                        database.execute(
-                                "INSERT OR REPLACE INTO entry (" + COLUMNS + ")"
-                                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                                id,
-                                entry.kind().name(),
-                                entry.amount().cents(),
-                                entry.day().toString(),
-                                entry.category() == null ? null : entry.category().name(),
-                                entry.paidWith().name(),
-                                entry.note(),
-                                entry.changedAt().toEpochMilli());
-                    }
-                });
+                () -> entries.forEach(this::insert));
     }
 
     @Override
@@ -164,8 +156,134 @@ public final class SqlStore implements TokasStore {
     }
 
     @Override
+    public synchronized List<Draft> drafts() {
+        return database.query("SELECT " + DRAFT_COLUMNS + " FROM draft", SqlStore::toDraft);
+    }
+
+    @Override
+    public synchronized void addDrafts(Collection<Draft> drafts) {
+        database.inTransaction(
+                () -> {
+                    for (Draft draft : drafts) {
+                        String id = draft.id().toString();
+                        if (!exists("draft", id) && !exists("settled_draft", id)) {
+                            insert(draft);
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public synchronized void changeDraft(Draft draft) {
+        database.inTransaction(
+                () -> {
+                    if (exists("draft", draft.id().toString())) {
+                        insert(draft);
+                    }
+                });
+    }
+
+    @Override
+    public synchronized void keepDraft(UUID draft, Entry entry, Instant now) {
+        String id = draft.toString();
+        database.inTransaction(
+                () -> {
+                    if (!exists("draft", id)) {
+                        return;
+                    }
+                    insert(entry);
+                    database.execute(
+                            "INSERT OR IGNORE INTO seen_by (entry_id, source)"
+                                    + " SELECT ?, source FROM draft WHERE id = ?",
+                            entry.id().toString(),
+                            id);
+                    settle(id, now);
+                });
+    }
+
+    @Override
+    public synchronized void throwAway(UUID draft, Instant now) {
+        String id = draft.toString();
+        database.inTransaction(
+                () -> {
+                    if (exists("draft", id)) {
+                        settle(id, now);
+                    }
+                });
+    }
+
+    @Override
+    public synchronized void putBack(Draft draft) {
+        database.inTransaction(
+                () -> {
+                    database.execute(
+                            "DELETE FROM settled_draft WHERE id = ?", draft.id().toString());
+                    insert(draft);
+                });
+    }
+
+    @Override
+    public synchronized Map<UUID, Set<Source>> seenBy() {
+        Map<UUID, Set<Source>> seen = new HashMap<>();
+        database.query(
+                "SELECT entry_id, source FROM seen_by",
+                row ->
+                        seen.computeIfAbsent(
+                                        UUID.fromString(row.text(0)),
+                                        id -> EnumSet.noneOf(Source.class))
+                                .add(Source.valueOf(row.text(1))));
+        return seen;
+    }
+
+    @Override
     public synchronized void close() {
         database.close();
+    }
+
+    private void insert(Entry entry) {
+        String id = entry.id().toString();
+        database.execute("DELETE FROM deleted_entry WHERE id = ?", id);
+        database.execute(
+                "INSERT OR REPLACE INTO entry (" + COLUMNS + ")"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                id,
+                entry.kind().name(),
+                entry.amount().cents(),
+                entry.day().toString(),
+                entry.category() == null ? null : entry.category().name(),
+                entry.paidWith().name(),
+                entry.note(),
+                entry.changedAt().toEpochMilli());
+    }
+
+    private void insert(Draft draft) {
+        database.execute(
+                "INSERT OR REPLACE INTO draft (" + DRAFT_COLUMNS + ")"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                draft.id().toString(),
+                draft.source().name(),
+                draft.kind().name(),
+                draft.amount() == null ? null : draft.amount().cents(),
+                draft.day().toString(),
+                draft.category() == null ? null : draft.category().name(),
+                draft.paidWith().name(),
+                draft.note(),
+                draft.foundAt().toEpochMilli());
+    }
+
+    /** Only the id stays, so that the same draft is not read again. */
+    private void settle(String draft, Instant now) {
+        database.execute(
+                "INSERT INTO settled_draft (id, settled_at) VALUES (?, ?)",
+                draft,
+                now.toEpochMilli());
+        database.execute("DELETE FROM draft WHERE id = ?", draft);
+    }
+
+    private boolean exists(String table, String id) {
+        return !database
+                .query("SELECT id FROM " + table + " WHERE id = ?", row -> row.text(0), id)
+                .isEmpty();
     }
 
     /** Leaves only the id and the time behind. */
@@ -215,6 +333,21 @@ public final class SqlStore implements TokasStore {
                 (int) row.number(5),
                 YearMonth.parse(row.text(6)),
                 Instant.ofEpochMilli(row.number(7)));
+    }
+
+    private static Draft toDraft(SqlDatabase.Row row) {
+        String category = row.text(5);
+        return new Draft(
+                UUID.fromString(row.text(0)),
+                Source.valueOf(row.text(1)),
+                EntryKind.valueOf(row.text(2)),
+                // SQLite gives 0 for an empty number, and a draft never has 0 as its amount.
+                row.number(3) == 0 ? null : new Money(row.number(3)),
+                LocalDate.parse(row.text(4)),
+                category == null ? null : Category.valueOf(category),
+                PaidWith.valueOf(row.text(6)),
+                row.text(7),
+                Instant.ofEpochMilli(row.number(8)));
     }
 
     private static Entry toEntry(SqlDatabase.Row row) {

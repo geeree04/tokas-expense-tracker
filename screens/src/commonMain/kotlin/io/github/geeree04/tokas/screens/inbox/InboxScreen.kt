@@ -1,0 +1,239 @@
+package io.github.geeree04.tokas.screens.inbox
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.geeree04.tokas.engine.EntryKind
+import io.github.geeree04.tokas.engine.inbox.Draft
+import io.github.geeree04.tokas.engine.inbox.Match
+import io.github.geeree04.tokas.engine.sky.Sky
+import io.github.geeree04.tokas.screens.TokasModel
+import io.github.geeree04.tokas.screens.look.Icons
+import io.github.geeree04.tokas.screens.look.LocalTokasColors
+import io.github.geeree04.tokas.screens.look.NightSky
+import io.github.geeree04.tokas.screens.look.isNight
+import io.github.geeree04.tokas.screens.parts.Card
+import io.github.geeree04.tokas.screens.parts.CardTitle
+import io.github.geeree04.tokas.screens.parts.ContentWidth
+import io.github.geeree04.tokas.screens.parts.Pill
+import io.github.geeree04.tokas.screens.parts.RoundButton
+import io.github.geeree04.tokas.screens.parts.dayLabel
+import io.github.geeree04.tokas.screens.parts.label
+import io.github.geeree04.tokas.screens.parts.title
+import java.time.LocalDate
+
+/** What the app read by itself. Each one waits for a tap, and counts nowhere before that. */
+@Composable
+internal fun InboxScreen(
+    waiting: List<TokasModel.Waiting>,
+    today: LocalDate,
+    sky: Sky,
+    onKeep: (Draft) -> Unit,
+    onJoin: (Draft, Match) -> Unit,
+    onFillIn: (Draft) -> Unit,
+    onThrowAway: (Draft) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: @Composable () -> Unit = {},
+) {
+    val colors = LocalTokasColors.current
+    Box(modifier.fillMaxSize().background(colors.background), Alignment.TopCenter) {
+        if (isNight(sky)) NightSky(Modifier.fillMaxSize())
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                Modifier.widthIn(max = ContentWidth).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RoundButton(
+                    Icons.CaretLeft, "Back", onClose, background = colors.card, tint = colors.ink,
+                )
+                Text(
+                    "To check", color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+            if (waiting.isEmpty()) {
+                Card {
+                    CardTitle("All done")
+                    Quiet("What ToKas reads by itself waits here until you have looked at it.")
+                }
+            }
+            for (each in waiting) {
+                key(each.draft.id) {
+                    Card {
+                        Payment(each.draft, today, onThrowAway)
+                        val match = each.match
+                        if (match != null) {
+                            SamePayment(each.draft, match, today, onKeep, onJoin, onFillIn)
+                        } else {
+                            Answers {
+                                if (each.draft.isComplete) {
+                                    Answer("Add it", main = true) { onKeep(each.draft) }
+                                    Answer("Change") { onFillIn(each.draft) }
+                                } else {
+                                    Answer(question(each.draft), main = true) {
+                                        onFillIn(each.draft)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { message() }
+    }
+}
+
+@Composable
+private fun Payment(draft: Draft, today: LocalDate, onThrowAway: (Draft) -> Unit) {
+    val colors = LocalTokasColors.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                draft.amount?.format() ?: "Amount not clear",
+                color = colors.ink,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                draft.title,
+                color = colors.ink,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Quiet("${draft.source.label}, ${dayInSentence(draft.day, today)}")
+        }
+        RoundButton(
+            Icons.Trash, "Throw away ${draft.title}", { onThrowAway(draft) },
+            background = Color.Transparent, tint = colors.quietInk,
+        )
+    }
+}
+
+/** The app only asks. It never joins two payments by itself. */
+@Composable
+private fun SamePayment(
+    draft: Draft,
+    match: Match,
+    today: LocalDate,
+    onKeep: (Draft) -> Unit,
+    onJoin: (Draft, Match) -> Unit,
+    onFillIn: (Draft) -> Unit,
+) {
+    val entry = match.entry
+    val day = dayInSentence(entry.day, today)
+    Text(
+        if (match.expected) "Is this your regular bill ${entry.title}, ${entry.amount.format()}, $day?"
+        else "You already have ${entry.title}, ${entry.amount.format()}, $day. Is it the same payment?",
+        Modifier.padding(top = 10.dp),
+        color = LocalTokasColors.current.ink,
+        fontSize = 15.sp,
+    )
+    Answers {
+        Answer("Yes, the same", main = true) { onJoin(draft, match) }
+        Answer("No, add it") { if (draft.isComplete) onKeep(draft) else onFillIn(draft) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Answers(answers: @Composable () -> Unit) {
+    FlowRow(
+        Modifier.padding(top = 10.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { answers() }
+}
+
+@Composable
+private fun Answer(text: String, main: Boolean = false, onClick: () -> Unit) {
+    val colors = LocalTokasColors.current
+    Pill(onClick, background = if (main) colors.selected else colors.line) {
+        Text(
+            text,
+            color = if (main) colors.card else colors.ink,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun Quiet(text: String) {
+    Text(text, color = LocalTokasColors.current.quietInk, fontSize = 14.sp)
+}
+
+/** On the home screen, when something waits. */
+@Composable
+internal fun InboxLine(waiting: Int, modifier: Modifier = Modifier) {
+    val colors = LocalTokasColors.current
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(36.dp).clip(CircleShape).background(colors.chip),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("$waiting", color = colors.onChip, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (waiting == 1) "1 payment to check" else "$waiting payments to check",
+                color = colors.ink,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Quiet("Not counted yet")
+        }
+        Icon(Icons.CaretRight, contentDescription = null, Modifier.size(16.dp), colors.quietInk)
+    }
+}
+
+private fun question(draft: Draft): String =
+    if (draft.amount == null) "How much was it?"
+    else if (draft.kind == EntryKind.EXPENSE) "What was it for?"
+    else "Change"
+
+/** "today" and "yesterday" are small inside a sentence; "3 Feb" stays. */
+private fun dayInSentence(day: LocalDate, today: LocalDate): String =
+    dayLabel(day, today).replaceFirstChar { it.lowercase() }

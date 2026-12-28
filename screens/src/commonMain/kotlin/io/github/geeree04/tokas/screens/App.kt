@@ -50,6 +50,7 @@ import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.add.AddScreen
 import io.github.geeree04.tokas.screens.add.EntryForm
 import io.github.geeree04.tokas.screens.home.HomeScreen
+import io.github.geeree04.tokas.screens.inbox.InboxScreen
 import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.screens.lock.DeviceLock
 import io.github.geeree04.tokas.screens.lock.LockScreen
@@ -215,6 +216,29 @@ private fun OpenApp(
                 onDelete = { closeAfter { shown.form.editing?.let(model::deleteBill) } },
                 onClose = close,
             )
+            Page.Inbox -> InboxScreen(
+                waiting = state.waiting,
+                today = today,
+                sky = sky,
+                onKeep = model::keep,
+                onJoin = model::join,
+                onFillIn = { page = Page.OfDraft(it, EntryForm.fillIn(it)) },
+                onThrowAway = model::throwAway,
+                onClose = close,
+                message = {
+                    Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
+                },
+            )
+            is Page.OfDraft -> AddScreen(
+                form = shown.form,
+                today = today,
+                sky = sky,
+                usual = emptyList(),
+                onChange = { form -> whileOpen { page = shown.copy(form = form) } },
+                onSave = { closeAfter { model.fillIn(shown.form.toDraft(shown.draft, today)) } },
+                onDelete = {},
+                onClose = close,
+            )
             Page.Goal -> GoalPage(
                 state.goal, sky,
                 onSave = { goal -> closeAfter { model.saveGoal(goal) } },
@@ -264,6 +288,8 @@ private fun TabsPage(
                     today = today,
                     sky = sky,
                     goal = goal,
+                    waiting = state.waiting.size,
+                    onInbox = { onOpen(Page.Inbox) },
                     onMonths = { tab = Tab.MONTHS },
                     onPlan = { onOpen(Page.Plan) },
                     onEntry = openEntry,
