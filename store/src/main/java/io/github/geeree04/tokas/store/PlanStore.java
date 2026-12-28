@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Keeps what someone plans: regular bills, the monthly goal and the last cash count. */
+/** Keeps what someone plans and chooses: bills, the goal, the last cash count and the lock. */
 public interface PlanStore {
 
     /** All bills, in no particular order. */
@@ -30,4 +30,9 @@ public interface PlanStore {
     Optional<CashCount> cashCount();
 
     void saveCashCount(CashCount count, Instant now);
+
+    /** Whether the app asks for the fingerprint or PIN. It does until someone turns it off. */
+    boolean lockWanted();
+
+    void saveLockWanted(boolean wanted, Instant now);
 }

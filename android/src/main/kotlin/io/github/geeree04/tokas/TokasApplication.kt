@@ -1,7 +1,9 @@
 package io.github.geeree04.tokas
 
 import android.app.Application
+import android.os.SystemClock
 import io.github.geeree04.tokas.screens.TokasModel
+import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.store.DataKey
 import io.github.geeree04.tokas.store.SqlStore
 import io.github.geeree04.tokas.store.android.AndroidDatabase
@@ -11,6 +13,7 @@ import io.github.geeree04.tokas.store.android.AndroidVault
 class TokasApplication : Application() {
 
     val model by lazy { TokasModel { openStore() } }
+    val lock = AppLock(SystemClock::elapsedRealtime)
 
     private fun openStore(): SqlStore {
         // Android never copies this folder to a backup.

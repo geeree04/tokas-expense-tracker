@@ -44,6 +44,7 @@ class TokasModel(
             val bills: List<RegularBill> = emptyList(),
             val goal: Money? = null,
             val cashCount: CashCount? = null,
+            val lockWanted: Boolean = true,
             /** Ids of all entries, and of the deleted ones. */
             val knownIds: Set<UUID> = emptySet(),
             /** What was just deleted and can still be brought back. */
@@ -121,6 +122,8 @@ class TokasModel(
     /** No goal when [goal] is null. */
     fun saveGoal(goal: Money?) = change { it.saveGoal(goal, clock.instant()) }
 
+    fun saveLockWanted(wanted: Boolean) = change { it.saveLockWanted(wanted, clock.instant()) }
+
     /**
      * Keeps what is in the wallet. With [explain], the difference is written down: missing cash as
      * spent, and extra cash as taken from the ATM.
@@ -184,6 +187,7 @@ class TokasModel(
         bills = bills(),
         goal = goal().orElse(null),
         cashCount = cashCount().orElse(null),
+        lockWanted = lockWanted(),
         knownIds = knownIds(),
         removed = removed,
     )

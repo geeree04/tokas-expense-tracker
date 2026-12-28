@@ -19,8 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OURS = "Lio/github/geeree04/tokas/"
-# Calls that are made only after asking for the Android version.
-GUARDED: set[str] = set()
+# Our class, and the newer Android class that it uses only after asking for the Android version.
+GUARDED = {("AndroidDeviceLock", "android/hardware/biometrics/BiometricPrompt")}
 
 
 def newest(folder: Path) -> Path:
@@ -80,6 +80,12 @@ def calls(sdk: Path, apk: Path) -> set[tuple[str, str, str]]:
     return found
 
 
+def is_guarded(ours: str, owner: str) -> bool:
+    """Classes inside a class have its name, a dollar sign and their own name."""
+    outer = ours[len(OURS):-1].split("$")[0]
+    return (outer, owner.split("$")[0]) in GUARDED
+
+
 def main() -> int:
     sdk = Path(os.environ["ANDROID_HOME"])
     default = ROOT / "android/build/outputs/apk/debug/android-debug.apk"
@@ -95,7 +101,7 @@ def main() -> int:
     problems = [
         (ours, owner, member, version)
         for ours, owner, member in sorted(found)
-        if f"{owner}.{member}" not in GUARDED
+        if not is_guarded(ours, owner)
         and (version := since(classes, owner, member)) is not None
         and version > oldest
     ]
