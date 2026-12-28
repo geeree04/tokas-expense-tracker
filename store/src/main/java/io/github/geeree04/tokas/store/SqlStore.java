@@ -24,6 +24,7 @@ public final class SqlStore implements TokasStore {
             "id, name, cents, category, paid_with, day_of_month, first_month, changed_at";
     private static final String GOAL = "goal";
     private static final String CASH_COUNT = "cash_count";
+    private static final String LOCK = "lock";
 
     private final SqlDatabase database;
 
@@ -150,6 +151,16 @@ public final class SqlStore implements TokasStore {
         String value =
                 count.amount().cents() + " " + count.day() + " " + count.movedThatDay().cents();
         saveSetting(CASH_COUNT, value, now);
+    }
+
+    @Override
+    public synchronized boolean lockWanted() {
+        return setting(LOCK).map(Boolean::parseBoolean).orElse(true);
+    }
+
+    @Override
+    public synchronized void saveLockWanted(boolean wanted, Instant now) {
+        saveSetting(LOCK, Boolean.toString(wanted), now);
     }
 
     @Override

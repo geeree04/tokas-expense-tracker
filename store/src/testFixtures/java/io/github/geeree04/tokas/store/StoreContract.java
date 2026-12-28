@@ -230,6 +230,15 @@ public abstract class StoreContract {
         assertEquals(Optional.of(newer), store.cashCount());
     }
 
+    @Test
+    public void theLockIsOnUntilItIsTurnedOff() {
+        assertTrue(store.lockWanted());
+        store.saveLockWanted(false, NOW);
+        assertEquals(false, store.lockWanted());
+        store.saveLockWanted(true, NOW);
+        assertTrue(store.lockWanted());
+    }
+
     protected static RegularBill internet(int day) {
         return new RegularBill(
                 UUID.randomUUID(), "Internet", Money.rupees(1_140), Category.BILLS, PaidWith.BANK,

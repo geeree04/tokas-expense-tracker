@@ -9,12 +9,14 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Goal, regular bills and wallet by day, at sunset and at night](docs/plan.png)
 
+![What can be seen before unlocking](docs/lock.png)
+
 ![A past month by day and at night](docs/months.png)
 
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
 engine, part 2, the engine's months, totals and savings, part 3, encrypted storage, part 4, the
-look that follows the day, part 5, the dashboard and months, part 6, adding by hand, and part 7,
-regular bills, the goal and the wallet.
+look that follows the day, part 5, the dashboard and months, part 6, adding by hand, part 7,
+regular bills, the goal and the wallet, and part 8, the lock.
 
 Every name and amount in this repository is made up.
 
@@ -67,6 +69,14 @@ in. When less than a tenth of the money in is left, the home screen warns.
 `CashCount` remembers what was in the wallet and works out what should be in it now. Money from the
 ATM only changes place; it is spent when something is paid with it.
 
+### The lock
+
+`AppLock` decides when the app is locked: at the start, and after more than 30 seconds away. The
+phone itself asks for the fingerprint or PIN, and the app only hears yes or no. While it is locked,
+the other screens are not drawn underneath, so a screen reader finds nothing either.
+
+The lock keeps out someone who holds the unlocked phone. Against a copied file, the encryption helps.
+
 ### The look
 
 `Sky` works out from the date and time what the sky over Mauritius looks like: the lagoon by day,
@@ -89,6 +99,7 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 ## Privacy
 
 - The Android app has no internet permission.
+- It asks for the fingerprint or PIN of the phone, and the list of recent apps shows no amounts.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.
 - `scripts/check-private-data.sh` refuses commits and pushes that hold statements, databases,
   email addresses, stray pictures or words from a private list kept outside the repository.

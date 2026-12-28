@@ -23,6 +23,7 @@ public final class InMemoryStore implements TokasStore {
     private final Map<UUID, Instant> deletedBills = new HashMap<>();
     private Money goal;
     private CashCount cashCount;
+    private boolean lockWanted = true;
 
     @Override
     public synchronized void saveAll(Collection<Entry> changed) {
@@ -99,6 +100,16 @@ public final class InMemoryStore implements TokasStore {
     }
 
     @Override
+    public synchronized boolean lockWanted() {
+        return lockWanted;
+    }
+
+    @Override
+    public synchronized void saveLockWanted(boolean wanted, Instant now) {
+        lockWanted = wanted;
+    }
+
+    @Override
     public synchronized void close() {
         entries.clear();
         deleted.clear();
@@ -106,6 +117,7 @@ public final class InMemoryStore implements TokasStore {
         deletedBills.clear();
         goal = null;
         cashCount = null;
+        lockWanted = true;
     }
 
     private static List<Deleted> toList(Map<UUID, Instant> deleted) {

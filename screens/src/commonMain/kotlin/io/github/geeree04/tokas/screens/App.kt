@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,9 @@ import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.add.AddScreen
 import io.github.geeree04.tokas.screens.add.EntryForm
 import io.github.geeree04.tokas.screens.home.HomeScreen
+import io.github.geeree04.tokas.screens.lock.AppLock
+import io.github.geeree04.tokas.screens.lock.DeviceLock
+import io.github.geeree04.tokas.screens.lock.LockScreen
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.look.TokasTheme
 import io.github.geeree04.tokas.screens.look.isNight
@@ -61,6 +65,7 @@ import io.github.geeree04.tokas.screens.plan.BillForm
 import io.github.geeree04.tokas.screens.plan.BillPage
 import io.github.geeree04.tokas.screens.plan.CountPage
 import io.github.geeree04.tokas.screens.plan.GoalPage
+import io.github.geeree04.tokas.screens.plan.LockChoice
 import io.github.geeree04.tokas.screens.plan.PlanScreen
 import io.github.geeree04.tokas.store.StoreException
 import java.time.Clock
@@ -71,12 +76,23 @@ import kotlinx.coroutines.delay
 
 private const val MESSAGE_MILLIS = 6_000L
 
-/** The whole app. Android and Windows both open this. */
+/**
+ * The whole app. Android and Windows both open this.
+ *
+ * @param device the lock of the phone; null where there is none to ask, as on Windows
+ */
 @Composable
-fun App(model: TokasModel, clock: Clock = Clock.systemUTC()) {
+fun App(
+    model: TokasModel,
+    clock: Clock = Clock.systemUTC(),
+    lock: AppLock = remember { AppLock { 0 } },
+    device: DeviceLock? = null,
+) {
     val now by currentTime(clock)
     val sky = remember(now) { Sky.at(now) }
     val state by model.state.collectAsState()
+    // Keeps what was being filled in while the app is locked.
+    val keeper = rememberSaveableStateHolder()
 
     TokasTheme(sky) {
         Box(Modifier.fillMaxSize().background(LocalTokasColors.current.background)) {
@@ -84,7 +100,18 @@ fun App(model: TokasModel, clock: Clock = Clock.systemUTC()) {
                 // Opening takes a moment only, so a waiting message would just flicker.
                 TokasModel.State.Opening -> Unit
                 is TokasModel.State.Closed -> CannotOpen(current.reason, onRetry = model::open)
-                is TokasModel.State.Open -> OpenApp(model, current, now, sky, clock)
+                is TokasModel.State.Open -> {
+                    val locked =
+                        current.lockWanted && device != null && device.isSet && lock.isLocked
+                    if (locked) {
+                        // The rest of the app is not under this: it is not there at all.
+                        LockScreen(sky, onUnlock = { device.ask { if (it) lock.unlock() } })
+                    } else {
+                        keeper.SaveableStateProvider("app") {
+                            OpenApp(model, current, now, sky, clock, lock, device)
+                        }
+                    }
+                }
             }
         }
     }
@@ -97,6 +124,8 @@ private fun OpenApp(
     now: Instant,
     sky: Sky,
     clock: Clock,
+    lock: AppLock,
+    device: DeviceLock?,
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
     LaunchedEffect(model, today) { model.startDay(today) }
@@ -162,6 +191,18 @@ private fun OpenApp(
                 onCount = { page = Page.Count },
                 onAtm = { page = Page.Atm },
                 onClose = close,
+                lock = device?.let {
+                    LockChoice(state.lockWanted, device.isSet) { wanted ->
+                        // Asked both ways: nobody else can turn it off, and nobody turns on
+                        // something that they cannot open.
+                        device.ask { yes ->
+                            if (yes) {
+                                lock.unlock()
+                                model.saveLockWanted(wanted)
+                            }
+                        }
+                    }
+                },
                 message = {
                     Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
                 },

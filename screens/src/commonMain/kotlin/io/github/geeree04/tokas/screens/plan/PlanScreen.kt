@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,7 +51,14 @@ import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.ordinal
 import java.time.LocalDate
 
-/** The goal, the regular bills and the wallet. */
+/** @param possible false when the phone has no screen lock that ToKas could use */
+internal class LockChoice(
+    val wanted: Boolean,
+    val possible: Boolean,
+    val onChange: (Boolean) -> Unit,
+)
+
+/** The goal, the regular bills, the wallet and the lock. */
 @Composable
 internal fun PlanScreen(
     goal: GoalCheck?,
@@ -63,6 +73,7 @@ internal fun PlanScreen(
     onAtm: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    lock: LockChoice? = null,
     message: @Composable () -> Unit = {},
 ) {
     val colors = LocalTokasColors.current
@@ -91,6 +102,7 @@ internal fun PlanScreen(
             Card { Goal(goal, onGoal) }
             Card { Bills(bills, today, onBill) }
             Card { Wallet(cash, onCount, onAtm) }
+            if (lock != null) Card { Lock(lock) }
         }
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { message() }
     }
@@ -197,6 +209,46 @@ private fun Wallet(cash: Money?, onCount: () -> Unit, onAtm: () -> Unit) {
     }
     ActionRow(Icons.Wallet, "Count my cash", onCount)
     ActionRow(Icons.ArrowDown, "I took cash from the ATM", onAtm)
+}
+
+@Composable
+private fun Lock(lock: LockChoice) {
+    val colors = LocalTokasColors.current
+    CardTitle("Lock")
+    if (!lock.possible) {
+        Explanation(
+            "Your phone has no screen lock. Turn one on in the phone's settings, and ToKas asks " +
+                "for it too.",
+        )
+        return
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(lock.wanted, role = Role.Switch, onValueChange = lock.onChange)
+            .heightIn(min = 52.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "Ask for my fingerprint or PIN",
+            Modifier.weight(1f),
+            color = colors.ink,
+            fontSize = 15.sp,
+        )
+        Switch(
+            checked = lock.wanted,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.selected,
+                checkedThumbColor = colors.card,
+                uncheckedTrackColor = colors.line,
+                uncheckedThumbColor = colors.quietInk,
+                uncheckedBorderColor = colors.quietInk,
+            ),
+        )
+    }
 }
 
 @Composable

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permissions at all, so the app cannot use the internet. -->
+<!-- No internet permission, so nothing can leave the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets the phone ask for the fingerprint. The app only gets the answer: yes or no. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <application
         android:name=".TokasApplication"
         android:allowBackup="false"
