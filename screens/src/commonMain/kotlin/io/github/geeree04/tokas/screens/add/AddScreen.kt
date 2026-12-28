@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,6 +43,7 @@ import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.parts.FittingText
 import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.RoundButton
+import io.github.geeree04.tokas.screens.parts.dayInSentence
 import io.github.geeree04.tokas.screens.parts.dayLabel
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
@@ -66,6 +68,7 @@ internal fun AddScreen(
     modifier: Modifier = Modifier,
     photos: ReceiptPhotos? = null,
     voice: Voice? = null,
+    already: Entry? = null,
 ) {
     var choosingDay by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -104,6 +107,7 @@ internal fun AddScreen(
                 onChoose = { onChange(form.choose(it)) },
             )
         }
+        if (already != null) AlreadyThere(already, today, onSame = onClose)
         Words(voice.takeIf { form.editing == null }) {
             TextLine(
                 form.words,
@@ -135,6 +139,28 @@ internal fun AddScreen(
             },
             onClose = { choosingDay = false },
         )
+    }
+}
+
+/** Only says so; saving is still possible, because it can be a second payment. */
+@Composable
+private fun AlreadyThere(entry: Entry, today: LocalDate, onSame: () -> Unit) {
+    val colors = LocalTokasColors.current
+    Row(
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "ToKas already has ${entry.title}, ${entry.amount.format()}, " +
+                "${dayInSentence(entry.day, today)}.",
+            Modifier.weight(1f).padding(start = 4.dp),
+            color = colors.ink,
+            fontSize = 15.sp,
+        )
+        Pill(onSame, background = colors.line) {
+            Text("The same", color = colors.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 

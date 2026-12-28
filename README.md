@@ -15,12 +15,15 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Payments that wait to be checked](docs/inbox.png)
 
+![Money left at the end of a month](docs/month-end.png)
+
 ![What can be seen before unlocking](docs/lock.png)
 
 ![A past month by day and at night](docs/months.png)
 
-**Version 0.1** is the tracker by hand: salary, expenses, savings, regular bills, a goal, the
-wallet, every past month and the lock. ToKas grows one part at a time; receipts, Juice and voice
+**Version 0.2** adds quicker ways to write a payment down: photograph the receipt, share the Juice
+confirmation, or say it. Version 0.1 is the tracker by hand: salary, expenses, savings, regular
+bills, a goal, the wallet, every past month and the lock. Payment notifications and bank statements
 come next.
 
 Every name and amount in this repository is made up.
@@ -82,7 +85,8 @@ the amount cannot be read, the app asks; it never guesses.
 `Matcher` keeps one payment from being counted twice, for example when Juice and the bank statement
 both show it: same amount, at most two days apart. It only asks, and never joins two by itself. A
 source reports a payment once, so two bus tickets on one statement stay two. A real payment takes
-the place of the regular bill it belongs to.
+the place of the regular bill it belongs to. It also works the other way round: whoever writes down
+a payment that was read before sees that ToKas already has it.
 
 ### Receipts
 
@@ -117,6 +121,12 @@ works without internet, and shows no microphone where there is none. The usual r
 sound to a server, so it is never used instead. Creole works when typed; the free models get most
 of its spoken words wrong.
 
+### The end of a month
+
+When a month ends with money left, `MonthEnd` offers once to put it into savings, on the last day of
+that month. The id of that entry is made from the month. "Leave it" saves and deletes it at once, so
+the answer is remembered like any deleted entry and needs no table of its own.
+
 ### The lock
 
 `AppLock` decides when the app is locked: at the start, and after more than 30 seconds away. The
@@ -138,6 +148,7 @@ for every half minute of a day that all text has enough contrast.
 
 `WholeMonthTest` uses the real screens, sums and encrypted file through a made-up month, from the
 salary to the last day. It starts the app again for every day, so what was not saved is gone.
+`EveryWayTest` enters one payment by voice, Juice and receipt, in every order, and counts it once.
 
 ### The storage
 

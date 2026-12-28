@@ -4,6 +4,7 @@ import io.github.geeree04.tokas.engine.CashCount
 import io.github.geeree04.tokas.engine.Category
 import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.Money
+import io.github.geeree04.tokas.engine.MonthEnd
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBill
 import io.github.geeree04.tokas.engine.RegularBills
@@ -53,6 +54,8 @@ class TokasModel(
             val lockWanted: Boolean = true,
             /** Ids of all entries, and of the deleted ones. */
             val knownIds: Set<UUID> = emptySet(),
+            /** Ids of the entries that the app has read somewhere, such as on a receipt. */
+            val readIds: Set<UUID> = emptySet(),
             /** What the app read by itself, newest payment first. It counts nowhere yet. */
             val waiting: List<Waiting> = emptyList(),
             /** What was just deleted and can still be brought back. */
@@ -149,6 +152,15 @@ class TokasModel(
             store.save(explanation(counted.minus(expected), today))
         }
         store.saveCashCount(CashCount.of(counted, today, store.all()), clock.instant())
+    }
+
+    fun saveMonthEnd(end: MonthEnd) = change { it.save(end.toSavings(clock.instant())) }
+
+    /** Saved and deleted at once, so that it is known, and not asked again. */
+    fun leaveMonthEnd(end: MonthEnd) = change {
+        val entry = end.toSavings(clock.instant())
+        it.save(entry)
+        it.delete(entry.id, clock.instant())
     }
 
     /** Something is being read, which can take a moment. */
@@ -269,6 +281,7 @@ class TokasModel(
         cashCount = cashCount().orElse(null),
         lockWanted = lockWanted(),
         knownIds = knownIds(),
+        readIds = seenBy().keys,
         waiting = waiting(),
         removed = removed,
     )

@@ -246,4 +246,20 @@ class MatcherTest {
     private static LocalDate day(int day) {
         return FEBRUARY.atDay(day);
     }
+
+    @Test
+    void writingDownWhatWasReadBeforeIsNoticed() {
+        Entry read = draft(Source.JUICE, 350, 10, Category.TRANSPORT, "Taxi").toEntry(Instant.EPOCH);
+        Set<UUID> ids = Set.of(read.id());
+        List<Entry> all = List.of(read);
+        LocalDate day = read.day().plusDays(1);
+        assertEquals(
+                Optional.of(read),
+                Matcher.alreadyRead(all, ids, EntryKind.EXPENSE, read.amount(), day));
+        assertTrue(Matcher.alreadyRead(all, Set.of(), EntryKind.EXPENSE, read.amount(), day).isEmpty());
+        assertTrue(Matcher.alreadyRead(all, ids, EntryKind.INCOME, read.amount(), day).isEmpty());
+        assertTrue(
+                Matcher.alreadyRead(all, ids, EntryKind.EXPENSE, read.amount(), day.plusDays(2))
+                        .isEmpty());
+    }
 }

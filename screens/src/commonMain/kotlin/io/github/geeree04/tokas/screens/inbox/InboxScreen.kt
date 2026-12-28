@@ -43,7 +43,7 @@ import io.github.geeree04.tokas.screens.parts.CardTitle
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.RoundButton
-import io.github.geeree04.tokas.screens.parts.dayLabel
+import io.github.geeree04.tokas.screens.parts.dayInSentence
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.title
 import java.time.LocalDate
@@ -233,7 +233,3 @@ private fun question(draft: Draft): String =
     if (draft.amount == null) "How much was it?"
     else if (draft.kind == EntryKind.EXPENSE) "What was it for?"
     else "Change"
-
-/** "today" and "yesterday" are small inside a sentence; "3 Feb" stays. */
-private fun dayInSentence(day: LocalDate, today: LocalDate): String =
-    dayLabel(day, today).replaceFirstChar { it.lowercase() }
