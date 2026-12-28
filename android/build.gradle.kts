@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.geeree04.tokas"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.sdk.get().toInt()
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         testInstrumentationRunner = "io.github.geeree04.tokas.TestRunner"
     }
 

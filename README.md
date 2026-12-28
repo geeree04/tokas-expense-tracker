@@ -27,11 +27,14 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![A past month by day and at night](docs/months.png)
 
-**Version 0.3** fills most of a month by itself. It reads the payment notifications of your bank and
-the PDF of a bank statement, guesses what each payment was for, and asks before it counts anything.
-Version 0.2 brought receipts, Juice and voice, and version 0.1 is the tracker by hand: salary,
-expenses, savings, regular bills, a goal, the wallet, every past month and the lock. Keeping a phone
-and a computer the same comes next.
+**Version 0.4** answers questions in words, uses the width of a computer's window and has an installer
+for Windows. Version 0.3 fills most of a month by itself: it reads the payment notifications of your
+bank and the PDF of a statement, guesses what each payment was for, and asks before it counts
+anything. Version 0.2 brought receipts, Juice and voice, and version 0.1 is the tracker by hand:
+salary, expenses, savings, regular bills, a goal, the wallet, every past month and the lock. Keeping
+a phone and a computer the same comes next; its engine is ready and waits for the Google sign-in.
+
+[How to install and use it](docs/guide.md)
 
 Every name and amount in this repository is made up.
 
@@ -215,7 +218,8 @@ for every half minute of a day that all text has enough contrast.
 `WholeMonthTest` uses the real screens, sums and encrypted file through a made-up month, from the
 salary to the last day. It starts the app again for every day, so what was not saved is gone.
 `EveryWayTest` enters one payment by voice, Juice and receipt, in every order, and counts it once.
-`QuietMonthTest` types nothing: notifications, a regular bill, the PDF of a statement and the trained
+`AskEveryMonthTest` asks about every month and category of a made-up year and compares the answers
+with what the screens show. `QuietMonthTest` types nothing: notifications, a regular bill, the PDF of a statement and the trained
 model fill a month, and what is left at the end is what the bank and the wallet hold together.
 
 ### On a computer
