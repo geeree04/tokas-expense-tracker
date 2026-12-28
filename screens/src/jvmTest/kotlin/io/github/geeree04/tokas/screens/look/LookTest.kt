@@ -7,29 +7,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.geeree04.tokas.engine.sky.Sky
-import java.io.File
+import io.github.geeree04.tokas.screens.draw
+import io.github.geeree04.tokas.screens.save
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
-import org.jetbrains.skia.EncodedImageFormat
 
-/**
- * Draws the look and saves the pictures in build/look, to compare them with the approved design.
- */
+/** Draws the look on its own, and saves the pictures. */
 class LookTest {
 
     @Test
     fun theFourStagesOfTheDay() {
         val pictures = listOf("14:00", "18:40", "19:08", "21:00").map { time ->
-            draw(390, 844, moment = 1.5f) { Look(at(time)) }.also { save("phone-${time.replace(':', '-')}", it) }
+            draw(390, 844) { Look(at(time)) }.also { save("phone-${time.replace(':', '-')}", it) }
         }
         for (i in 1 until pictures.size) {
             assertFalse(pictures[i].contentEquals(pictures[i - 1]))
@@ -82,26 +77,4 @@ class LookTest {
     }
 
     private fun at(time: String): Sky = Sky.at(Instant.parse("2026-12-28T$time:00+04:00"))
-
-    private fun draw(
-        width: Int,
-        height: Int,
-        moment: Float = 0f,
-        content: @Composable () -> Unit,
-    ): ByteArray {
-        val scene = ImageComposeScene(width, height, Density(1f)) {
-            CompositionLocalProvider(LocalFrozenMotion provides moment, content = content)
-        }
-        try {
-            // Twice, because fonts are ready only after the first time.
-            scene.render()
-            return scene.render(1).encodeToData(EncodedImageFormat.PNG)!!.bytes
-        } finally {
-            scene.close()
-        }
-    }
-
-    private fun save(name: String, picture: ByteArray) {
-        File("build/look").apply { mkdirs() }.resolve("$name.png").writeBytes(picture)
-    }
 }

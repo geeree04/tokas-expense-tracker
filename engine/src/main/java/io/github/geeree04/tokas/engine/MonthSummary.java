@@ -80,6 +80,20 @@ public record MonthSummary(
         return new MonthSummary(month, moneyIn, spent, saved, left, byCategory, entries);
     }
 
+    /** What was not spent, whether it was put into savings or not. Can be below zero. */
+    public Money kept() {
+        return moneyIn.minus(spent);
+    }
+
+    /** What was spent on one category; zero when there is nothing. */
+    public Money spentOn(Category category) {
+        return byCategory.stream()
+                .filter(each -> each.category() == category)
+                .map(CategoryTotal::total)
+                .findFirst()
+                .orElse(Money.ZERO);
+    }
+
     /** Days until the month ends, today included. Empty when today is in another month. */
     public OptionalInt daysToGo(LocalDate today) {
         if (!YearMonth.from(today).equals(month)) {

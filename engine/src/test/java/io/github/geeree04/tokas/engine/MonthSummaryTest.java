@@ -35,6 +35,9 @@ class MonthSummaryTest {
                         new CategoryTotal(Category.TRANSPORT, Money.rupees(3_180)),
                         new CategoryTotal(Category.GOING_OUT, Money.rupees(1_895))),
                 summary.byCategory());
+        assertEquals(Money.rupees(15_900), summary.kept());
+        assertEquals(Money.rupees(8_460), summary.spentOn(Category.FOOD));
+        assertEquals(Money.ZERO, summary.spentOn(Category.OTHER));
         assertEquals(OptionalInt.of(4), summary.daysToGo(MadeUpMonth.day(28)));
         assertEquals(Money.rupees(2_475), summary.leftPerDay(MadeUpMonth.day(28)));
     }

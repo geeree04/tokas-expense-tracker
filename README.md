@@ -3,9 +3,13 @@
 A private expenses tracker for Android and Windows. It shows what came in, what was spent, what
 was saved and what is left this month, on a home screen that follows the real day in Mauritius.
 
+![The home screen by day, at sunset, after sunset and at night](docs/home.png)
+
+![A past month by day and at night](docs/months.png)
+
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
 engine, part 2, the engine's months, totals and savings, part 3,
-encrypted storage, and part 4, the look that follows the day.
+encrypted storage, part 4, the look that follows the day, and part 5, the dashboard and months.
 
 Every name and amount in this repository is made up.
 
