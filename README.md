@@ -5,6 +5,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![The home screen by day, at sunset, after sunset and at night](docs/home.png)
 
+![The window on a computer, by day and at night](docs/wide.png)
+
 ![Adding an expense by day, at sunset and at night](docs/add.png)
 
 ![Goal, regular bills and wallet by day, at sunset and at night](docs/plan.png)
@@ -196,6 +198,18 @@ salary to the last day. It starts the app again for every day, so what was not s
 `QuietMonthTest` types nothing: notifications, a regular bill, the PDF of a statement and the trained
 model fill a month, and what is left at the end is what the bank and the wallet hold together.
 
+### On a computer
+
+From 840 units of width on, `TwoColumns` puts side by side what is one below the other on a phone.
+Both apps use the same screens, so a wide tablet gets the two columns too. Amounts can be typed on
+the keyboard, and Enter saves.
+
+`ToKas.exe --made-up-year` shows the app with twelve made-up months. They are kept in memory only,
+and the real data is not opened.
+
+`scripts/check-installer.ps1` installs the app from its installer, opens it both ways, removes it
+again and looks for shortcuts and files that were left behind. GitHub runs it for every change.
+
 ### The storage
 
 `EntryStore` is an interface, so the rest of the app does not know that there is a database.
@@ -254,6 +268,8 @@ git config core.hooksPath .githooks                # once per clone: switches th
 ./gradlew :engine:test :model:test :store:test :store-desktop:test :sync:test :screens:jvmTest :desktop:test  # tests
 ./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
+./gradlew :desktop:run --args=--made-up-year       # the same with a made-up year
+./gradlew :desktop:packageMsi                      # its installer (on Windows)
 ./gradlew :android:assembleDebug                   # the Android app
 scripts/check-private-data-test.sh                 # tests of the guard
 scripts/check-android-permissions.sh               # no internet permission slipped in?

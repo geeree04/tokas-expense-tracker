@@ -40,13 +40,14 @@ import io.github.geeree04.tokas.screens.look.NightSky
 import io.github.geeree04.tokas.screens.look.isNight
 import io.github.geeree04.tokas.screens.parts.Card
 import io.github.geeree04.tokas.screens.parts.CardTitle
-import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.SwitchRow
+import io.github.geeree04.tokas.screens.parts.TwoColumns
 import io.github.geeree04.tokas.screens.parts.dayLabel
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.ordinal
+import io.github.geeree04.tokas.screens.parts.screenWidth
 import java.time.LocalDate
 
 /** @param possible false when the phone has no screen lock that ToKas could use */
@@ -92,7 +93,7 @@ internal fun PlanScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
-                Modifier.widthIn(max = ContentWidth).fillMaxWidth(),
+                Modifier.widthIn(max = screenWidth()).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -101,12 +102,18 @@ internal fun PlanScreen(
                 )
                 Text("Plan", color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             }
-            Card { Goal(goal, onGoal) }
-            Card { Bills(bills, today, onBill) }
-            Card { Wallet(cash, onCount, onAtm) }
-            if (onStatement != null) Card { BankStatement(onStatement) }
-            if (onNotices != null) Card { Notices(watchedApps, onNotices) }
-            if (lock != null) Card { Lock(lock) }
+            TwoColumns(
+                first = {
+                    Card { Goal(goal, onGoal) }
+                    Card { Bills(bills, today, onBill) }
+                },
+                second = {
+                    Card { Wallet(cash, onCount, onAtm) }
+                    if (onStatement != null) Card { BankStatement(onStatement) }
+                    if (onNotices != null) Card { Notices(watchedApps, onNotices) }
+                    if (lock != null) Card { Lock(lock) }
+                },
+            )
         }
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { message() }
     }

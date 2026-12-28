@@ -67,6 +67,7 @@ import io.github.geeree04.tokas.screens.notices.NoticesScreen
 import io.github.geeree04.tokas.screens.parts.BottomBar
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.Tab
+import io.github.geeree04.tokas.screens.parts.WithRoom
 import io.github.geeree04.tokas.screens.plan.AtmPage
 import io.github.geeree04.tokas.screens.plan.BillForm
 import io.github.geeree04.tokas.screens.plan.BillPage
@@ -130,10 +131,12 @@ fun App(
                         LockScreen(sky, onUnlock = { device.ask { if (it) lock.unlock() } })
                     } else {
                         keeper.SaveableStateProvider("app") {
-                            OpenApp(
-                                model, current, now, sky, clock, lock, device, photos,
-                                voice, noticeApps, onStatement, juiceAsked, onJuiceOpened,
-                            )
+                            WithRoom {
+                                OpenApp(
+                                    model, current, now, sky, clock, lock, device, photos,
+                                    voice, noticeApps, onStatement, juiceAsked, onJuiceOpened,
+                                )
+                            }
                         }
                     }
                 }
