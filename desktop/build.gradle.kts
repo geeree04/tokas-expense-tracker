@@ -24,6 +24,11 @@ dependencies {
     testImplementation(libs.coroutines)
 }
 
+tasks.test {
+    // Each test class starts from nothing, as the app does.
+    forkEvery = 1
+}
+
 compose.desktop {
     application {
         mainClass = "io.github.geeree04.tokas.MainKt"
