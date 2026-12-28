@@ -2,9 +2,11 @@ package io.github.geeree04.tokas.screens.add
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -16,13 +18,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,15 +41,18 @@ import io.github.geeree04.tokas.screens.look.Icons
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.parts.FittingText
 import io.github.geeree04.tokas.screens.parts.Pill
+import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.dayLabel
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.title
 import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
+import io.github.geeree04.tokas.screens.voice.ListeningCard
+import io.github.geeree04.tokas.screens.voice.Voice
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Adds an entry, or changes one: tap the buttons, or write a line such as "bus 40". */
+/** Adds an entry, or changes one: tap the buttons, or write or say a line such as "bus 40". */
 @Composable
 internal fun AddScreen(
     form: EntryForm,
@@ -56,6 +65,7 @@ internal fun AddScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     photos: ReceiptPhotos? = null,
+    voice: Voice? = null,
 ) {
     var choosingDay by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -94,13 +104,26 @@ internal fun AddScreen(
                 onChoose = { onChange(form.choose(it)) },
             )
         }
-        TextLine(
-            form.words,
-            onChange = { onChange(form.write(it, today)) },
-            name = "What was it?",
-            hint = if (form.editing != null) "Note" else hint(form.kind),
-            onDone = { if (form.missing == null) onSave() else focus.clearFocus() },
-        )
+        Words(voice.takeIf { form.editing == null }) {
+            TextLine(
+                form.words,
+                onChange = { onChange(form.write(it, today)) },
+                name = "What was it?",
+                hint = if (form.editing != null) "Note" else hint(form.kind),
+                onDone = { if (form.missing == null) onSave() else focus.clearFocus() },
+            )
+        }
+    }
+
+    if (voice != null) {
+        LaunchedEffect(voice.state) {
+            (voice.state as? Voice.State.Heard)?.let {
+                onChange(form.hear(it.guesses, today))
+                voice.stop()
+            }
+        }
+        // Never listens when this page is not there.
+        DisposableEffect(voice) { onDispose(voice::stop) }
     }
 
     if (choosingDay) {
@@ -111,6 +134,31 @@ internal fun AddScreen(
                 choosingDay = false
             },
             onClose = { choosingDay = false },
+        )
+    }
+}
+
+/** The text line, with a button to speak instead. */
+@Composable
+private fun Words(voice: Voice?, textLine: @Composable () -> Unit) {
+    val colors = LocalTokasColors.current
+    val state = voice?.state
+    if (state is Voice.State.Listening) return ListeningCard(voice, state)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.weight(1f)) { textLine() }
+        if (voice != null) {
+            RoundButton(
+                Icons.Microphone, "Say it", { voice.listen(voice.language) },
+                background = colors.card, tint = colors.selected,
+            )
+        }
+    }
+    if (state is Voice.State.Problem) {
+        Text(
+            state.reason,
+            Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            color = colors.ink,
+            fontSize = 14.sp,
         )
     }
 }

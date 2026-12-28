@@ -4,7 +4,6 @@ package io.github.geeree04.tokas.engine.inbox;
 public enum Source {
     RECEIPT,
     JUICE,
-    VOICE,
     NOTIFICATION,
     STATEMENT
 }

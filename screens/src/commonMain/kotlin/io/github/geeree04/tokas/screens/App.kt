@@ -70,6 +70,7 @@ import io.github.geeree04.tokas.screens.plan.GoalPage
 import io.github.geeree04.tokas.screens.plan.LockChoice
 import io.github.geeree04.tokas.screens.plan.PlanScreen
 import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
+import io.github.geeree04.tokas.screens.voice.Voice
 import io.github.geeree04.tokas.store.StoreException
 import java.time.Clock
 import java.time.Instant
@@ -84,6 +85,7 @@ private const val MESSAGE_MILLIS = 6_000L
  *
  * @param device the lock of the phone; null where there is none to ask, as on Windows
  * @param photos null where receipts cannot be photographed
+ * @param voice null where the phone cannot turn speech into text by itself
  * @param juiceAsked the quick button "Paid by Juice" was tapped outside the app
  * @param onJuiceOpened its page is open now
  */
@@ -94,6 +96,7 @@ fun App(
     lock: AppLock = remember { AppLock { 0 } },
     device: DeviceLock? = null,
     photos: ReceiptPhotos? = null,
+    voice: Voice? = null,
     juiceAsked: Boolean = false,
     onJuiceOpened: () -> Unit = {},
 ) {
@@ -119,7 +122,7 @@ fun App(
                         keeper.SaveableStateProvider("app") {
                             OpenApp(
                                 model, current, now, sky, clock, lock, device, photos,
-                                juiceAsked, onJuiceOpened,
+                                voice, juiceAsked, onJuiceOpened,
                             )
                         }
                     }
@@ -139,6 +142,7 @@ private fun OpenApp(
     lock: AppLock,
     device: DeviceLock?,
     photos: ReceiptPhotos?,
+    voice: Voice?,
     juiceAsked: Boolean,
     onJuiceOpened: () -> Unit,
 ) {
@@ -213,6 +217,7 @@ private fun OpenApp(
                         override fun choose() = closeAfter(camera::choose)
                     }
                 },
+                voice = voice,
             )
             Page.Plan -> PlanScreen(
                 goal = goal,

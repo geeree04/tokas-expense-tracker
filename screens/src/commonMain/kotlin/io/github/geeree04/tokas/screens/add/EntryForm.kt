@@ -83,6 +83,9 @@ internal data class EntryForm(
         )
     }
 
+    /** Fills in what was said. What was chosen by hand stays. */
+    fun hear(guesses: List<String>, today: LocalDate) = write(QuickText.best(guesses, today), today)
+
     /** Only when nothing is [missing]. */
     fun toEntry(today: LocalDate, now: Instant): Entry {
         val note = when {

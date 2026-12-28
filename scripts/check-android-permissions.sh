@@ -8,8 +8,8 @@ cd "$(git rev-parse --show-toplevel)"
 
 apk="${1:-android/build/outputs/apk/debug/android-debug.apk}"
 tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
-# The second one is made by Android's own library, for messages inside the app.
-allowed='android\.permission\.USE_BIOMETRIC|io\.github\.geeree04\.tokas\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+# The last one is made by Android's own library, for messages inside the app.
+allowed='android\.permission\.USE_BIOMETRIC|android\.permission\.RECORD_AUDIO|io\.github\.geeree04\.tokas\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 
 permissions="$("$tools/aapt2" dump permissions "$apk")"
 used="$(grep '^uses-permission' <<<"$permissions" | sed "s/.*name='\([^']*\)'.*/\1/")"

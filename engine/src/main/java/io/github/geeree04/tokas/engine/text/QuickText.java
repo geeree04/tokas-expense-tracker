@@ -14,10 +14,11 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Understands a short line such as {@code bus 40} or {@code taxi 350 juice yesterday}. It knows
- * common English, French and Creole words.
+ * common English, French and Creole words, and numbers in words, because they are spoken.
  *
  * <p>It only reports what it is sure of. Anything else stays empty for the person to fill in; an
  * amount in particular is never guessed.
@@ -36,8 +37,21 @@ public record QuickText(
 
     private static final Pattern NUMBER =
             Pattern.compile(
-                    "(?<![\\p{L}\\d.,])(rs\\.?\\s*)?(" + AmountText.SHAPE + ")"
+                    "(?<![\\p{L}\\d.,])((?:rs\\.?|₹)\\s*)?(" + AmountText.SHAPE + ")"
                             + "(\\s*(?:rs|rupees|rupee|roupies|roupie|roupi)\\b)?(?![\\p{L}\\d]|[.,]\\d)",
+                    Pattern.CASE_INSENSITIVE);
+
+    /** "12 rupees 50" at the end, or "12 rupees 50 cents" anywhere. */
+    private static final Pattern CENTS =
+            Pattern.compile(
+                    "(?<![\\d.,])(\\d+)(\\s*(?:rupees?|roupies?|roupi))(?:\\s+(?:and|et))?"
+                            + "\\s+(\\d{2})(?:\\s+(?:cents?|sous?)\\b|\\s*$)",
+                    Pattern.CASE_INSENSITIVE);
+
+    /** "12 rupees 50 bread" can be 12 or 12.50, so it is asked. */
+    private static final Pattern MAYBE_CENTS =
+            Pattern.compile(
+                    "\\d\\s*(?:rupees?|roupies?|roupi)(?:\\s+(?:and|et))?\\s+\\d{2}(?!\\d)",
                     Pattern.CASE_INSENSITIVE);
 
     private static final Map<EntryKind, List<String>> KINDS =
@@ -94,7 +108,36 @@ public record QuickText(
     private static final Pattern LOOSE_ENDS =
             Pattern.compile("^(?:for|pour|pou|by|with|in|par|en|,|-|:|\\s)+$", Pattern.CASE_INSENSITIVE);
 
-    public static QuickText read(String text, LocalDate today) {
+    /** Every word that means something here, so that a speech reader can listen for them. */
+    public static List<String> knownWords() {
+        return Stream.of(KINDS, CATEGORIES, PAID_WITH, DAYS_AGO)
+                .flatMap(known -> known.values().stream())
+                .flatMap(List::stream)
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * The one of several guesses about spoken words that makes most sense. They come with the most
+     * likely one first.
+     */
+    public static String best(List<String> heard, LocalDate today) {
+        List<String> withAmount =
+                heard.stream()
+                        .filter(text -> read(text, today).amount().isPresent())
+                        .collect(Collectors.toList());
+        return withAmount.stream()
+                .filter(text -> read(text, today).kind().isPresent())
+                .findFirst()
+                .orElseGet(
+                        () ->
+                                withAmount.isEmpty()
+                                        ? heard.stream().findFirst().orElse("")
+                                        : withAmount.get(0));
+    }
+
+    public static QuickText read(String written, LocalDate today) {
+        String text = CENTS.matcher(NumberWords.toDigits(written)).replaceAll("$1.$3$2");
         List<Found> amounts = amounts(text);
         Optional<Found> amount = amounts.size() == 1 ? Optional.of(amounts.get(0)) : Optional.empty();
         String words = plain(text);
@@ -129,6 +172,9 @@ public record QuickText(
     private static List<Found> amounts(String text) {
         List<Found> all = new ArrayList<>();
         List<Found> marked = new ArrayList<>();
+        if (MAYBE_CENTS.matcher(text).find()) {
+            return all;
+        }
         Matcher numbers = NUMBER.matcher(text);
         while (numbers.find()) {
             Found found = new Found(numbers.group(2), numbers.start(), numbers.end());
@@ -175,7 +221,7 @@ public record QuickText(
     }
 
     /** Small letters without accents. Every character keeps its place. */
-    private static String plain(String text) {
+    static String plain(String text) {
         StringBuilder plain = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             String letter = Normalizer.normalize(text.substring(i, i + 1), Normalizer.Form.NFD);

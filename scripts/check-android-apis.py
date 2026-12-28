@@ -20,7 +20,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OURS = "Lio/github/geeree04/tokas/"
 # Our class, and the newer Android class that it uses only after asking for the Android version.
-GUARDED = {("AndroidDeviceLock", "android/hardware/biometrics/BiometricPrompt")}
+GUARDED = {
+    ("AndroidDeviceLock", "android/hardware/biometrics/BiometricPrompt"),
+    ("AndroidVoice", "android/speech/SpeechRecognizer"),
+    ("AndroidVoiceKt", "android/speech/SpeechRecognizer"),
+}
 
 
 def newest(folder: Path) -> Path:

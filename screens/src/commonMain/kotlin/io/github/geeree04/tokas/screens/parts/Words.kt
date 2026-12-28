@@ -68,7 +68,6 @@ internal val Source.label: String
     get() = when (this) {
         Source.RECEIPT -> "Receipt"
         Source.JUICE -> "Juice"
-        Source.VOICE -> "Voice"
         Source.NOTIFICATION -> "Notification"
         Source.STATEMENT -> "Bank statement"
     }

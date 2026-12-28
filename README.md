@@ -11,6 +11,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Photographing a receipt instead of typing](docs/receipt.png)
 
+![Saying a payment by day and at night](docs/voice.png)
+
 ![Payments that wait to be checked](docs/inbox.png)
 
 ![What can be seen before unlocking](docs/lock.png)
@@ -103,6 +105,18 @@ the name, phone or account number of someone else.
 For a quick note by hand, hold the icon of ToKas and tap "Paid by Juice". It can be dragged to the
 home screen as a button of its own.
 
+### Voice
+
+Tap the microphone and say "fifty rupees bus" or "cinquante roupies bus". The words are filled in
+like a typed line, so the amount is on the screen before anything is saved. `NumberWords` turns
+numbers in words into digits. It leaves "un" and "neuf" alone when no rupees follow, because they
+also mean "a" and "new".
+
+The phone turns speech into text by itself. ToKas only uses the reader of Android 12 and later that
+works without internet, and shows no microphone where there is none. The usual reader may send the
+sound to a server, so it is never used instead. Creole works when typed; the free models get most
+of its spoken words wrong.
+
 ### The lock
 
 `AppLock` decides when the app is locked: at the start, and after more than 30 seconds away. The
@@ -140,6 +154,7 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 - The Android app has no internet permission. A check looks into the finished app, because a library
   can bring one along.
 - Photos of receipts and shared confirmations are read on the phone and not kept.
+- The microphone is asked for when it is first tapped, and listens only until the line is said.
 - It asks for the fingerprint or PIN of the phone, and the list of recent apps shows no amounts.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.
 - `scripts/check-private-data.sh` refuses commits and pushes that hold statements, databases,
