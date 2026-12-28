@@ -28,10 +28,15 @@ public record Money(long cents) implements Comparable<Money> {
         return cents < 0;
     }
 
+    /** The amount without its cents. */
+    public long wholeRupees() {
+        return cents / CENTS_PER_RUPEE;
+    }
+
     /** For example {@code Rs 1,285}, {@code Rs 60.50} or {@code -Rs 200}. */
     public String format() {
         // Dividing before Math.abs keeps this correct for Long.MIN_VALUE as well.
-        long rupees = Math.abs(cents / CENTS_PER_RUPEE);
+        long rupees = Math.abs(wholeRupees());
         long rest = Math.abs(cents % CENTS_PER_RUPEE);
         String text = (isNegative() ? "-" : "") + "Rs " + groupThousands(rupees);
         return rest == 0 ? text : text + "." + (rest < 10 ? "0" : "") + rest;
