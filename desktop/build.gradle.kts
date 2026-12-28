@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -27,6 +28,8 @@ dependencies {
 tasks.test {
     // Each test class starts from nothing, as the app does.
     forkEvery = 1
+    // Says which step of a long test went wrong, also on GitHub's computers.
+    testLogging.exceptionFormat = TestExceptionFormat.FULL
 }
 
 compose.desktop {
