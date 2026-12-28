@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
@@ -66,8 +67,11 @@ public record RegularBill(
     /**
      * The expense it adds in a month. It always has the same id, so it cannot be added twice, not
      * even by two devices that do not know of each other yet.
+     *
+     * <p>Its time is always the same too, and before anything a person can do with it. So when one
+     * device has corrected or deleted it, another one that adds it later does not undo that.
      */
-    public Entry entryFor(YearMonth month, Instant now) {
+    public Entry entryFor(YearMonth month) {
         byte[] name = (id + " " + month).getBytes(StandardCharsets.UTF_8);
         return new Entry(
                 UUID.nameUUIDFromBytes(name),
@@ -77,10 +81,15 @@ public record RegularBill(
                 category,
                 paidWith,
                 this.name,
-                now);
+                dayIn(month).minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant());
     }
 
     private static LocalDate dayIn(YearMonth month, int dayOfMonth) {
         return month.atDay(Math.min(dayOfMonth, month.lengthOfMonth()));
+    }
+
+    /** The same, changed at another time. */
+    public RegularBill withChangedAt(Instant at) {
+        return new RegularBill(id, name, amount, category, paidWith, dayOfMonth, first, at);
     }
 }

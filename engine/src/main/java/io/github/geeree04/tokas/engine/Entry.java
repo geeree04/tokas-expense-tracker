@@ -73,4 +73,9 @@ public record Entry(
         return new Entry(
                 UUID.randomUUID(), EntryKind.TO_CASH, amount, day, null, PaidWith.BANK, note, now);
     }
+
+    /** The same, changed at another time. */
+    public Entry withChangedAt(Instant at) {
+        return new Entry(id, kind, amount, day, category, paidWith, note, at);
+    }
 }

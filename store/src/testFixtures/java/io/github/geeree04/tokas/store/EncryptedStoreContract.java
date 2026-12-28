@@ -35,11 +35,11 @@ public abstract class EncryptedStoreContract extends StoreContract {
         Entry kept = lunch(60);
         Entry deleted = lunch(80);
         store.saveAll(List.of(kept, deleted));
-        store.delete(deleted.id(), NOW);
+        store.delete(deleted.id(), LATER);
         reopen();
 
         assertEquals(List.of(kept), store.all());
-        assertEquals(List.of(new EntryStore.Deleted(deleted.id(), NOW)), store.deleted());
+        assertEquals(List.of(new EntryStore.Deleted(deleted.id(), LATER)), store.deleted());
     }
 
     @Test

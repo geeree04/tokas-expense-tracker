@@ -180,7 +180,7 @@ private fun OpenApp(
         state.goal?.let { goal ->
             val month = MonthSummary.of(YearMonth.from(today), state.entries)
             val coming =
-                RegularBills.stillToCome(state.bills, state.knownIds, today, clock.instant())
+                RegularBills.stillToCome(state.bills, state.knownIds, today)
             GoalCheck.of(month, goal, coming)
         }
     }

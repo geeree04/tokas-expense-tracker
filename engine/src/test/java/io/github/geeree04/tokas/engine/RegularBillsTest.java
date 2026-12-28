@@ -32,7 +32,7 @@ class RegularBillsTest {
     void theThirtyFirstComesOnceInEveryMonth() {
         List<Entry> due =
                 RegularBills.due(
-                        List.of(bill(31, "2027-01")), Set.of(), LocalDate.of(2027, 5, 1), NOW);
+                        List.of(bill(31, "2027-01")), Set.of(), LocalDate.of(2027, 5, 1));
         assertEquals(
                 List.of("2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"),
                 due.stream().map(entry -> entry.day().toString()).toList());
@@ -41,8 +41,8 @@ class RegularBillsTest {
     @Test
     void itIsDueOnItsDayAndNotBefore() {
         List<RegularBill> bills = List.of(bill(28, "2027-02"));
-        assertTrue(RegularBills.due(bills, Set.of(), LocalDate.of(2027, 2, 27), NOW).isEmpty());
-        Entry due = RegularBills.due(bills, Set.of(), LocalDate.of(2027, 2, 28), NOW).get(0);
+        assertTrue(RegularBills.due(bills, Set.of(), LocalDate.of(2027, 2, 27)).isEmpty());
+        Entry due = RegularBills.due(bills, Set.of(), LocalDate.of(2027, 2, 28)).get(0);
         assertEquals(Money.rupees(1_140), due.amount());
         assertEquals("Internet", due.note());
         assertEquals(EntryKind.EXPENSE, due.kind());
@@ -53,23 +53,23 @@ class RegularBillsTest {
         List<RegularBill> bills = List.of(bill(5, "2026-10"));
         LocalDate today = LocalDate.of(2026, 12, 28);
         Set<UUID> known = new HashSet<>();
-        List<Entry> due = RegularBills.due(bills, known, today, NOW);
+        List<Entry> due = RegularBills.due(bills, known, today);
         assertEquals(3, due.size());
         due.forEach(entry -> known.add(entry.id()));
-        assertTrue(RegularBills.due(bills, known, today, NOW.plusSeconds(60)).isEmpty());
+        assertTrue(RegularBills.due(bills, known, today).isEmpty());
 
         RegularBill dearer =
                 new RegularBill(
                         bills.get(0).id(), "Internet", Money.rupees(1_300), Category.BILLS,
                         PaidWith.BANK, 20, YearMonth.of(2026, 12), NOW);
-        assertTrue(RegularBills.due(List.of(dearer), known, today, NOW).isEmpty());
+        assertTrue(RegularBills.due(List.of(dearer), known, today).isEmpty());
     }
 
     @Test
     void anOldBillFillsInAtMostAYear() {
         List<Entry> due =
                 RegularBills.due(
-                        List.of(bill(1, "2001-01")), Set.of(), LocalDate.of(2026, 12, 28), NOW);
+                        List.of(bill(1, "2001-01")), Set.of(), LocalDate.of(2026, 12, 28));
         assertEquals(12, due.size());
         assertEquals(LocalDate.of(2026, 1, 1), due.get(0).day());
     }
@@ -89,11 +89,11 @@ class RegularBillsTest {
         LocalDate today = LocalDate.of(2027, 2, 15);
         List<RegularBill> bills =
                 List.of(bill(31, "2026-01"), bill(15, "2026-01"), bill(20, "2027-03"));
-        List<Entry> coming = RegularBills.stillToCome(bills, Set.of(), today, NOW);
+        List<Entry> coming = RegularBills.stillToCome(bills, Set.of(), today);
         assertEquals(1, coming.size());
         assertEquals(LocalDate.of(2027, 2, 28), coming.get(0).day());
         assertTrue(
-                RegularBills.stillToCome(bills, Set.of(coming.get(0).id()), today, NOW).isEmpty());
+                RegularBills.stillToCome(bills, Set.of(coming.get(0).id()), today).isEmpty());
     }
 
     @Test

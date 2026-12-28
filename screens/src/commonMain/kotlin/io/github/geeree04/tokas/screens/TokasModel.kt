@@ -344,7 +344,7 @@ class TokasModel(
         }
     }
 
-    fun throwAway(draft: Draft) = change(Removed(draft.title) { it.putBack(draft) }) {
+    fun throwAway(draft: Draft) = change(Removed(draft.title) { it.putBack(draft, clock.instant()) }) {
         it.throwAway(draft.id, clock.instant())
     }
 
@@ -398,7 +398,7 @@ class TokasModel(
 
     private fun TokasStore.addDueBills(): Boolean {
         val day = today ?: return false
-        val due = RegularBills.due(bills(), knownIds(), day, clock.instant())
+        val due = RegularBills.due(bills(), knownIds(), day)
         if (due.isNotEmpty()) saveAll(due)
         return due.isNotEmpty()
     }
@@ -429,9 +429,7 @@ class TokasModel(
         removed = removed,
     )
 
-    private fun Entry.changedNow() =
-        Entry(id, kind, amount, day, category, paidWith, note, clock.instant())
+    private fun Entry.changedNow() = withChangedAt(clock.instant())
 
-    private fun RegularBill.changedNow() =
-        RegularBill(id, name, amount, category, paidWith, dayOfMonth, first, clock.instant())
+    private fun RegularBill.changedNow() = withChangedAt(clock.instant())
 }
