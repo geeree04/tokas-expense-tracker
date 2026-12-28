@@ -19,6 +19,7 @@ java {
 dependencies {
     implementation(project(":screens"))
     implementation(project(":store-desktop"))
+    implementation(project(":model"))
     implementation(libs.pdfbox)
 
     testImplementation(kotlin("test"))

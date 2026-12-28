@@ -66,25 +66,34 @@ internal data class EntryForm(
         byHand = byHand + setOf(Field.KIND, Field.AMOUNT, Field.CATEGORY, Field.PAID_WITH),
     )
 
-    fun write(text: String, today: LocalDate): EntryForm {
+    /** @param guess what it was for, when the known words do not say it */
+    fun write(text: String, today: LocalDate, guess: (String) -> Category? = { null }): EntryForm {
         val words = text.replace('\n', ' ').take(Entry.LONGEST_NOTE)
         // The words of an old entry are only a note; changing a letter must not change its amount.
         if (editing != null) return copy(words = words)
 
         val read = QuickText.read(words, today)
         val free = { field: Field -> field !in byHand }
+        val category = if (free(Field.CATEGORY)) read.categoryOr(guess) else category
         return copy(
             words = words,
             kind = if (free(Field.KIND)) read.kind.orElse(EntryKind.EXPENSE) else kind,
             amountText = if (free(Field.AMOUNT)) read.amount.map(::plainText).orElse("") else amountText,
-            category = if (free(Field.CATEGORY)) read.category.orElse(null) else category,
+            category = category,
             paidWith = if (free(Field.PAID_WITH)) read.paidWith.orElse(PaidWith.CASH) else paidWith,
             day = if (free(Field.DAY)) read.day.orElse(today) else day,
         )
     }
 
     /** Fills in what was said. What was chosen by hand stays. */
-    fun hear(guesses: List<String>, today: LocalDate) = write(QuickText.best(guesses, today), today)
+    fun hear(guesses: List<String>, today: LocalDate, guess: (String) -> Category? = { null }) =
+        write(QuickText.best(guesses, today), today, guess)
+
+    private fun QuickText.categoryOr(guess: (String) -> Category?): Category? {
+        val isExpense = kind.orElse(EntryKind.EXPENSE) == EntryKind.EXPENSE
+        // What was chosen before for these words beats the known ones.
+        return if (isExpense) guess(note) ?: category.orElse(null) else null
+    }
 
     /** Only when nothing is [missing]. */
     fun toEntry(today: LocalDate, now: Instant): Entry {

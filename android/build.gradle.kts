@@ -37,6 +37,7 @@ android {
 dependencies {
     implementation(project(":screens"))
     implementation(project(":store-android"))
+    implementation(project(":model"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
     // Its model is inside the app, so photos are read without internet.

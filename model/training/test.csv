@@ -1,0 +1,244 @@
+text,category
+two dholl puri at the station,FOOD
+bread and butter,FOOD
+chicken for sunday,FOOD
+CORNER SUPERMARKET,FOOD
+SUNRISE BAKERY,FOOD
+Golden Noodles House takeaway,FOOD
+weekly shop groceries,FOOD
+milk and eggs,FOOD
+poisson frais,FOOD
+manze midi,FOOD
+gato anniversaire,FOOD
+tea with colleagues,FOOD
+mine bouille,FOOD
+vegetable market,FOOD
+fruit stall,FOOD
+coffe,FOOD
+supermaket,FOOD
+snacks for the kids,FOOD
+lunch at work,FOOD
+burger and fries,FOOD
+legim bazar,FOOD
+boulangerie du village,FOOD
+rice 5 kg,FOOD
+yaourt et lait,FOOD
+GREEN VALLEY FOODS,FOOD
+ice creams,FOOD
+dipin ek diber,FOOD
+lunch canteen,FOOD
+frozen fish,FOOD
+BUTCHER CORNER,FOOD
+pizza for everyone,FOOD
+dholl puree,FOOD
+kebab after work,FOOD
+water bottles,FOOD
+SPICE GARDEN TAKE AWAY,FOOD
+tomato and onion,FOOD
+baguettes,FOOD
+cup of coffee,FOOD
+boulettes chinois,FOOD
+cereals,FOOD
+electricity october,BILLS
+kouran novam,BILLS
+water november,BILLS
+internet at home,BILLS
+phone recharge,BILLS
+rent december,BILLS
+loyer appartement,BILLS
+car insurance,BILLS
+assurance auto,BILLS
+bank loan,BILLS
+FIBRE HOME INTERNET,BILLS
+MOBILE TOP-UP,BILLS
+gas bottle,BILLS
+bonbonne de gaz,BILLS
+municipality tax,BILLS
+syndic decembre,BILLS
+tv package,BILLS
+films subscription,BILLS
+facture telephone,BILLS
+CREDIT CARD FEE,BILLS
+house loan,BILLS
+electrcity,BILLS
+wi-fi,BILLS
+waste water bill,BILLS
+insurance premium,BILLS
+monthly subscription music,BILLS
+prepaid mobile,BILLS
+mobile bill,BILLS
+loye,BILLS
+alarm company,BILLS
+STANDING ORDER RENT,BILLS
+facture d'eau,BILLS
+data bundle,BILLS
+life assurance,BILLS
+motor vehicle licence,BILLS
+telefonn,BILLS
+bus to port louis,TRANSPORT
+taxi to the airport,TRANSPORT
+TAXI STAND CENTRAL,TRANSPORT
+metro to work,TRANSPORT
+CITY FILLING STATION,TRANSPORT
+petrol for the car,TRANSPORT
+esans loto,TRANSPORT
+parking at the hospital,TRANSPORT
+new tyres,TRANSPORT
+tyre change,TRANSPORT
+garage bill,TRANSPORT
+HIGHWAY SERVICE STATION,TRANSPORT
+repair of the car,TRANSPORT
+bis lekol,TRANSPORT
+bus and metro,TRANSPORT
+ferry tickets,TRANSPORT
+AIR EXAMPLE FLIGHT,TRANSPORT
+motorbike service,TRANSPORT
+oil for the car,TRANSPORT
+spare part,TRANSPORT
+bus tikets,TRANSPORT
+taksi,TRANSPORT
+ride app,TRANSPORT
+essense,TRANSPORT
+carwash,TRANSPORT
+SPEEDY AUTO PARTS,TRANSPORT
+driving lesson,TRANSPORT
+bike repair,TRANSPORT
+train,TRANSPORT
+airport bus,TRANSPORT
+plein d'essence,TRANSPORT
+lavaz loto,TRANSPORT
+reparation moto,TRANSPORT
+car hire,TRANSPORT
+brake repair,TRANSPORT
+new shoes,SHOPPING
+black dress,SHOPPING
+two shirts,SHOPPING
+wedding present,SHOPPING
+christmas gifts,SHOPPING
+BLUE LAGOON FASHION,SHOPPING
+phone charger,SHOPPING
+CITY ELECTRONICS,SHOPPING
+curtains for the room,SHOPPING
+bedsheets,SHOPPING
+toy car,SHOPPING
+school books,SHOPPING
+LUCKY STATIONERY,SHOPPING
+cadeau de noel,SHOPPING
+jean et t-shirt,SHOPPING
+hand bag,SHOPPING
+necklace for mum,SHOPPING
+kitchen knives,SHOPPING
+paint for the wall,SHOPPING
+EXAMPLE HARDWARE,SHOPPING
+shopping mall,SHOPPING
+usb cable,SHOPPING
+face cream,SHOPPING
+sandals for the beach,SHOPPING
+linz lekol,SHOPPING
+kado mama,SHOPPING
+soulier noir,SHOPPING
+office chair,SHOPPING
+garden tools,SHOPPING
+swimsuit,SHOPPING
+dishwashing liquid,SHOPPING
+lipstick,SHOPPING
+blanket,SHOPPING
+HOME AND LIVING,SHOPPING
+online shop order,SHOPPING
+bluetooth speaker,SHOPPING
+movie with friends,GOING_OUT
+cinema tickets,GOING_OUT
+popcorn and movie,GOING_OUT
+restaurant with family,GOING_OUT
+SEASIDE RESTAURANT,GOING_OUT
+beer with friends,GOING_OUT
+drinks friday,GOING_OUT
+HARBOUR PUB,GOING_OUT
+hotel weekend,GOING_OUT
+BLUE BAY HOTEL,GOING_OUT
+night out,GOING_OUT
+concert tickets,GOING_OUT
+boite,GOING_OUT
+bowling with kids,GOING_OUT
+catamaran day,GOING_OUT
+lottery ticket,GOING_OUT
+horse races,GOING_OUT
+zoo entrance,GOING_OUT
+resto,GOING_OUT
+restaurent,GOING_OUT
+birthday party at the bar,GOING_OUT
+karaoke bar,GOING_OUT
+STAR CINEMAS,GOING_OUT
+day at the water park,GOING_OUT
+football ticket,GOING_OUT
+festival entry,GOING_OUT
+sortie en mer,GOING_OUT
+theatre show,GOING_OUT
+museum entrance,GOING_OUT
+holiday bungalow,GOING_OUT
+cocktail bar,GOING_OUT
+laplaz ek kamarad,GOING_OUT
+diner au restaurant,GOING_OUT
+escape game,GOING_OUT
+SUNSET GRILL AND BAR,GOING_OUT
+doctor visit,OTHER
+EXAMPLE PHARMACY,OTHER
+pharmcy,OTHER
+medicine for the cold,OTHER
+dentist appointment,OTHER
+hair cut,OTHER
+coupe de cheveux,OTHER
+salon de coiffure,OTHER
+gym monthly,OTHER
+school fee,OTHER
+tuition maths,OTHER
+piano lessons,OTHER
+donation to the temple,OTHER
+vet for the cat,OTHER
+passport renewal,OTHER
+parking fine,OTHER
+laundry service,OTHER
+dry cleaner,OTHER
+plumber visit,OTHER
+post office parcel,OTHER
+blood tests,OTHER
+CITY CLINIC,OTHER
+glasses for reading,OTHER
+physio,OTHER
+lekol prive,OTHER
+kwafez,OTHER
+photocopie,OTHER
+nail salon,OTHER
+baby sitter,OTHER
+medicament,OTHER
+lawyer fee,OTHER
+vaccin,OTHER
+transfer to ana,NONE
+JUICE TRANSFER JOHN SAMPLE,NONE
+payment ref,NONE
+mr example,NONE
+for a friend,NONE
+virement a marie,NONE
+payment 2,NONE
+PRIYA SAMPLE,NONE
+paid back,NONE
+LOCAL TRANSFER,NONE
+MOBILE TRANSFER TO RAVI,NONE
+kevin,NONE
+loan to a friend,NONE
+EXAMPLE TRADING LTD,NONE
+SAMPLE AND SONS LTD,NONE
+various,NONE
+i forgot,NONE
+what was this,NONE
+abc,NONE
+xyz ltd,NONE
+PAYMENT ONLINE,NONE
+to david,NONE
+transfert,NONE
+INSTANT PAYMENT,NONE
+general,NONE
+nothing,NONE
+monthly payment,NONE
+sandra modele,NONE
+tfr own account,NONE

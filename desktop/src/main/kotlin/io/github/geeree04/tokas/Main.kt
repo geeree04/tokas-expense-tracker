@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.geeree04.tokas.model.TrainedCategoryModel
 import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
 import io.github.geeree04.tokas.screens.TokasModel
@@ -33,7 +34,9 @@ import java.io.IOException
 private const val LARGEST_PDF = 30_000_000L
 
 fun main() {
-    val model = TokasModel(pdfs = DesktopPdfReader()) { openStore(dataFolder()) }
+    val model = TokasModel(
+        pdfs = DesktopPdfReader(), loadCategories = TrainedCategoryModel::load,
+    ) { openStore(dataFolder()) }
     application { TokasWindow(model, onClose = ::exitApplication) }
 }
 

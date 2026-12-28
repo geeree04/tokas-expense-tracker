@@ -2,6 +2,7 @@ package io.github.geeree04.tokas
 
 import android.app.Application
 import android.os.SystemClock
+import io.github.geeree04.tokas.model.TrainedCategoryModel
 import io.github.geeree04.tokas.screens.TokasModel
 import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.store.DataKey
@@ -13,7 +14,11 @@ import io.github.geeree04.tokas.store.android.AndroidVault
 /** Lives as long as the app does, so the open data survives turning the phone. */
 open class TokasApplication : Application() {
 
-    val model by lazy { TokasModel(pdfs = AndroidPdfReader(this)) { openStore() } }
+    val model by lazy {
+        TokasModel(
+            pdfs = AndroidPdfReader(this), loadCategories = TrainedCategoryModel::load,
+        ) { openStore() }
+    }
     val lock = AppLock(SystemClock::elapsedRealtime)
 
     protected open fun openStore(): TokasStore {

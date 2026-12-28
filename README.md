@@ -37,6 +37,7 @@ Every name and amount in this repository is made up.
 | Folder | What it is | Language |
 |---|---|---|
 | `engine` | All rules and sums. It knows nothing about screens, files or the internet | Java 17 |
+| `model` | Guesses what a payment was for, and the Python code that trains it | Java 17, Python |
 | `store` | How entries are saved, written once for both systems | Java 17 |
 | `store-android`, `store-desktop` | The encrypted database file on each system | Java 17 |
 | `screens` | The screens that both apps show | Kotlin, Compose Multiplatform |
@@ -136,6 +137,19 @@ or another one with some of the same days, adds nothing twice. What was written 
 is found by `Matcher`, and one tap answers for all of them. Names in the text may be people, so
 only shops that took a card are kept. If the PDF has a password, it is used once and not saved.
 
+### What it was for
+
+A bakery is food, also when the bank writes "SUNRISE BAKERY 0042". `Categories` looks in three
+places: what you chose before for the same words, then a list of known words, then a small model.
+So one correction is enough.
+
+The model is trained in Python by [`train.py`](model/training/train.py) with about a thousand
+made-up phrases, and runs in plain Java on the phone itself. It looks at pieces of two to five
+letters, so it also knows "supermaket". ONNX Runtime would have made the Android app 150 MB larger
+for a model of 0.2 MB, so it is only used in a test, which checks that both give the same answers. For 243 phrases that it never saw, the word list
+alone is right for 38%, and both together for 83%. When the model is not sure, the app asks. The
+[report](model/training/report.md) also shows what it gets wrong.
+
 ### Voice
 
 Tap the microphone and say "fifty rupees bus" or "cinquante roupies bus". The words are filled in
@@ -213,7 +227,7 @@ You need a JDK (17 or later). The Android app and its tests also need the Androi
 
 ```
 git config core.hooksPath .githooks                # once per clone: switches the guard on
-./gradlew :engine:test :store:test :store-desktop:test :screens:jvmTest :desktop:test  # tests
+./gradlew :engine:test :model:test :store:test :store-desktop:test :screens:jvmTest :desktop:test  # tests
 ./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app

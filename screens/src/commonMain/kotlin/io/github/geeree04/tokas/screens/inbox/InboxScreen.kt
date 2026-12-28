@@ -44,6 +44,7 @@ import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.dayInSentence
+import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.title
 import java.time.LocalDate
@@ -131,7 +132,7 @@ internal fun InboxScreen(
 private fun AllAtOnce(clear: Int, same: Int, onKeepAll: () -> Unit, onJoinAll: () -> Unit) {
     CardTitle("All at once")
     if (clear > 1) {
-        Quiet("$clear are new and complete.")
+        Quiet("$clear are new. Have a look at what they were for.")
         Answers { Answer("Add all $clear", main = true, onClick = onKeepAll) }
     }
     if (same > 1) {
@@ -160,6 +161,18 @@ private fun Payment(draft: Draft, today: LocalDate, onThrowAway: (Draft) -> Unit
                 overflow = TextOverflow.Ellipsis,
             )
             Quiet("${draft.source.label}, ${dayInSentence(draft.day, today)}")
+            val category = draft.category
+            // Often a guess, so it is shown before it is added. Without a note it is the title.
+            if (category != null && draft.note.isNotEmpty()) {
+                Row(
+                    Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(category.icon, null, Modifier.size(16.dp), colors.of(category))
+                    Quiet(category.label)
+                }
+            }
         }
         RoundButton(
             Icons.Trash, "Throw away ${draft.title}", { onThrowAway(draft) },
