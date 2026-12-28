@@ -10,12 +10,13 @@ import io.github.geeree04.tokas.engine.Entry;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
 
-/** What a store in an encrypted file must do on top of {@link EntryStoreContract}. */
-public abstract class EncryptedStoreContract extends EntryStoreContract {
+/** What a store in an encrypted file must do on top of {@link StoreContract}. */
+public abstract class EncryptedStoreContract extends StoreContract {
 
     protected static final byte[] KEY = key(1);
 
@@ -25,8 +26,8 @@ public abstract class EncryptedStoreContract extends EntryStoreContract {
     protected abstract SqlDatabase openDatabase(File file, byte[] key);
 
     @Override
-    protected final EntryStore open() {
-        return new SqlEntryStore(openDatabase(file(), KEY));
+    protected final TokasStore open() {
+        return new SqlStore(openDatabase(file(), KEY));
     }
 
     @Test
@@ -104,9 +105,7 @@ public abstract class EncryptedStoreContract extends EntryStoreContract {
         store.save(lunch(60));
         store.close();
         List<List<String>> newer =
-                List.of(
-                        Schema.STEPS.get(0),
-                        List.of("ALTER TABLE entry ADD COLUMN test_shop TEXT DEFAULT 'none'"));
+                withOneMore("ALTER TABLE entry ADD COLUMN test_shop TEXT DEFAULT 'none'");
 
         try (SqlDatabase database = openDatabase(file(), KEY)) {
             Schema.bringUpToDate(database, newer);
@@ -125,9 +124,7 @@ public abstract class EncryptedStoreContract extends EntryStoreContract {
         store.save(lunch(60));
         store.close();
         List<List<String>> broken =
-                List.of(
-                        Schema.STEPS.get(0),
-                        List.of("ALTER TABLE entry ADD COLUMN test_shop TEXT", "NOT SQL"));
+                withOneMore("ALTER TABLE entry ADD COLUMN test_shop TEXT", "NOT SQL");
 
         try (SqlDatabase database = openDatabase(file(), KEY)) {
             assertThrows(StoreException.class, () -> Schema.bringUpToDate(database, broken));
@@ -137,6 +134,28 @@ public abstract class EncryptedStoreContract extends EntryStoreContract {
         }
         store = open();
         assertEquals(1, store.all().size());
+    }
+
+    @Test
+    public void aFileFromBeforeTheBillsCatchesUp() {
+        store.save(lunch(60));
+        store.close();
+        try (SqlDatabase database = openDatabase(file(), KEY)) {
+            for (String table : List.of("regular_bill", "deleted_bill", "setting")) {
+                database.execute("DROP TABLE " + table);
+            }
+            database.execute("PRAGMA user_version = 1");
+        }
+        store = open();
+        assertEquals(1, store.all().size());
+        store.saveBill(internet(5));
+        assertEquals(1, store.bills().size());
+    }
+
+    private static List<List<String>> withOneMore(String... statements) {
+        List<List<String>> steps = new ArrayList<>(Schema.STEPS);
+        steps.add(List.of(statements));
+        return steps;
     }
 
     protected final void reopen() {

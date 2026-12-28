@@ -68,4 +68,9 @@ public record Entry(
         return new Entry(
                 UUID.randomUUID(), EntryKind.FROM_SAVINGS, amount, day, null, PaidWith.BANK, note, now);
     }
+
+    public static Entry toCash(Money amount, LocalDate day, String note, Instant now) {
+        return new Entry(
+                UUID.randomUUID(), EntryKind.TO_CASH, amount, day, null, PaidWith.BANK, note, now);
+    }
 }

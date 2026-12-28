@@ -8,9 +8,9 @@ import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
 import io.github.geeree04.tokas.store.EncryptedStoreContract;
-import io.github.geeree04.tokas.store.EntryStore;
+import io.github.geeree04.tokas.store.TokasStore;
 import io.github.geeree04.tokas.store.SqlDatabase;
-import io.github.geeree04.tokas.store.SqlEntryStore;
+import io.github.geeree04.tokas.store.SqlStore;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
@@ -25,7 +25,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
-public class JdbcEntryStoreTest extends EncryptedStoreContract {
+public class JdbcStoreTest extends EncryptedStoreContract {
 
     @Rule public final TemporaryFolder folder = new TemporaryFolder();
 
@@ -74,8 +74,8 @@ public class JdbcEntryStoreTest extends EncryptedStoreContract {
 
     static final class SaveUntilStopped {
         public static void main(String[] args) {
-            try (EntryStore store =
-                    new SqlEntryStore(JdbcDatabase.open(new File(args[0]), KEY))) {
+            try (TokasStore store =
+                    new SqlStore(JdbcDatabase.open(new File(args[0]), KEY))) {
                 while (true) {
                     Entry one = entry();
                     store.saveAll(List.of(one, entry()));

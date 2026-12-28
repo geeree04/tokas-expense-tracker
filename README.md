@@ -7,11 +7,14 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Adding an expense by day, at sunset and at night](docs/add.png)
 
+![Goal, regular bills and wallet by day, at sunset and at night](docs/plan.png)
+
 ![A past month by day and at night](docs/months.png)
 
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
 engine, part 2, the engine's months, totals and savings, part 3, encrypted storage, part 4, the
-look that follows the day, part 5, the dashboard and months, and part 6, adding by hand.
+look that follows the day, part 5, the dashboard and months, part 6, adding by hand, and part 7,
+regular bills, the goal and the wallet.
 
 Every name and amount in this repository is made up.
 
@@ -52,6 +55,18 @@ button, so it takes three taps.
 `TokasModel` stands between the screens and the storage. It works on one background thread, and
 shows a change only after the disk has it.
 
+### Regular bills, the goal and the wallet
+
+A `RegularBill` adds itself as an expense on its day; the 31st becomes the last day of a shorter
+month. The id of that expense is made from the bill and the month. So it can never be added twice,
+and after someone deletes it, it stays away.
+
+`GoalCheck` subtracts what was spent, the bills still to come and the goal from the money that came
+in. When less than a tenth of the money in is left, the home screen warns.
+
+`CashCount` remembers what was in the wallet and works out what should be in it now. Money from the
+ATM only changes place; it is spent when something is paid with it.
+
 ### The look
 
 `Sky` works out from the date and time what the sky over Mauritius looks like: the lagoon by day,
@@ -64,7 +79,7 @@ for every half minute of a day that all text has enough contrast.
 ### The storage
 
 `EntryStore` is an interface, so the rest of the app does not know that there is a database.
-`EntryStoreContract` is one set of tests that the in-memory stand-in, the Windows database and the
+`StoreContract` is one set of tests that the in-memory stand-in, the Windows database and the
 Android database all have to pass.
 
 The file is encrypted by SQLCipher with a random 256-bit key. The key is wrapped by the Android

@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,7 +39,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.geeree04.tokas.engine.Entry
+import io.github.geeree04.tokas.engine.GoalCheck
+import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.Months
+import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.Usual
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.engine.sky.SunTimes
@@ -54,10 +56,16 @@ import io.github.geeree04.tokas.screens.months.MonthsScreen
 import io.github.geeree04.tokas.screens.parts.BottomBar
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.Tab
-import io.github.geeree04.tokas.screens.parts.title
+import io.github.geeree04.tokas.screens.plan.AtmPage
+import io.github.geeree04.tokas.screens.plan.BillForm
+import io.github.geeree04.tokas.screens.plan.BillPage
+import io.github.geeree04.tokas.screens.plan.CountPage
+import io.github.geeree04.tokas.screens.plan.GoalPage
+import io.github.geeree04.tokas.screens.plan.PlanScreen
 import io.github.geeree04.tokas.store.StoreException
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.delay
 
@@ -91,90 +99,155 @@ private fun OpenApp(
     clock: Clock,
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
-    val thisMonth = YearMonth.from(today)
-    val months = remember(state.entries, thisMonth) { Months.all(state.entries, thisMonth) }
+    LaunchedEffect(model, today) { model.startDay(today) }
+    var page by rememberSaveable(stateSaver = Page.saver(state)) { mutableStateOf(Page.Tabs) }
 
-    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
-    // Goes to the new month when one begins while the app is open.
-    var chosenMonth by rememberSaveable(thisMonth) { mutableStateOf(thisMonth) }
-    var form by rememberSaveable(
-        stateSaver = Saver<EntryForm?, ArrayList<String>>(
-            save = { form -> form?.let { ArrayList(it.toTexts()) } },
-            restore = { EntryForm.fromTexts(it, state.entries) },
-        ),
-    ) { mutableStateOf<EntryForm?>(null) }
-    val usual = remember(state.entries, today) { Usual.of(state.entries, today, 3) }
-    val openEntry = { entry: Entry -> form = EntryForm.edit(entry) }
+    val goal = remember(state, today) {
+        state.goal?.let { goal ->
+            val month = MonthSummary.of(YearMonth.from(today), state.entries)
+            val coming =
+                RegularBills.stillToCome(state.bills, state.knownIds, today, clock.instant())
+            GoalCheck.of(month, goal, coming)
+        }
+    }
+    val cash = remember(state, today) { state.cashCount?.expected(state.entries, today) }
 
     AnimatedContent(
-        targetState = form != null,
+        targetState = page,
+        contentKey = { it.name },
         transitionSpec = {
-            if (targetState) {
+            if (targetState.isDeeperThan(initialState)) {
                 slideInVertically { it / 3 } + fadeIn() togetherWith fadeOut()
             } else {
                 fadeIn() togetherWith slideOutVertically { it / 3 } + fadeOut()
             }
         },
-    ) { adding ->
-        // While the screen slides away, it still shows the form as it was.
-        val shown = remember { mutableStateOf(form) }.also { if (form != null) it.value = form }
-        val current = shown.value
-        if (adding && current != null) {
-            LocalBackHandler.current { form = null }
-            AddScreen(
-                form = current,
+    ) { shown ->
+        // While a page slides away it can still be tapped. That must not save a second time.
+        val whileOpen = { action: () -> Unit -> if (page.name == shown.name) action() }
+        val close = { whileOpen { page = shown.back ?: Page.Tabs } }
+        val closeAfter = { action: () -> Unit ->
+            whileOpen {
+                action()
+                page = shown.back ?: Page.Tabs
+            }
+        }
+        if (shown.back != null) LocalBackHandler.current { close() }
+
+        when (shown) {
+            Page.Tabs -> TabsPage(
+                model, state, today, sky, goal,
+                onOpen = { page = it },
+            )
+            is Page.OfEntry -> AddScreen(
+                form = shown.form,
                 today = today,
                 sky = sky,
-                usual = usual,
-                onChange = { if (form != null) form = it },
-                onSave = {
-                    // A second tap while the screen slides away must not save again.
-                    if (form != null) {
-                        model.save(current.toEntry(today, clock.instant()))
-                        form = null
-                    }
-                },
-                onDelete = {
-                    current.editing?.let { model.delete(it.id) }
-                    form = null
-                },
-                onClose = { form = null },
+                usual = remember(state.entries, today) { Usual.of(state.entries, today, 3) },
+                onChange = { form -> whileOpen { page = Page.OfEntry(form) } },
+                onSave = { closeAfter { model.save(shown.form.toEntry(today, clock.instant())) } },
+                onDelete = { closeAfter { shown.form.editing?.let(model::delete) } },
+                onClose = close,
             )
-        } else {
-            Box(Modifier.fillMaxSize()) {
-                if (tab != Tab.HOME) LocalBackHandler.current { tab = Tab.HOME }
-                Crossfade(tab) { shownTab ->
-                    when (shownTab) {
-                        Tab.HOME -> HomeScreen(
-                            month = months.first { it.month() == thisMonth },
-                            today = today,
-                            sky = sky,
-                            onMonths = { tab = Tab.MONTHS },
-                            onEntry = openEntry,
-                        )
-                        Tab.MONTHS -> MonthsScreen(
-                            months = months,
-                            chosen = chosenMonth,
-                            today = today,
-                            sky = sky,
-                            onChoose = { chosenMonth = it },
-                            onEntry = openEntry,
-                        )
-                    }
-                }
-                Column(
-                    Modifier.align(Alignment.BottomCenter),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+            Page.Plan -> PlanScreen(
+                goal = goal,
+                bills = state.bills,
+                cash = cash,
+                today = today,
+                sky = sky,
+                onGoal = { page = Page.Goal },
+                onBill = { bill ->
+                    page = Page.OfBill(if (bill == null) BillForm.new(today) else BillForm.edit(bill))
+                },
+                onCount = { page = Page.Count },
+                onAtm = { page = Page.Atm },
+                onClose = close,
+                message = {
                     Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
-                    BottomBar(
-                        selected = tab,
-                        night = isNight(sky),
-                        onSelect = { tab = it },
-                        onAdd = { form = EntryForm.new(today) },
-                    )
-                }
+                },
+            )
+            is Page.OfBill -> BillPage(
+                form = shown.form,
+                sky = sky,
+                onChange = { form -> whileOpen { page = Page.OfBill(form) } },
+                onSave = { closeAfter { model.saveBill(shown.form.toBill(today, clock.instant())) } },
+                onDelete = { closeAfter { shown.form.editing?.let(model::deleteBill) } },
+                onClose = close,
+            )
+            Page.Goal -> GoalPage(
+                state.goal, sky,
+                onSave = { goal -> closeAfter { model.saveGoal(goal) } },
+                onClose = close,
+            )
+            Page.Count -> CountPage(
+                cash, sky,
+                onSave = { counted, explain ->
+                    closeAfter { model.countCash(counted, explain, today) }
+                },
+                onClose = close,
+            )
+            Page.Atm -> AtmPage(
+                sky,
+                onSave = { amount ->
+                    closeAfter { model.save(Entry.toCash(amount, today, "", clock.instant())) }
+                },
+                onClose = close,
+            )
+        }
+    }
+}
+
+/** The home screen and the months, with the bar to change between them. */
+@Composable
+private fun TabsPage(
+    model: TokasModel,
+    state: TokasModel.State.Open,
+    today: LocalDate,
+    sky: Sky,
+    goal: GoalCheck?,
+    onOpen: (Page) -> Unit,
+) {
+    val thisMonth = YearMonth.from(today)
+    val months = remember(state.entries, thisMonth) { Months.all(state.entries, thisMonth) }
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    // Goes to the new month when one begins while the app is open.
+    var chosenMonth by rememberSaveable(thisMonth) { mutableStateOf(thisMonth) }
+    val openEntry = { entry: Entry -> onOpen(Page.OfEntry(EntryForm.edit(entry))) }
+
+    if (tab != Tab.HOME) LocalBackHandler.current { tab = Tab.HOME }
+    Box(Modifier.fillMaxSize()) {
+        Crossfade(tab) { shownTab ->
+            when (shownTab) {
+                Tab.HOME -> HomeScreen(
+                    month = months.first { it.month() == thisMonth },
+                    today = today,
+                    sky = sky,
+                    goal = goal,
+                    onMonths = { tab = Tab.MONTHS },
+                    onPlan = { onOpen(Page.Plan) },
+                    onEntry = openEntry,
+                )
+                Tab.MONTHS -> MonthsScreen(
+                    months = months,
+                    chosen = chosenMonth,
+                    today = today,
+                    sky = sky,
+                    onChoose = { chosenMonth = it },
+                    onEntry = openEntry,
+                )
             }
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
+            BottomBar(
+                selected = tab,
+                night = isNight(sky),
+                onSelect = { tab = it },
+                onAdd = { onOpen(Page.OfEntry(EntryForm.new(today))) },
+            )
         }
     }
 }
@@ -182,8 +255,8 @@ private fun OpenApp(
 /** Says that something was deleted, with a way back, or that a change was not saved. */
 @Composable
 private fun Message(state: TokasModel.State.Open, onUndo: () -> Unit, onDone: () -> Unit) {
-    val deleted = state.justDeleted
-    if (deleted == null && !state.saveFailed) return
+    val removed = state.removed
+    if (removed == null && !state.saveFailed) return
     val colors = LocalTokasColors.current
     LaunchedEffect(state) {
         // A failed save stays until it is read.
@@ -204,7 +277,7 @@ private fun Message(state: TokasModel.State.Open, onUndo: () -> Unit, onDone: ()
     ) {
         Text(
             if (state.saveFailed) "This was not saved. Is the storage full?"
-            else "Deleted ${deleted!!.title}",
+            else "Deleted ${removed!!.title}",
             Modifier.weight(1f, fill = false).padding(vertical = 10.dp),
             color = colors.background,
             fontSize = 15.sp,

@@ -11,7 +11,7 @@ import org.junit.runner.RunWith;
 
 /** Runs on a phone or a simulated one, with the real SQLCipher library. */
 @RunWith(AndroidJUnit4.class)
-public class AndroidEntryStoreTest extends EncryptedStoreContract {
+public class AndroidStoreTest extends EncryptedStoreContract {
 
     @Rule
     public final TemporaryFolder folder =

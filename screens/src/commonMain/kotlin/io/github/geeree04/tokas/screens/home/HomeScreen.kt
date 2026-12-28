@@ -1,6 +1,7 @@
 package io.github.geeree04.tokas.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.geeree04.tokas.engine.Category
 import io.github.geeree04.tokas.engine.Entry
+import io.github.geeree04.tokas.engine.GoalCheck
 import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.sky.Sky
@@ -58,6 +60,7 @@ import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.EntryRow
 import io.github.geeree04.tokas.screens.parts.FittingText
 import io.github.geeree04.tokas.screens.parts.Pill
+import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.Totals
 import io.github.geeree04.tokas.screens.parts.bare
 import io.github.geeree04.tokas.screens.parts.icon
@@ -65,6 +68,7 @@ import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.limitedSp
 import io.github.geeree04.tokas.screens.parts.monthName
 import io.github.geeree04.tokas.screens.parts.wordWidth
+import io.github.geeree04.tokas.screens.plan.GoalWords
 import java.time.LocalDate
 
 /** The scene, down to where the first card begins to cover it. */
@@ -80,12 +84,14 @@ internal fun HomeScreen(
     month: MonthSummary,
     today: LocalDate,
     sky: Sky,
+    goal: GoalCheck?,
     onMonths: () -> Unit,
+    onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (isNight(sky)) NightHome(month, today, onMonths, onEntry, modifier)
-    else DayHome(month, today, sky, onMonths, onEntry, modifier)
+    if (isNight(sky)) NightHome(month, today, goal, onMonths, onPlan, onEntry, modifier)
+    else DayHome(month, today, sky, goal, onMonths, onPlan, onEntry, modifier)
 }
 
 @Composable
@@ -93,7 +99,9 @@ private fun DayHome(
     month: MonthSummary,
     today: LocalDate,
     sky: Sky,
+    goal: GoalCheck?,
     onMonths: () -> Unit,
+    onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
     modifier: Modifier,
 ) {
@@ -109,7 +117,11 @@ private fun DayHome(
             sky = sky,
             header = {
                 Column {
-                    MonthButton(month, onMonths)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MonthButton(month, onMonths)
+                        Spacer(Modifier.weight(1f))
+                        PlanButton(onPlan)
+                    }
                     Spacer(Modifier.height(10.dp))
                     Text(
                         if (month.left().isNegative) "Overspent" else "Left to spend",
@@ -134,6 +146,11 @@ private fun DayHome(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (goal != null) {
+                Card(Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onPlan)) {
+                    GoalWords(goal)
+                }
+            }
             if (month.entries().isEmpty()) {
                 Card { EmptyMonth() }
             } else {
@@ -195,6 +212,12 @@ private fun MonthButton(month: MonthSummary, onMonths: () -> Unit) {
         )
         Icon(Icons.CaretDown, contentDescription = null, Modifier.size(14.dp), colors.ink)
     }
+}
+
+@Composable
+private fun PlanButton(onPlan: () -> Unit) {
+    val colors = LocalTokasColors.current
+    RoundButton(Icons.Target, "Plan", onPlan, background = colors.card, tint = colors.ink)
 }
 
 /** "Rs" stays small in front of the number. */
@@ -296,7 +319,9 @@ private fun EmptyMonth() {
 private fun NightHome(
     month: MonthSummary,
     today: LocalDate,
+    goal: GoalCheck?,
     onMonths: () -> Unit,
+    onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
     modifier: Modifier,
 ) {
@@ -313,7 +338,7 @@ private fun NightHome(
         ) {
             Row(
                 Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Pill(onMonths, background = Color.Transparent) {
@@ -328,14 +353,17 @@ private fun NightHome(
                         Modifier.size(14.dp), colors.quietInk,
                     )
                 }
+                Spacer(Modifier.weight(1f))
                 val days = month.daysToGo(today)
                 if (days.isPresent) {
                     Text(
                         if (days.asInt == 1) "Last day" else "${days.asInt} days to go",
                         color = colors.quietInk,
                         fontSize = 15.sp,
+                        maxLines = 1,
                     )
                 }
+                PlanButton(onPlan)
             }
             NightRing(month, today, size = 290.dp, Modifier.padding(top = 12.dp))
             Row(Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(vertical = 18.dp)) {
@@ -345,6 +373,10 @@ private fun NightHome(
             }
             Column(Modifier.widthIn(max = ContentWidth)) {
                 HorizontalDivider(color = colors.line)
+                if (goal != null) {
+                    GoalWords(goal, Modifier.clickable(onClick = onPlan).padding(vertical = 12.dp))
+                    HorizontalDivider(color = colors.line)
+                }
                 if (month.entries().isEmpty()) {
                     Spacer(Modifier.height(16.dp))
                     EmptyMonth()
