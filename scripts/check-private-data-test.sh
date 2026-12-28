@@ -46,6 +46,18 @@ try blocked Test.java 'rupees(54321.99)'
 # Put together here so that the guard does not stop its own test.
 try blocked contact.md "someone@""somewhere.mu"
 try allowed contact.md 'someone@example.com'
+try blocked paths.md 'Open C:\Users\''someone\ToKas'
+try blocked paths.md 'Open /home''/someone/tokas'
+try allowed paths.md 'screens/home/HomeScreen.kt'
+try allowed paths.md 'Open %LOCALAPPDATA%\ToKas'
+try blocked google-services.json '{}'
+try blocked app/client_secret_1.json '{}'
+try blocked key.txt '-----BEGIN ''PRIVATE KEY-----'
+try blocked Drive.java "AI""za$(printf 'x%.0s' {1..35})"
+
+git -c user.email="someone@""somewhere.mu" commit -q --allow-empty -m 'A bus ticket'
+expect blocked 'the address of the author' range 'HEAD~1..HEAD'
+git reset -q --hard HEAD~1
 
 git commit -q --allow-empty -m 'Paid at Zanfan Boutik'
 expect blocked 'a commit message' range 'HEAD~1..HEAD'
