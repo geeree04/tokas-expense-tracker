@@ -35,6 +35,7 @@ import org.junit.Test;
 public abstract class StoreContract {
 
     protected static final Instant NOW = Instant.parse("2026-12-28T10:00:00.123Z");
+    protected static final Instant LATER = NOW.plusSeconds(60);
     private static final LocalDate DAY = LocalDate.of(2026, 12, 28);
 
     protected TokasStore store;
@@ -118,10 +119,10 @@ public abstract class StoreContract {
     public void deletingTwiceKeepsTheFirstTime() {
         Entry entry = lunch(60);
         store.save(entry);
-        store.delete(entry.id(), NOW);
-        store.delete(entry.id(), NOW.plusSeconds(60));
+        store.delete(entry.id(), LATER);
+        store.delete(entry.id(), LATER.plusSeconds(60));
 
-        assertEquals(List.of(new EntryStore.Deleted(entry.id(), NOW)), store.deleted());
+        assertEquals(List.of(new EntryStore.Deleted(entry.id(), LATER)), store.deleted());
     }
 
     @Test
@@ -134,10 +135,11 @@ public abstract class StoreContract {
     public void undoBringsAnEntryBack() {
         Entry entry = lunch(60);
         store.save(entry);
-        store.delete(entry.id(), NOW);
-        store.save(entry);
+        store.delete(entry.id(), LATER);
+        Entry again = entry.withChangedAt(LATER.plusSeconds(5));
+        store.save(again);
 
-        assertEquals(List.of(entry), store.all());
+        assertEquals(List.of(again), store.all());
         assertTrue(store.deleted().isEmpty());
     }
 
@@ -205,13 +207,14 @@ public abstract class StoreContract {
     public void aDeletedBillLeavesOnlyItsIdAndCanComeBack() {
         RegularBill bill = internet(5);
         store.saveBill(bill);
-        store.deleteBill(bill.id(), NOW);
-        store.deleteBill(UUID.randomUUID(), NOW);
+        store.deleteBill(bill.id(), LATER);
+        store.deleteBill(UUID.randomUUID(), LATER);
         assertTrue(store.bills().isEmpty());
-        assertEquals(List.of(new EntryStore.Deleted(bill.id(), NOW)), store.deletedBills());
+        assertEquals(List.of(new EntryStore.Deleted(bill.id(), LATER)), store.deletedBills());
 
-        store.saveBill(bill);
-        assertEquals(List.of(bill), store.bills());
+        RegularBill again = bill.withChangedAt(LATER.plusSeconds(5));
+        store.saveBill(again);
+        assertEquals(List.of(again), store.bills());
         assertTrue(store.deletedBills().isEmpty());
     }
 
@@ -310,10 +313,114 @@ public abstract class StoreContract {
         assertTrue(store.drafts().isEmpty());
         assertTrue(store.all().isEmpty());
 
-        store.putBack(draft);
+        store.putBack(draft, NOW);
         assertEquals(List.of(draft), store.drafts());
         store.throwAway(draft.id(), NOW);
         assertTrue(store.drafts().isEmpty());
+    }
+
+    /** Otherwise a clock that was wrong once would win against every later change. */
+    @Test
+    public void aChangeIsAlwaysLaterThanWhatItReplaces() {
+        Entry tomorrow = lunch(60).withChangedAt(NOW.plusSeconds(86_400));
+        store.save(tomorrow);
+        Entry corrected =
+                new Entry(
+                        tomorrow.id(), EntryKind.EXPENSE, Money.rupees(80), DAY, Category.FOOD,
+                        PaidWith.CASH, "Lunch", NOW);
+        store.save(corrected);
+        assertEquals(
+                corrected.withChangedAt(tomorrow.changedAt().plusMillis(1)),
+                store.find(tomorrow.id()).orElseThrow());
+
+        store.delete(tomorrow.id(), NOW);
+        Snapshot otherDevice =
+                new Snapshot(
+                        Map.of(tomorrow.id(), tomorrow), Map.of(), Map.of(), Map.of(), Map.of(),
+                        Map.of(), Map.of());
+        store.takeIn(otherDevice);
+        assertTrue(store.all().isEmpty());
+    }
+
+    @Test
+    public void twoDevicesThatWereOfflineEndUpTheSame() {
+        try (InMemoryStore other = new InMemoryStore()) {
+            Entry both = lunch(60);
+            Entry gone = lunch(70);
+            RegularBill bill = internet(5);
+            store.saveAll(List.of(both, gone));
+            store.saveBill(bill);
+            store.saveGoal(Money.rupees(8_000), NOW);
+            exchange(other);
+
+            // Now both are offline. The same entry is changed on both, and the later one wins.
+            store.save(both.withChangedAt(LATER));
+            Entry corrected =
+                    new Entry(
+                            both.id(), EntryKind.EXPENSE, Money.rupees(65), DAY, Category.FOOD,
+                            PaidWith.CARD, "Corrected", LATER.plusSeconds(1));
+            other.save(corrected);
+            // An older change on one device does not bring back what the other deleted later.
+            store.save(gone.withChangedAt(LATER));
+            other.delete(gone.id(), LATER.plusSeconds(1));
+            Entry onlyHere = lunch(80);
+            Entry onlyThere = lunch(90);
+            store.save(onlyHere);
+            other.save(onlyThere);
+            store.deleteBill(bill.id(), LATER);
+            other.saveGoal(null, LATER);
+            CashCount wallet = new CashCount(Money.rupees(500), DAY, Money.rupees(40));
+            other.saveCashCount(wallet, LATER);
+            exchange(other);
+
+            assertEquals(store.snapshot(), other.snapshot());
+            assertEquals(
+                    Set.of(corrected, onlyHere, onlyThere), new HashSet<>(store.all()));
+            assertTrue(store.bills().isEmpty());
+            assertEquals(Optional.empty(), store.goal());
+            assertEquals(Optional.of(wallet), store.cashCount());
+            Snapshot before = store.snapshot();
+            exchange(other);
+            assertEquals(before, store.snapshot());
+        }
+    }
+
+    @Test
+    public void whatWasAnsweredOnOneDeviceIsNotAskedOnTheOther() {
+        try (InMemoryStore other = new InMemoryStore()) {
+            Draft kept = draft(Money.rupees(350), Category.TRANSPORT);
+            Draft thrownAway = draft(Money.rupees(40), Category.TRANSPORT);
+            Draft open = draft(Money.rupees(50), Category.TRANSPORT);
+            List<Draft> all = List.of(kept, thrownAway, open);
+            store.addDrafts(all);
+            other.addDrafts(all);
+            other.keepDraft(kept.id(), kept.toEntry(LATER), LATER);
+            other.throwAway(thrownAway.id(), LATER);
+            exchange(other);
+
+            assertEquals(List.of(open), store.drafts());
+            assertEquals(List.of(kept.toEntry(LATER)), store.all());
+            assertEquals(other.seenBy(), store.seenBy());
+            store.addDrafts(all);
+            assertEquals(List.of(open), store.drafts());
+
+            // Putting it back is an answer too, so the next exchange does not take it away again.
+            store.putBack(thrownAway, LATER.plusSeconds(5));
+            exchange(other);
+            assertEquals(Set.of(open, thrownAway), new HashSet<>(store.drafts()));
+        }
+    }
+
+    @Test
+    public void theLockAndThePickedAppsStayOnTheirDevice() {
+        store.saveLockWanted(false, NOW);
+        store.saveWatchedApps(Set.of("example.bank"), NOW);
+        assertEquals(Snapshot.EMPTY, store.snapshot());
+    }
+
+    private void exchange(TokasStore other) {
+        store.takeIn(SnapshotFile.read(SnapshotFile.write(other.snapshot())));
+        other.takeIn(SnapshotFile.read(SnapshotFile.write(store.snapshot())));
     }
 
     private static Draft draft(Money amount, Category category) {

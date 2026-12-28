@@ -82,6 +82,12 @@ final class Schema {
                                 source TEXT NOT NULL,
                                 PRIMARY KEY (entry_id, source)
                             )
+                            """),
+                    // A draft that was put back can wait again. Other devices have to know that.
+                    List.of(
+                            """
+                            ALTER TABLE settled_draft
+                                ADD COLUMN put_back INTEGER NOT NULL DEFAULT 0
                             """));
 
     private Schema() {}

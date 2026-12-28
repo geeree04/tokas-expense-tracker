@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -34,6 +36,8 @@ public final class SqlStore implements TokasStore {
             "id, source, kind, cents, day, category, paid_with, note, found_at";
     private static final String GOAL = "goal";
     private static final String CASH_COUNT = "cash_count";
+    /** The others belong to one device. */
+    private static final Set<String> SHARED = Set.of(GOAL, CASH_COUNT);
     private static final String LOCK = "lock";
     private static final String WATCHED_APPS = "watched_apps";
 
@@ -53,7 +57,7 @@ public final class SqlStore implements TokasStore {
     @Override
     public synchronized void saveAll(Collection<Entry> entries) {
         database.inTransaction(
-                () -> entries.forEach(this::insert));
+                () -> entries.forEach(this::change));
     }
 
     @Override
@@ -90,21 +94,13 @@ public final class SqlStore implements TokasStore {
 
     @Override
     public synchronized void saveBill(RegularBill bill) {
-        String id = bill.id().toString();
         database.inTransaction(
                 () -> {
-                    database.execute("DELETE FROM deleted_bill WHERE id = ?", id);
-                    database.execute(
-                            "INSERT OR REPLACE INTO regular_bill (" + BILL_COLUMNS + ")"
-                                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                            id,
-                            bill.name(),
-                            bill.amount().cents(),
-                            bill.category().name(),
-                            bill.paidWith().name(),
-                            (long) bill.dayOfMonth(),
-                            bill.first().toString(),
-                            bill.changedAt().toEpochMilli());
+                    if (bills().contains(bill)) {
+                        return;
+                    }
+                    Instant before = lastChange("regular_bill", "deleted_bill", bill.id());
+                    insert(bill.withChangedAt(SyncedStore.laterThan(before, bill.changedAt())));
                 });
     }
 
@@ -120,32 +116,22 @@ public final class SqlStore implements TokasStore {
 
     @Override
     public synchronized Optional<Money> goal() {
-        return setting(GOAL).map(cents -> new Money(Long.parseLong(cents)));
+        return setting(GOAL).map(SettingText::money);
     }
 
     @Override
     public synchronized void saveGoal(Money goal, Instant now) {
-        // An empty value and not a missing line, so that a sync can see when it was taken away.
-        saveSetting(GOAL, goal == null ? "" : Long.toString(goal.cents()), now);
+        saveSetting(GOAL, SettingText.of(goal), now);
     }
 
     @Override
     public synchronized Optional<CashCount> cashCount() {
-        return setting(CASH_COUNT)
-                .map(value -> value.split(" "))
-                .map(
-                        parts ->
-                                new CashCount(
-                                        new Money(Long.parseLong(parts[0])),
-                                        LocalDate.parse(parts[1]),
-                                        new Money(Long.parseLong(parts[2]))));
+        return setting(CASH_COUNT).map(SettingText::cashCount);
     }
 
     @Override
     public synchronized void saveCashCount(CashCount count, Instant now) {
-        String value =
-                count.amount().cents() + " " + count.day() + " " + count.movedThatDay().cents();
-        saveSetting(CASH_COUNT, value, now);
+        saveSetting(CASH_COUNT, SettingText.of(count), now);
     }
 
     @Override
@@ -182,7 +168,7 @@ public final class SqlStore implements TokasStore {
                 () -> {
                     for (Draft draft : drafts) {
                         String id = draft.id().toString();
-                        if (!exists("draft", id) && !exists("settled_draft", id)) {
+                        if (!exists("draft", id) && !isSettled(id)) {
                             insert(draft);
                         }
                     }
@@ -207,7 +193,7 @@ public final class SqlStore implements TokasStore {
                     if (!exists("draft", id)) {
                         return;
                     }
-                    insert(entry);
+                    change(entry);
                     database.execute(
                             "INSERT OR IGNORE INTO seen_by (entry_id, source)"
                                     + " SELECT ?, source FROM draft WHERE id = ?",
@@ -229,11 +215,10 @@ public final class SqlStore implements TokasStore {
     }
 
     @Override
-    public synchronized void putBack(Draft draft) {
+    public synchronized void putBack(Draft draft, Instant now) {
         database.inTransaction(
                 () -> {
-                    database.execute(
-                            "DELETE FROM settled_draft WHERE id = ?", draft.id().toString());
+                    answer(draft.id().toString(), true, now);
                     insert(draft);
                 });
     }
@@ -254,6 +239,152 @@ public final class SqlStore implements TokasStore {
     @Override
     public synchronized void close() {
         database.close();
+    }
+
+    @Override
+    public synchronized Snapshot snapshot() {
+        Snapshot[] read = new Snapshot[1];
+        // In a transaction, so that it never holds half of a change.
+        database.inTransaction(() -> read[0] = read());
+        return read[0];
+    }
+
+    @Override
+    public synchronized Snapshot takeIn(Snapshot others) {
+        Snapshot[] merged = new Snapshot[1];
+        database.inTransaction(
+                () -> {
+                    Snapshot before = read();
+                    merged[0] = before.mergedWith(others);
+                    write(before, merged[0]);
+                });
+        return merged[0];
+    }
+
+    private Snapshot read() {
+        Map<String, Snapshot.Setting> settings = new HashMap<>();
+        database.query(
+                "SELECT name, value, changed_at FROM setting",
+                row -> SHARED.contains(row.text(0))
+                        ? settings.put(row.text(0), new Snapshot.Setting(row.text(1), at(row, 2)))
+                        : null);
+        Map<UUID, Snapshot.Answer> answers = new HashMap<>();
+        database.query(
+                "SELECT id, put_back, settled_at FROM settled_draft",
+                row ->
+                        answers.put(
+                                UUID.fromString(row.text(0)),
+                                new Snapshot.Answer(row.number(1) != 0, at(row, 2))));
+        return new Snapshot(
+                byId(all(), Entry::id),
+                times(deleted()),
+                byId(bills(), RegularBill::id),
+                times(deletedBills()),
+                settings,
+                answers,
+                seenBy());
+    }
+
+    /** Writes only what is different, because most of the time that is almost nothing. */
+    private void write(Snapshot before, Snapshot after) {
+        after.entries().values().stream()
+                .filter(entry -> !entry.equals(before.entries().get(entry.id())))
+                .forEach(this::insert);
+        after.bills().values().stream()
+                .filter(bill -> !bill.equals(before.bills().get(bill.id())))
+                .forEach(this::insert);
+        writeDeleted("entry", "deleted_entry", before.deletedEntries(), after.deletedEntries());
+        writeDeleted("regular_bill", "deleted_bill", before.deletedBills(), after.deletedBills());
+        after.settings()
+                .forEach(
+                        (name, setting) -> {
+                            if (!setting.equals(before.settings().get(name))) {
+                                writeSetting(name, setting.value(), setting.changedAt());
+                            }
+                        });
+        after.answers()
+                .forEach(
+                        (id, answer) -> {
+                            if (!answer.equals(before.answers().get(id))) {
+                                writeAnswer(id.toString(), answer.open(), answer.at());
+                            }
+                        });
+        after.seenBy()
+                .forEach((id, sources) -> sources.forEach(source -> addSeenBy(id, source)));
+    }
+
+    private void writeDeleted(
+            String table, String deletedTable, Map<UUID, Instant> before, Map<UUID, Instant> after) {
+        after.forEach(
+                (id, at) -> {
+                    if (!at.equals(before.get(id))) {
+                        String text = id.toString();
+                        database.execute("DELETE FROM " + table + " WHERE id = ?", text);
+                        database.execute(
+                                "INSERT OR REPLACE INTO " + deletedTable
+                                        + " (id, deleted_at) VALUES (?, ?)",
+                                text,
+                                at.toEpochMilli());
+                    }
+                });
+    }
+
+    private void addSeenBy(UUID entry, Source source) {
+        database.execute(
+                "INSERT OR IGNORE INTO seen_by (entry_id, source) VALUES (?, ?)",
+                entry.toString(),
+                source.name());
+    }
+
+    private static <T> Map<UUID, T> byId(List<T> list, Function<T, UUID> id) {
+        return list.stream().collect(Collectors.toMap(id, each -> each));
+    }
+
+    private static Map<UUID, Instant> times(List<Deleted> list) {
+        return list.stream().collect(Collectors.toMap(Deleted::id, Deleted::at));
+    }
+
+    private static Instant at(SqlDatabase.Row row, int column) {
+        return Instant.ofEpochMilli(row.number(column));
+    }
+
+    /** Something that was changed on this device. */
+    private void change(Entry entry) {
+        if (find(entry.id()).filter(entry::equals).isPresent()) {
+            return;
+        }
+        Instant before = lastChange("entry", "deleted_entry", entry.id());
+        insert(entry.withChangedAt(SyncedStore.laterThan(before, entry.changedAt())));
+    }
+
+    /** When it was last changed or deleted, or {@code null} if it is new. */
+    private Instant lastChange(String table, String deletedTable, UUID id) {
+        return database
+                .query(
+                        "SELECT changed_at FROM " + table + " WHERE id = ?"
+                                + " UNION SELECT deleted_at FROM " + deletedTable + " WHERE id = ?",
+                        row -> at(row, 0),
+                        id.toString(),
+                        id.toString())
+                .stream()
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+    }
+
+    private void insert(RegularBill bill) {
+        String id = bill.id().toString();
+        database.execute("DELETE FROM deleted_bill WHERE id = ?", id);
+        database.execute(
+                "INSERT OR REPLACE INTO regular_bill (" + BILL_COLUMNS + ")"
+                        + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                id,
+                bill.name(),
+                bill.amount().cents(),
+                bill.category().name(),
+                bill.paidWith().name(),
+                (long) bill.dayOfMonth(),
+                bill.first().toString(),
+                bill.changedAt().toEpochMilli());
     }
 
     private void insert(Entry entry) {
@@ -289,11 +420,40 @@ public final class SqlStore implements TokasStore {
 
     /** Only the id stays, so that the same draft is not read again. */
     private void settle(String draft, Instant now) {
+        answer(draft, false, now);
+    }
+
+    private void answer(String draft, boolean open, Instant now) {
+        Instant before =
+                database
+                        .query(
+                                "SELECT settled_at FROM settled_draft WHERE id = ?",
+                                row -> at(row, 0),
+                                draft)
+                        .stream()
+                        .findFirst()
+                        .orElse(null);
+        writeAnswer(draft, open, SyncedStore.laterThan(before, now));
+    }
+
+    private void writeAnswer(String draft, boolean open, Instant at) {
         database.execute(
-                "INSERT INTO settled_draft (id, settled_at) VALUES (?, ?)",
+                "INSERT OR REPLACE INTO settled_draft (id, settled_at, put_back) VALUES (?, ?, ?)",
                 draft,
-                now.toEpochMilli());
-        database.execute("DELETE FROM draft WHERE id = ?", draft);
+                at.toEpochMilli(),
+                open ? 1L : 0L);
+        if (!open) {
+            database.execute("DELETE FROM draft WHERE id = ?", draft);
+        }
+    }
+
+    private boolean isSettled(String draft) {
+        return !database
+                .query(
+                        "SELECT id FROM settled_draft WHERE id = ? AND put_back = 0",
+                        row -> row.text(0),
+                        draft)
+                .isEmpty();
     }
 
     private boolean exists(String table, String id) {
@@ -306,12 +466,14 @@ public final class SqlStore implements TokasStore {
     private void delete(String table, String deletedTable, UUID id, Instant now) {
         database.inTransaction(
                 () -> {
-                    database.execute(
-                            "INSERT INTO " + deletedTable + " (id, deleted_at)"
-                                    + " SELECT id, ? FROM " + table + " WHERE id = ?",
-                            now.toEpochMilli(),
-                            id.toString());
-                    database.execute("DELETE FROM " + table + " WHERE id = ?", id.toString());
+                    if (exists(table, id.toString())) {
+                        Instant before = lastChange(table, deletedTable, id);
+                        database.execute("DELETE FROM " + table + " WHERE id = ?", id.toString());
+                        database.execute(
+                                "INSERT INTO " + deletedTable + " (id, deleted_at) VALUES (?, ?)",
+                                id.toString(),
+                                SyncedStore.laterThan(before, now).toEpochMilli());
+                    }
                 });
     }
 
@@ -332,11 +494,27 @@ public final class SqlStore implements TokasStore {
     }
 
     private void saveSetting(String name, String value, Instant now) {
+        database.inTransaction(
+                () -> {
+                    Instant before =
+                            database
+                                    .query(
+                                            "SELECT changed_at FROM setting WHERE name = ?",
+                                            row -> at(row, 0),
+                                            name)
+                                    .stream()
+                                    .findFirst()
+                                    .orElse(null);
+                    writeSetting(name, value, SyncedStore.laterThan(before, now));
+                });
+    }
+
+    private void writeSetting(String name, String value, Instant at) {
         database.execute(
                 "INSERT OR REPLACE INTO setting (name, value, changed_at) VALUES (?, ?, ?)",
                 name,
                 value,
-                now.toEpochMilli());
+                at.toEpochMilli());
     }
 
     private static RegularBill toBill(SqlDatabase.Row row) {

@@ -36,7 +36,7 @@ public interface InboxStore {
     void throwAway(UUID draft, Instant now);
 
     /** Lets a draft wait again that was thrown away. */
-    void putBack(Draft draft);
+    void putBack(Draft draft, Instant now);
 
     /** Which sources have reported an entry. Entries that were only typed are not in it. */
     Map<UUID, Set<Source>> seenBy();

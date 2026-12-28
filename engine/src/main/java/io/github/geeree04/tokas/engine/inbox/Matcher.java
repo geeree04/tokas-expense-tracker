@@ -4,7 +4,6 @@ import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.RegularBill;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
@@ -108,7 +107,7 @@ public final class Matcher {
         for (RegularBill bill : bills) {
             for (int months = -1; months <= 1; months++) {
                 YearMonth month = YearMonth.from(day).plusMonths(months);
-                Entry entry = bill.entryFor(month, Instant.EPOCH);
+                Entry entry = bill.entryFor(month);
                 boolean stillToCome = !known.contains(entry.id()) && !month.isBefore(bill.first());
                 if (saved.containsKey(entry.id()) && seenBy(entry.id()).isEmpty()) {
                     expected.put(entry.id(), saved.get(entry.id()));

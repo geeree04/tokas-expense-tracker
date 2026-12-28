@@ -99,7 +99,7 @@ class MatcherTest {
     @Test
     void theRealPaymentReplacesABillThatAddedItself() {
         bills.add(bill("Electricity", 1_100, 8));
-        entries.addAll(RegularBills.due(bills, Set.of(), day(10), NOW));
+        entries.addAll(RegularBills.due(bills, Set.of(), day(10)));
 
         keepOrJoin(draft(Source.JUICE, 1_265, 10, Category.BILLS, "CEB"));
 
@@ -117,7 +117,7 @@ class MatcherTest {
         keepOrJoin(draft(Source.JUICE, 1_140, 10, null, ""));
 
         assertEquals("Internet", entries.get(0).note());
-        assertTrue(RegularBills.due(bills, known(), day(28), NOW).isEmpty());
+        assertTrue(RegularBills.due(bills, known(), day(28)).isEmpty());
     }
 
     @Test
@@ -130,7 +130,7 @@ class MatcherTest {
     @Test
     void aBillIsReplacedOnlyOnce() {
         bills.add(bill("Phone", 450, 9));
-        entries.addAll(RegularBills.due(bills, Set.of(), day(10), NOW));
+        entries.addAll(RegularBills.due(bills, Set.of(), day(10)));
         keepOrJoin(draft(Source.JUICE, 480, 10, Category.BILLS, "Phone"));
         // The bank writes it down a day later. The real day stays.
         keepOrJoin(draft(Source.STATEMENT, 480, 11, Category.BILLS, "Phone"));
@@ -165,7 +165,7 @@ class MatcherTest {
     void aBillThatWasDeletedOrHasNotBegunIsNotExpected() {
         RegularBill phone = bill("Phone", 450, 9);
         bills.add(phone);
-        deleted.add(phone.entryFor(FEBRUARY, NOW).id());
+        deleted.add(phone.entryFor(FEBRUARY).id());
         Draft paid = draft(Source.JUICE, 450, 9, Category.BILLS, "Phone");
         assertTrue(find(paid).isEmpty());
 

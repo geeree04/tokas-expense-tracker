@@ -41,7 +41,8 @@ class TokasModelTest {
         assertEquals(entry.id, back.entries.single().id)
         assertEquals(null, back.removed)
         assertTrue(store.deleted().isEmpty())
-        assertEquals(clock.instant(), store.all().single().changedAt)
+        // Later than the deletion, so that it also wins on another device.
+        assertTrue(store.all().single().changedAt > clock.instant())
     }
 
     @Test

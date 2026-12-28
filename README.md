@@ -41,6 +41,7 @@ Every name and amount in this repository is made up.
 | `model` | Guesses what a payment was for, and the Python code that trains it | Java 17, Python |
 | `store` | How entries are saved, written once for both systems | Java 17 |
 | `store-android`, `store-desktop` | The encrypted database file on each system | Java 17 |
+| `sync` | Keeps the devices of one person the same, through their own Google Drive | Java 17 |
 | `screens` | The screens that both apps show | Kotlin, Compose Multiplatform |
 | `android` | The Android app (Android 8 or later) | Kotlin |
 | `desktop` | The Windows app | Kotlin |
@@ -205,6 +206,25 @@ The file is encrypted by SQLCipher with a random 256-bit key. The key is wrapped
 Keystore on a phone, and by the Windows account (DPAPI) on a computer. When a key does not fit, or
 a file is damaged, the app refuses to open it and never deletes or replaces it.
 
+### The same on every device
+
+This part is finished and tested, but not yet connected to the apps: they have no sign-in, and the
+Android app still has no internet permission.
+
+A `Snapshot` is everything that the devices should agree on. Two of them can always be merged: for
+each entry the newest change wins, and deleting is a change too. The result is the same no matter
+who merges, in which order or how often. `SnapshotTest` checks that with thousands of random
+snapshots, and with three made-up devices whose clocks are wrong and that are often offline.
+
+Each device writes only its own file and reads those of the others. So two devices that sync at the
+same moment cannot overwrite each other. `DriveCloud` keeps the files in the hidden folder that
+Google Drive has for the app. That folder is protected by the Google account of the person, and not
+encrypted against Google itself.
+
+A clock that was wrong once must not win for ever. So a change is always dated later than the one it
+replaces. An expense that a regular bill adds gets a fixed early date, so a second device that also
+adds it never undoes a correction.
+
 ## Privacy
 
 - The Android app has no internet permission. A check looks into the finished app, because a library
@@ -231,7 +251,7 @@ You need a JDK (17 or later). The Android app and its tests also need the Androi
 
 ```
 git config core.hooksPath .githooks                # once per clone: switches the guard on
-./gradlew :engine:test :model:test :store:test :store-desktop:test :screens:jvmTest :desktop:test  # tests
+./gradlew :engine:test :model:test :store:test :store-desktop:test :sync:test :screens:jvmTest :desktop:test  # tests
 ./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app

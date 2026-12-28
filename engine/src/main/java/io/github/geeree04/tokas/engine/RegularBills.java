@@ -1,6 +1,5 @@
 package io.github.geeree04.tokas.engine;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -25,14 +24,14 @@ public final class RegularBills {
      *     must not come back
      */
     public static List<Entry> due(
-            Collection<RegularBill> bills, Set<UUID> known, LocalDate today, Instant now) {
+            Collection<RegularBill> bills, Set<UUID> known, LocalDate today) {
         YearMonth thisMonth = YearMonth.from(today);
         List<Entry> due = new ArrayList<>();
         for (RegularBill bill : bills) {
             YearMonth oldest = thisMonth.minusMonths(MONTHS_BACK - 1L);
             YearMonth month = bill.first().isBefore(oldest) ? oldest : bill.first();
             for (; !bill.dayIn(month).isAfter(today); month = month.plusMonths(1)) {
-                addUnknown(bill.entryFor(month, now), known, due);
+                addUnknown(bill.entryFor(month), known, due);
             }
         }
         due.sort(Comparator.comparing(Entry::day));
@@ -41,12 +40,12 @@ public final class RegularBills {
 
     /** The expenses that will still be added this month, after today. */
     public static List<Entry> stillToCome(
-            Collection<RegularBill> bills, Set<UUID> known, LocalDate today, Instant now) {
+            Collection<RegularBill> bills, Set<UUID> known, LocalDate today) {
         YearMonth thisMonth = YearMonth.from(today);
         List<Entry> coming = new ArrayList<>();
         for (RegularBill bill : bills) {
             if (!bill.first().isAfter(thisMonth) && bill.dayIn(thisMonth).isAfter(today)) {
-                addUnknown(bill.entryFor(thisMonth, now), known, coming);
+                addUnknown(bill.entryFor(thisMonth), known, coming);
             }
         }
         coming.sort(Comparator.comparing(Entry::day));
