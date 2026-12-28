@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.screens.resources.Res
 import io.github.geeree04.tokas.screens.resources.figtree_400
@@ -69,7 +70,7 @@ private fun interTight() = FontFamily(
 
 private fun typography(family: FontFamily): Typography {
     val base = Typography()
-    fun TextStyle.inFamily() = copy(fontFamily = family)
+    fun TextStyle.inFamily() = copy(fontFamily = family, letterSpacing = 0.sp)
     return Typography(
         displayLarge = base.displayLarge.inFamily(),
         displayMedium = base.displayMedium.inFamily(),
