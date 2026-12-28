@@ -33,11 +33,13 @@ import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.screens.look.Icons
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
+import io.github.geeree04.tokas.screens.parts.FittingText
 import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.dayLabel
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.title
+import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -53,6 +55,7 @@ internal fun AddScreen(
     onDelete: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    photos: ReceiptPhotos? = null,
 ) {
     var choosingDay by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -69,6 +72,9 @@ internal fun AddScreen(
         onDelete = onDelete.takeIf { form.editing != null },
         corner = { DayButton(form.day, today, onClick = { choosingDay = true }) },
     ) {
+        if (photos != null && form.editing == null && form.kind == EntryKind.EXPENSE) {
+            PhotoChoice(photos)
+        }
         if (form.editing == null && form.kind == EntryKind.EXPENSE && usual.isNotEmpty()) {
             UsualChoice(usual, onChoose = { onChange(form.repeat(it)) })
         }
@@ -120,6 +126,23 @@ private fun DayButton(day: LocalDate, today: LocalDate, onClick: () -> Unit) {
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
         )
+    }
+}
+
+/** Instead of typing: photograph the receipt, or pick a photo of it. */
+@Composable
+private fun PhotoChoice(photos: ReceiptPhotos) {
+    val colors = LocalTokasColors.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((icon, text, action) in listOf(
+            Triple(Icons.Camera, "Receipt", photos::take),
+            Triple(Icons.Photo, "From a photo", photos::choose),
+        )) {
+            Pill({ action() }, Modifier.weight(1f)) {
+                Icon(icon, contentDescription = null, Modifier.size(20.dp), colors.selected)
+                FittingText(text, largest = 15.sp)
+            }
+        }
     }
 }
 

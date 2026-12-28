@@ -42,3 +42,6 @@ jobs:
       - name: Only calls that the oldest supported phone has
         if: runner.os == 'Linux'
         run: python3 scripts/check-android-apis.py
+      - name: The Android app cannot use the internet
+        if: runner.os == 'Linux'
+        run: scripts/check-android-permissions.sh

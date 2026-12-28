@@ -17,6 +17,7 @@ android {
         targetSdk = libs.versions.sdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     lint {
@@ -37,4 +38,10 @@ dependencies {
     implementation(project(":screens"))
     implementation(project(":store-android"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core)
+    // Its model is inside the app, so photos are read without internet.
+    implementation(libs.mlkit.text)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }

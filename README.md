@@ -9,6 +9,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Goal, regular bills and wallet by day, at sunset and at night](docs/plan.png)
 
+![Photographing a receipt instead of typing](docs/receipt.png)
+
 ![Payments that wait to be checked](docs/inbox.png)
 
 ![What can be seen before unlocking](docs/lock.png)
@@ -80,6 +82,14 @@ both show it: same amount, at most two days apart. It only asks, and never joins
 source reports a payment once, so two bus tickets on one statement stay two. A real payment takes
 the place of the regular bill it belongs to.
 
+### Receipts
+
+The camera app or the photo picker gives one photo, so ToKas needs no permission for either. ML Kit
+reads its text on the phone, and the photo is deleted. `Rows` turns a tilted photo straight and puts
+"TOTAL" and its amount back on one row. `Receipt` then looks for the amount to pay, the day and the
+shop. If the total is faded, two totals disagree, or cash minus change gives something else, the
+amount stays empty and the app asks.
+
 ### The lock
 
 `AppLock` decides when the app is locked: at the start, and after more than 30 seconds away. The
@@ -114,7 +124,9 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 ## Privacy
 
-- The Android app has no internet permission.
+- The Android app has no internet permission. A check looks into the finished app, because a library
+  can bring one along.
+- Photos of receipts are read on the phone and not kept.
 - It asks for the fingerprint or PIN of the phone, and the list of recent apps shows no amounts.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.
 - `scripts/check-private-data.sh` refuses commits and pushes that hold statements, databases,
@@ -124,7 +136,7 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 The fonts [Figtree](licenses/Figtree-OFL.txt) and [Inter Tight](licenses/InterTight-OFL.txt) are
 under the SIL Open Font License. The icons are from [Phosphor](licenses/Phosphor-MIT.txt), under
-the MIT licence.
+the MIT licence. Google ML Kit is free to use under Google's own terms and is not open source.
 
 ## Build and test
 
@@ -137,5 +149,6 @@ git config core.hooksPath .githooks                # once per clone: switches th
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app
 scripts/check-private-data-test.sh                 # tests of the guard
+scripts/check-android-permissions.sh               # no internet permission slipped in?
 python3 scripts/check-android-apis.py              # does the app only use what Android 8 has?
 ```

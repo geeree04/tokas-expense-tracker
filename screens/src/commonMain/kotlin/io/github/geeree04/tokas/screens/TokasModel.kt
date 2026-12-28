@@ -10,6 +10,9 @@ import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.engine.inbox.Match
 import io.github.geeree04.tokas.engine.inbox.Matcher
+import io.github.geeree04.tokas.engine.receipt.Receipt
+import io.github.geeree04.tokas.engine.receipt.TextLine
+import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.parts.title
 import io.github.geeree04.tokas.store.StoreException
 import io.github.geeree04.tokas.store.TokasStore
@@ -54,6 +57,8 @@ class TokasModel(
             val waiting: List<Waiting> = emptyList(),
             /** What was just deleted and can still be brought back. */
             val removed: Removed? = null,
+            /** What came out of reading something in; null once it has been shown. */
+            val found: Found? = null,
             /** The last change was not saved, for example because the disk is full. */
             val saveFailed: Boolean = false,
         ) : State
@@ -61,6 +66,8 @@ class TokasModel(
 
     /** @param match the entry that may be the same payment */
     data class Waiting(val draft: Draft, val match: Match?)
+
+    enum class Found { READING, NEW, KNOWN, NOTHING }
 
     class Removed internal constructor(
         val title: String,
@@ -144,8 +151,32 @@ class TokasModel(
         store.saveCashCount(CashCount.of(counted, today, store.all()), clock.instant())
     }
 
-    /** Reads something in: it waits in the inbox. What was read before is left out. */
-    fun addDrafts(drafts: List<Draft>) = change { it.addDrafts(drafts) }
+    /** Something is being read, which can take a moment. */
+    fun startReading() = found(Found.READING)
+
+    /** The text of a photo; null when it could not be read. */
+    fun readReceipt(lines: List<TextLine>?) {
+        val now = clock.instant()
+        val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
+        val receipt = lines?.let { Receipt.read(it, today).orElse(null) }
+        if (receipt == null) found(Found.NOTHING) else add(receipt.toDraft(today, now))
+    }
+
+    fun forgetFound() = found(null)
+
+    /** It waits in the inbox. What was read before is left out. */
+    private fun add(draft: Draft) = change { store ->
+        val before = store.drafts().size
+        store.addDrafts(listOf(draft))
+        if (store.drafts().size > before) Found.NEW else Found.KNOWN
+    }
+
+    /** On the disk thread, so that it comes after the app has opened its data. */
+    private fun found(found: Found?) {
+        scope.launch {
+            mutableState.update { if (it is State.Open) it.copy(found = found) else it }
+        }
+    }
 
     /** Keeps a complete draft as a payment of its own. */
     fun keep(draft: Draft) = change {
@@ -182,16 +213,16 @@ class TokasModel(
 
     /** The message about what was deleted, or about the failed save, has been read. */
     fun dismissMessage() = mutableState.update {
-        if (it is State.Open) it.copy(removed = null, saveFailed = false) else it
+        if (it is State.Open) it.copy(removed = null, saveFailed = false, found = null) else it
     }
 
-    private fun change(removed: Removed? = null, work: (TokasStore) -> Unit) {
+    private fun change(removed: Removed? = null, work: (TokasStore) -> Any?) {
         scope.launch {
             val store = store ?: return@launch
             mutableState.value = try {
-                work(store)
+                val found = work(store) as? Found
                 store.addDueBills()
-                store.read(removed)
+                store.read(removed).copy(found = found)
             } catch (_: StoreException) {
                 val before = mutableState.value as? State.Open ?: return@launch
                 before.copy(removed = null, saveFailed = true)

@@ -20,9 +20,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         hideInRecentApps()
         val deviceLock = AndroidDeviceLock(this)
+        val photos = AndroidReceiptPhotos(this, app.model)
         setContent {
             CompositionLocalProvider(LocalBackHandler provides { onBack -> BackHandler { onBack() } }) {
-                App(app.model, lock = app.lock, device = deviceLock)
+                App(app.model, lock = app.lock, device = deviceLock, photos = photos)
             }
         }
     }
