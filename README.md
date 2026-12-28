@@ -90,6 +90,19 @@ reads its text on the phone, and the photo is deleted. `Rows` turns a tilted pho
 shop. If the total is faded, two totals disagree, or cash minus change gives something else, the
 amount stays empty and the app asks.
 
+### Juice
+
+Share a confirmation from Juice, or a screenshot of it, and choose ToKas. `JuicePayment` looks for
+words such as "Amount" and "Reference" and not for places, because the layout may change. A failed
+or pending payment, money that came in, or anything that is not about Juice is refused. The PDF and
+a screenshot of one payment have the same reference, so they become one draft.
+
+Who was paid may be a person. So only the name of a shop and the payer's own remark are kept, never
+the name, phone or account number of someone else.
+
+For a quick note by hand, hold the icon of ToKas and tap "Paid by Juice". It can be dragged to the
+home screen as a button of its own.
+
 ### The lock
 
 `AppLock` decides when the app is locked: at the start, and after more than 30 seconds away. The
@@ -126,7 +139,7 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 - The Android app has no internet permission. A check looks into the finished app, because a library
   can bring one along.
-- Photos of receipts are read on the phone and not kept.
+- Photos of receipts and shared confirmations are read on the phone and not kept.
 - It asks for the fingerprint or PIN of the phone, and the list of recent apps shows no amounts.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.
 - `scripts/check-private-data.sh` refuses commits and pushes that hold statements, databases,

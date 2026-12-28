@@ -55,7 +55,8 @@ class ReceiptTest {
             delimiter = ';',
             value = {
                 "TOTAL|1,285.00;128500", "Total Rs 60;6000", "TOTAL:|Rs. 1 285.00;128500",
-                "Grand Total|350.00;35000", "TOTAL À PAYER|99,50;9950", "TOTAL MUR|45.00;4500",
+                "Grand Total|350.00;35000", "TOTAL À PAYER|99,50;9950", "TOTAL|1 285,50;128550",
+                "TOTAL MUR|45.00;4500",
                 "Amount due|1285;128500", "Net to pay|75.25 Rs;7525"
             })
     void totalsAreWrittenInManyWays(String row, long cents) {

@@ -43,6 +43,7 @@ import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.GoalCheck
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.Months
+import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.Usual
 import io.github.geeree04.tokas.engine.sky.Sky
@@ -83,6 +84,8 @@ private const val MESSAGE_MILLIS = 6_000L
  *
  * @param device the lock of the phone; null where there is none to ask, as on Windows
  * @param photos null where receipts cannot be photographed
+ * @param juiceAsked the quick button "Paid by Juice" was tapped outside the app
+ * @param onJuiceOpened its page is open now
  */
 @Composable
 fun App(
@@ -91,6 +94,8 @@ fun App(
     lock: AppLock = remember { AppLock { 0 } },
     device: DeviceLock? = null,
     photos: ReceiptPhotos? = null,
+    juiceAsked: Boolean = false,
+    onJuiceOpened: () -> Unit = {},
 ) {
     val now by currentTime(clock)
     val sky = remember(now) { Sky.at(now) }
@@ -112,7 +117,10 @@ fun App(
                         LockScreen(sky, onUnlock = { device.ask { if (it) lock.unlock() } })
                     } else {
                         keeper.SaveableStateProvider("app") {
-                            OpenApp(model, current, now, sky, clock, lock, device, photos)
+                            OpenApp(
+                                model, current, now, sky, clock, lock, device, photos,
+                                juiceAsked, onJuiceOpened,
+                            )
                         }
                     }
                 }
@@ -131,6 +139,8 @@ private fun OpenApp(
     lock: AppLock,
     device: DeviceLock?,
     photos: ReceiptPhotos?,
+    juiceAsked: Boolean,
+    onJuiceOpened: () -> Unit,
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
     LaunchedEffect(model, today) { model.startDay(today) }
@@ -140,6 +150,13 @@ private fun OpenApp(
         if (state.found == TokasModel.Found.NEW) {
             page = Page.Inbox
             model.forgetFound()
+        }
+    }
+
+    LaunchedEffect(juiceAsked) {
+        if (juiceAsked) {
+            page = Page.OfEntry(EntryForm.new(today).choose(PaidWith.JUICE))
+            onJuiceOpened()
         }
     }
 
@@ -383,10 +400,10 @@ private fun Message(state: TokasModel.State.Open, onUndo: () -> Unit, onDone: ()
 
 private val TokasModel.Found.words: String?
     get() = when (this) {
-        TokasModel.Found.READING -> "Reading the photo"
+        TokasModel.Found.READING -> "Reading the payment"
         TokasModel.Found.NEW -> null
         TokasModel.Found.KNOWN -> "You have read this one before"
-        TokasModel.Found.NOTHING -> "ToKas found no receipt on this photo"
+        TokasModel.Found.NOTHING -> "ToKas found no payment in this"
     }
 
 /** The data cannot be opened. It is never deleted, so this only explains and tries again. */
