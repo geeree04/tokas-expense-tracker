@@ -19,6 +19,14 @@ android {
         versionName = "0.1.0"
     }
 
+    lint {
+        // Also looks through the engine and the storage for Java that older phones do not have.
+        checkDependencies = true
+        warningsAsErrors = true
+        // Versions are raised on purpose, not because a newer one appeared overnight.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -27,5 +35,6 @@ android {
 
 dependencies {
     implementation(project(":screens"))
+    implementation(project(":store-android"))
     implementation(libs.androidx.activity.compose)
 }

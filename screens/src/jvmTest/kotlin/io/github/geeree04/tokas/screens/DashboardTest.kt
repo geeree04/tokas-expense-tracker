@@ -2,6 +2,7 @@ package io.github.geeree04.tokas.screens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -28,12 +29,16 @@ import io.github.geeree04.tokas.screens.look.TokasColors
 import io.github.geeree04.tokas.screens.look.TokasTheme
 import io.github.geeree04.tokas.screens.months.MonthsScreen
 import io.github.geeree04.tokas.screens.months.monthsInChart
+import io.github.geeree04.tokas.store.EntryStore
+import io.github.geeree04.tokas.store.InMemoryEntryStore
 import java.time.Clock
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 @OptIn(ExperimentalTestApi::class)
 class DashboardTest {
@@ -184,7 +189,13 @@ private fun FrozenApp(entries: List<Entry>, time: String) =
     }
 
 @Composable
-fun AppAt(entries: List<Entry>, time: String) = App(
-    entries,
-    Clock.fixed(Instant.parse("2026-12-28T$time:00+04:00"), ZoneOffset.UTC),
-)
+fun AppAt(entries: List<Entry>, time: String) {
+    val clock = Clock.fixed(Instant.parse("2026-12-28T$time:00+04:00"), ZoneOffset.UTC)
+    App(remember { openModel(InMemoryEntryStore().apply { saveAll(entries) }, clock) }, clock)
+}
+
+/** A model that has finished opening, so that a test sees the first screen at once. */
+fun openModel(store: EntryStore, clock: Clock): TokasModel =
+    TokasModel(clock) { store }.also { model ->
+        runBlocking { model.state.first { it is TokasModel.State.Open } }
+    }

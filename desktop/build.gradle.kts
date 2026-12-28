@@ -17,6 +17,7 @@ java {
 
 dependencies {
     implementation(project(":screens"))
+    implementation(project(":store-desktop"))
 }
 
 compose.desktop {

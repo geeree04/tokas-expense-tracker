@@ -5,11 +5,13 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![The home screen by day, at sunset, after sunset and at night](docs/home.png)
 
+![Adding an expense by day, at sunset and at night](docs/add.png)
+
 ![A past month by day and at night](docs/months.png)
 
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
-engine, part 2, the engine's months, totals and savings, part 3,
-encrypted storage, part 4, the look that follows the day, and part 5, the dashboard and months.
+engine, part 2, the engine's months, totals and savings, part 3, encrypted storage, part 4, the
+look that follows the day, part 5, the dashboard and months, and part 6, adding by hand.
 
 Every name and amount in this repository is made up.
 
@@ -38,6 +40,17 @@ Entries are Java records, so they cannot change. An edit is a new entry with the
 
 Amounts are whole cents in a `long`, never a `double`, because 0.1 + 0.2 is not exactly 0.3 in
 floating point.
+
+### Adding by hand
+
+`QuickText` reads a short line such as "bus 40" or "taxi 350 juice yesterday", also with common
+French and Creole words. It reports only what it is sure of: with two numbers and no "Rs", the
+amount stays empty. `EntryForm` holds the rules of the screen without any buttons, for example that
+words never change what was chosen by hand. What comes back often, such as the bus, is offered as a
+button, so it takes three taps.
+
+`TokasModel` stands between the screens and the storage. It works on one background thread, and
+shows a change only after the disk has it.
 
 ### The look
 
@@ -82,4 +95,5 @@ git config core.hooksPath .githooks                # once per clone: switches th
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app
 scripts/check-private-data-test.sh                 # tests of the guard
+python3 scripts/check-android-apis.py              # does the app only use what Android 8 has?
 ```
