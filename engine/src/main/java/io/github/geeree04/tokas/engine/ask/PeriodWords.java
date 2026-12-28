@@ -24,17 +24,20 @@ final class PeriodWords {
 
     private record Rule(Pattern words, BiFunction<Matcher, LocalDate, Days> days) {}
 
-    /** English, French and Creole, by the number of the month. */
+    /**
+     * English, French and Creole, by the number of the month. Without the Creole "me" and "out",
+     * which are found in "tell me" and "going out" too.
+     */
     private static final List<List<String>> MONTHS =
             List.of(
                     List.of("january", "jan", "janvier", "zanvie"),
                     List.of("february", "feb", "fevrier", "fevriye"),
                     List.of("march", "mar", "mars"),
                     List.of("april", "apr", "avril"),
-                    List.of("may", "mai", "me"),
+                    List.of("may", "mai"),
                     List.of("june", "jun", "juin", "zin"),
                     List.of("july", "jul", "juillet", "zilye"),
-                    List.of("august", "aug", "aout", "out"),
+                    List.of("august", "aug", "aout"),
                     List.of("september", "sep", "sept", "septembre", "septam"),
                     List.of("october", "oct", "octobre", "oktob"),
                     List.of("november", "nov", "novembre", "novam"),

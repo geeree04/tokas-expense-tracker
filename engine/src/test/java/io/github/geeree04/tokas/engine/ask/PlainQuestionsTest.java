@@ -64,6 +64,8 @@ class PlainQuestionsTest {
                 "How much do I spend on average per month?|A_MONTH ever 2027-02-17",
                 "What do I usually spend on food?|A_MONTH FOOD ever 2027-02-17",
                 "How much have I spent on taxis in total?|SPENT [taxi] ever 2027-02-17",
+                "Tell me how much I spent on going out in August|SPENT GOING_OUT 2026-08-01 2026-08-31",
+                "How much did I spend on going out?|SPENT GOING_OUT 2027-02-01 2027-02-17",
                 "Combien j'ai dépensé ce mois ?|SPENT 2027-02-01 2027-02-17",
                 "Combien j'ai dépensé pour la nourriture en janvier ?|SPENT FOOD 2027-01-01 2027-01-31",
                 "Komye mo finn depanse pou bis sa mwa la?|SPENT [bis] 2027-02-01 2027-02-17",
