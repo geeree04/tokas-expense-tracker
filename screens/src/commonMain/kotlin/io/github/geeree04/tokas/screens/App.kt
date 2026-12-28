@@ -68,6 +68,7 @@ import io.github.geeree04.tokas.screens.plan.CountPage
 import io.github.geeree04.tokas.screens.plan.GoalPage
 import io.github.geeree04.tokas.screens.plan.LockChoice
 import io.github.geeree04.tokas.screens.plan.PlanScreen
+import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
 import io.github.geeree04.tokas.store.StoreException
 import java.time.Clock
 import java.time.Instant
@@ -81,6 +82,7 @@ private const val MESSAGE_MILLIS = 6_000L
  * The whole app. Android and Windows both open this.
  *
  * @param device the lock of the phone; null where there is none to ask, as on Windows
+ * @param photos null where receipts cannot be photographed
  */
 @Composable
 fun App(
@@ -88,6 +90,7 @@ fun App(
     clock: Clock = Clock.systemUTC(),
     lock: AppLock = remember { AppLock { 0 } },
     device: DeviceLock? = null,
+    photos: ReceiptPhotos? = null,
 ) {
     val now by currentTime(clock)
     val sky = remember(now) { Sky.at(now) }
@@ -109,7 +112,7 @@ fun App(
                         LockScreen(sky, onUnlock = { device.ask { if (it) lock.unlock() } })
                     } else {
                         keeper.SaveableStateProvider("app") {
-                            OpenApp(model, current, now, sky, clock, lock, device)
+                            OpenApp(model, current, now, sky, clock, lock, device, photos)
                         }
                     }
                 }
@@ -127,10 +130,18 @@ private fun OpenApp(
     clock: Clock,
     lock: AppLock,
     device: DeviceLock?,
+    photos: ReceiptPhotos?,
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
     LaunchedEffect(model, today) { model.startDay(today) }
     var page by rememberSaveable(stateSaver = Page.saver(state)) { mutableStateOf(Page.Tabs) }
+
+    LaunchedEffect(state.found) {
+        if (state.found == TokasModel.Found.NEW) {
+            page = Page.Inbox
+            model.forgetFound()
+        }
+    }
 
     val goal = remember(state, today) {
         state.goal?.let { goal ->
@@ -178,6 +189,13 @@ private fun OpenApp(
                 onSave = { closeAfter { model.save(shown.form.toEntry(today, clock.instant())) } },
                 onDelete = { closeAfter { shown.form.editing?.let(model::delete) } },
                 onClose = close,
+                // Closed first: afterwards the inbox opens, or home says what went wrong.
+                photos = photos?.let { camera ->
+                    object : ReceiptPhotos {
+                        override fun take() = closeAfter(camera::take)
+                        override fun choose() = closeAfter(camera::choose)
+                    }
+                },
             )
             Page.Plan -> PlanScreen(
                 goal = goal,
@@ -319,11 +337,15 @@ private fun TabsPage(
     }
 }
 
-/** Says that something was deleted, with a way back, or that a change was not saved. */
+/** Says what was deleted, with a way back, what was read, or that a change was not saved. */
 @Composable
 private fun Message(state: TokasModel.State.Open, onUndo: () -> Unit, onDone: () -> Unit) {
-    val removed = state.removed
-    if (removed == null && !state.saveFailed) return
+    val text = when {
+        state.saveFailed -> "This was not saved. Is the storage full?"
+        state.removed != null -> "Deleted ${state.removed.title}"
+        else -> state.found?.words ?: return
+    }
+    val canUndo = state.removed != null && !state.saveFailed
     val colors = LocalTokasColors.current
     LaunchedEffect(state) {
         // A failed save stays until it is read.
@@ -343,22 +365,29 @@ private fun Message(state: TokasModel.State.Open, onUndo: () -> Unit, onDone: ()
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            if (state.saveFailed) "This was not saved. Is the storage full?"
-            else "Deleted ${removed!!.title}",
+            text,
             Modifier.weight(1f, fill = false).padding(vertical = 10.dp),
             color = colors.background,
             fontSize = 15.sp,
             maxLines = 2,
         )
-        TextButton(if (state.saveFailed) onDone else onUndo) {
+        TextButton(if (canUndo) onUndo else onDone) {
             Text(
-                if (state.saveFailed) "OK" else "Undo",
+                if (canUndo) "Undo" else "OK",
                 color = colors.background,
                 fontWeight = FontWeight.Bold,
             )
         }
     }
 }
+
+private val TokasModel.Found.words: String?
+    get() = when (this) {
+        TokasModel.Found.READING -> "Reading the photo"
+        TokasModel.Found.NEW -> null
+        TokasModel.Found.KNOWN -> "You have read this one before"
+        TokasModel.Found.NOTHING -> "ToKas found no receipt on this photo"
+    }
 
 /** The data cannot be opened. It is never deleted, so this only explains and tries again. */
 @Composable

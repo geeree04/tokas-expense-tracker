@@ -16,6 +16,7 @@ PICTURES = {
     "home": ["home-14-00", "home-18-40", "home-19-08", "home-21-00"],
     "add": ["add-14-00", "add-18-40", "add-21-00"],
     "plan": ["plan-14-00", "plan-18-40", "plan-21-00"],
+    "receipt": ["add-photo-14-00", "add-photo-21-00"],
     "inbox": ["inbox-14-00", "inbox-18-40", "inbox-21-00"],
     "lock": ["lock-14-00", "lock-18-40", "lock-21-00"],
     "months": ["months-14-00", "months-21-00"],
