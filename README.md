@@ -13,10 +13,9 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![A past month by day and at night](docs/months.png)
 
-ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
-engine, part 2, the engine's months, totals and savings, part 3, encrypted storage, part 4, the
-look that follows the day, part 5, the dashboard and months, part 6, adding by hand, part 7,
-regular bills, the goal and the wallet, and part 8, the lock.
+**Version 0.1** is the tracker by hand: salary, expenses, savings, regular bills, a goal, the
+wallet, every past month and the lock. ToKas grows one part at a time; receipts, Juice and voice
+come next.
 
 Every name and amount in this repository is made up.
 
@@ -86,6 +85,11 @@ same way back. Sunrise and sunset are calculated for Port Louis, without interne
 Everything moves on one clock that is read only while drawing, 30 times a second. A test checks
 for every half minute of a day that all text has enough contrast.
 
+### All parts together
+
+`WholeMonthTest` uses the real screens, sums and encrypted file through a made-up month, from the
+salary to the last day. It starts the app again for every day, so what was not saved is gone.
+
 ### The storage
 
 `EntryStore` is an interface, so the rest of the app does not know that there is a database.
@@ -112,11 +116,11 @@ the MIT licence.
 
 ## Build and test
 
-You need a JDK (17 or later) and the Android SDK.
+You need a JDK (17 or later). The Android app and its tests also need the Android SDK.
 
 ```
 git config core.hooksPath .githooks                # once per clone: switches the guard on
-./gradlew :engine:test :store:test :store-desktop:test :screens:jvmTest   # tests
+./gradlew :engine:test :store:test :store-desktop:test :screens:jvmTest :desktop:test  # tests
 ./gradlew :store-android:connectedDebugAndroidTest # tests on a phone or a simulated one
 ./gradlew :desktop:run                             # the Windows app
 ./gradlew :android:assembleDebug                   # the Android app

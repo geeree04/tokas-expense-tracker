@@ -42,7 +42,8 @@ report() {
     echo "BLOCKED: $1" >&2
 }
 
-# Statements, receipts, exports and databases never belong here. Pictures are allowed in docs/ only.
+# Statements, receipts, exports and databases never belong here. Pictures are allowed in docs/ only,
+# apart from the app's own icon.
 while IFS= read -r file; do
     [ -z "$file" ] && continue
     lower="$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')"
@@ -51,7 +52,7 @@ while IFS= read -r file; do
             *.pem | *.key | *.bak | *local.properties | *google-services.json | *client_secret*.json | *credentials*.json)
             report "$file has a type that can hold private data"
             ;;
-        docs/*) ;;
+        docs/* | desktop/src/main/resources/tokas.png) ;;
         *.jpg | *.jpeg | *.png | *.heic | *.webp)
             report "$file is a picture outside docs/"
             ;;

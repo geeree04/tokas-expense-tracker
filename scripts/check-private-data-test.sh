@@ -39,6 +39,8 @@ try() { # try <allowed|blocked> <file> <content>
 try allowed notes.md 'Bus, Rs 40'
 try allowed docs/home.png picture
 try blocked home.png picture
+try allowed desktop/src/main/resources/tokas.png picture
+try blocked desktop/src/main/resources/receipt.png picture
 try blocked statement.PDF text
 try blocked entries.csv text
 try blocked Notes.java '// paid at zanfan boutik'

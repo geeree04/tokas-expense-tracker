@@ -18,6 +18,10 @@ java {
 dependencies {
     implementation(project(":screens"))
     implementation(project(":store-desktop"))
+
+    testImplementation(kotlin("test"))
+    testImplementation(libs.compose.ui.test)
+    testImplementation(libs.coroutines)
 }
 
 compose.desktop {
@@ -28,6 +32,7 @@ compose.desktop {
             packageName = "ToKas"
             // Windows installers need a version that starts at 1.
             packageVersion = "1.0.0"
+            windows { iconFile = project.file("src/main/icons/tokas.ico") }
         }
     }
 }
