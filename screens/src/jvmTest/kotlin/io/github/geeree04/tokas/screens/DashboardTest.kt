@@ -77,10 +77,18 @@ class DashboardTest {
 
     @Test
     fun spendingTooMuchIsSaidInWords() = runComposeUiTest {
-        show(listOf(expense(500)), "14:00")
+        show(listOf(income(300), expense(500)), "14:00")
 
         onNodeWithText("Overspent").assertIsDisplayed()
-        onNodeWithContentDescription("-Rs 500").assertIsDisplayed()
+        onNodeWithContentDescription("-Rs 200").assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutASalaryYetNobodyHasSpentTooMuch() = runComposeUiTest {
+        show(listOf(expense(500)), "14:00")
+
+        onNodeWithText("Spent so far").assertIsDisplayed()
+        onNodeWithText("Overspent").assertDoesNotExist()
     }
 
     @Test

@@ -64,7 +64,7 @@ class InboxTest {
         waitFor("All done")
         assertEquals(listOf("Taxi"), store.all().map { it.note })
         onNodeWithContentDescription("Back").performClick()
-        waitFor("Overspent")
+        waitFor("Spent so far")
         waitUntil { onAllNodesWithText("1 payment to check").fetchSemanticsNodes().isEmpty() }
     }
 

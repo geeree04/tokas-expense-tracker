@@ -5,7 +5,6 @@ import io.github.geeree04.tokas.screens.TokasModel
 import io.github.geeree04.tokas.screens.statement.PdfText
 import io.github.geeree04.tokas.store.SqlStore
 import io.github.geeree04.tokas.store.desktop.JdbcDatabase
-import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.time.LocalDate
 import kotlin.random.Random
@@ -15,13 +14,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.apache.pdfbox.pdmodel.PDDocument
-import org.apache.pdfbox.pdmodel.PDPage
-import org.apache.pdfbox.pdmodel.PDPageContentStream
-import org.apache.pdfbox.pdmodel.encryption.AccessPermission
-import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
-import org.apache.pdfbox.pdmodel.font.PDType1Font
-import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 
 /** Real PDF files with a made-up statement. The Android app has the same tests. */
 class PdfReaderTest {
@@ -29,7 +21,6 @@ class PdfReaderTest {
     private val reader = DesktopPdfReader()
     private val today = LocalDate.of(2027, 2, 10)
 
-    /** The place where each text starts, or ends when it is an amount. */
     private val pages = listOf(
         listOf(
             listOf(40 to "Date", 120 to "Details", -380 to "Debit", -460 to "Credit", -550 to "Balance"),
@@ -102,29 +93,5 @@ class PdfReaderTest {
         return assertNotNull(statement).movements().map { it.change().format() }
     }
 
-    private fun pdf(password: String = ""): ByteArray = PDDocument().use { pdf ->
-        val font = PDType1Font(Standard14Fonts.FontName.HELVETICA)
-        for (rows in pages) {
-            val page = PDPage().also(pdf::addPage)
-            PDPageContentStream(pdf, page).use { out ->
-                rows.forEachIndexed { i, row ->
-                    for ((x, text) in row) {
-                        val width = font.getStringWidth(text) / 1000 * 10
-                        out.beginText()
-                        out.setFont(font, 10f)
-                        out.newLineAtOffset(if (x < 0) -x - width else x.toFloat(), 700f - 16 * i)
-                        out.showText(text)
-                        out.endText()
-                    }
-                }
-            }
-        }
-        if (password.isNotEmpty()) {
-            pdf.protect(
-                StandardProtectionPolicy("owner", password, AccessPermission())
-                    .apply { encryptionKeyLength = 256 },
-            )
-        }
-        ByteArrayOutputStream().also(pdf::save).toByteArray()
-    }
+    private fun pdf(password: String = "") = madeUpPdf(pages, password)
 }
