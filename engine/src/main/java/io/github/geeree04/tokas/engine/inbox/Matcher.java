@@ -2,6 +2,7 @@ package io.github.geeree04.tokas.engine.inbox;
 
 import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.EntryKind;
+import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.RegularBill;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -64,7 +65,7 @@ public final class Matcher {
             return Optional.empty();
         }
         Comparator<Match> closest =
-                Comparator.<Match>comparingLong(match -> daysApart(match.entry(), draft))
+                Comparator.<Match>comparingLong(match -> daysApart(match.entry(), draft.day()))
                         // The same id every time when two are equally close.
                         .thenComparing(match -> match.entry().id());
         Map<UUID, Entry> expected = expected(draft.day());
@@ -82,6 +83,21 @@ public final class Matcher {
                 .filter(entry -> isLikelyBill(entry, draft))
                 .map(entry -> new Match(entry, true))
                 .min(closest);
+    }
+
+    /**
+     * An entry that the app read by itself and that may be the payment someone now writes down by
+     * hand. Two that are both written by hand are not compared: that is rarely an accident.
+     */
+    public static Optional<Entry> alreadyRead(
+            Collection<Entry> entries, Set<UUID> read, EntryKind kind, Money amount, LocalDate day) {
+        return entries.stream()
+                .filter(entry -> read.contains(entry.id()))
+                .filter(entry -> entry.kind() == kind && entry.amount().equals(amount))
+                .filter(entry -> daysApart(entry, day) <= DAYS)
+                .min(
+                        Comparator.<Entry>comparingLong(entry -> daysApart(entry, day))
+                                .thenComparing(Entry::id));
     }
 
     /** Bills around this day for which no real payment has been seen, added already or not. */
@@ -111,11 +127,11 @@ public final class Matcher {
     private static boolean isSamePayment(Entry entry, Draft draft) {
         return entry.kind() == draft.kind()
                 && entry.amount().equals(draft.amount())
-                && daysApart(entry, draft) <= DAYS;
+                && daysApart(entry, draft.day()) <= DAYS;
     }
 
     private static boolean isLikelyBill(Entry bill, Draft draft) {
-        if (daysApart(bill, draft) > DAYS_FOR_BILLS) {
+        if (daysApart(bill, draft.day()) > DAYS_FOR_BILLS) {
             return false;
         }
         long difference = Math.abs(bill.amount().cents() - draft.amount().cents());
@@ -125,8 +141,8 @@ public final class Matcher {
         return difference == 0 || similar || shareAWord(bill.note(), draft.note());
     }
 
-    private static long daysApart(Entry entry, Draft draft) {
-        return Math.abs(ChronoUnit.DAYS.between(entry.day(), draft.day()));
+    private static long daysApart(Entry entry, LocalDate day) {
+        return Math.abs(ChronoUnit.DAYS.between(entry.day(), day));
     }
 
     private static boolean shareAWord(String one, String other) {

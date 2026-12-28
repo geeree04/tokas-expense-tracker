@@ -122,3 +122,7 @@ internal val YearMonth.shortName: String
 
 private val ShortDay = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 private val ShortDayAndYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
+/** "today" and "yesterday" are small inside a sentence; "3 Feb" stays. */
+internal fun dayInSentence(day: LocalDate, today: LocalDate): String =
+    dayLabel(day, today).replaceFirstChar { it.lowercase() }

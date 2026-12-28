@@ -41,11 +41,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.GoalCheck
+import io.github.geeree04.tokas.engine.MonthEnd
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.Months
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.Usual
+import io.github.geeree04.tokas.engine.inbox.Matcher
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.add.AddScreen
@@ -218,6 +220,14 @@ private fun OpenApp(
                     }
                 },
                 voice = voice,
+                already = remember(state, shown.form) {
+                    val amount = shown.form.amount.takeIf { shown.form.editing == null }
+                    amount?.let {
+                        Matcher.alreadyRead(
+                            state.entries, state.readIds, shown.form.kind, it, shown.form.day,
+                        ).orElse(null)
+                    }
+                },
             )
             Page.Plan -> PlanScreen(
                 goal = goal,
@@ -330,6 +340,12 @@ private fun TabsPage(
                     goal = goal,
                     waiting = state.waiting.size,
                     onInbox = { onOpen(Page.Inbox) },
+                    monthEnd = remember(state, today) {
+                        MonthEnd.of(state.entries, state.knownIds, today).orElse(null)
+                    },
+                    onMonthEnd = { end, save ->
+                        if (save) model.saveMonthEnd(end) else model.leaveMonthEnd(end)
+                    },
                     onMonths = { tab = Tab.MONTHS },
                     onPlan = { onOpen(Page.Plan) },
                     onEntry = openEntry,

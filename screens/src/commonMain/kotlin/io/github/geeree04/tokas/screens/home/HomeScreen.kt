@@ -45,6 +45,7 @@ import io.github.geeree04.tokas.engine.Category
 import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.GoalCheck
 import io.github.geeree04.tokas.engine.Money
+import io.github.geeree04.tokas.engine.MonthEnd
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.screens.inbox.InboxLine
@@ -93,11 +94,46 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     waiting: Int = 0,
     onInbox: () -> Unit = {},
+    monthEnd: MonthEnd? = null,
+    onMonthEnd: (MonthEnd, save: Boolean) -> Unit = { _, _ -> },
 ) {
-    val inbox: (@Composable (Modifier) -> Unit)? =
-        if (waiting == 0) null else { { InboxLine(waiting, Modifier.clickable(onClick = onInbox).then(it)) } }
-    if (isNight(sky)) NightHome(month, today, goal, inbox, onMonths, onPlan, onEntry, modifier)
-    else DayHome(month, today, sky, goal, inbox, onMonths, onPlan, onEntry, modifier)
+    val notices = buildList<@Composable (Modifier) -> Unit> {
+        if (waiting > 0) add { InboxLine(waiting, Modifier.clickable(onClick = onInbox).then(it)) }
+        if (monthEnd != null) add { MonthEndOffer(monthEnd, onMonthEnd, it) }
+    }
+    if (isNight(sky)) NightHome(month, today, goal, notices, onMonths, onPlan, onEntry, modifier)
+    else DayHome(month, today, sky, goal, notices, onMonths, onPlan, onEntry, modifier)
+}
+
+/** Asked once, after a month that ended with money left. */
+@Composable
+private fun MonthEndOffer(
+    end: MonthEnd,
+    onAnswer: (MonthEnd, save: Boolean) -> Unit,
+    modifier: Modifier,
+) {
+    val colors = LocalTokasColors.current
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "${end.month.monthName} ended with ${end.left.format()} left.",
+            color = colors.ink,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill({ onAnswer(end, true) }, background = colors.selected) {
+                Text(
+                    "Put it in savings",
+                    color = colors.card, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+            Pill({ onAnswer(end, false) }, background = colors.line) {
+                Text(
+                    "Leave it", color = colors.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -106,7 +142,7 @@ private fun DayHome(
     today: LocalDate,
     sky: Sky,
     goal: GoalCheck?,
-    inbox: (@Composable (Modifier) -> Unit)?,
+    notices: List<@Composable (Modifier) -> Unit>,
     onMonths: () -> Unit,
     onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
@@ -153,9 +189,9 @@ private fun DayHome(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (inbox != null) {
+            for (notice in notices) {
                 Card(padding = PaddingValues(0.dp)) {
-                    inbox(Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+                    notice(Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
                 }
             }
             if (goal != null) {
@@ -332,7 +368,7 @@ private fun NightHome(
     month: MonthSummary,
     today: LocalDate,
     goal: GoalCheck?,
-    inbox: (@Composable (Modifier) -> Unit)?,
+    notices: List<@Composable (Modifier) -> Unit>,
     onMonths: () -> Unit,
     onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
@@ -386,8 +422,8 @@ private fun NightHome(
             }
             Column(Modifier.widthIn(max = ContentWidth)) {
                 HorizontalDivider(color = colors.line)
-                if (inbox != null) {
-                    inbox(Modifier.padding(vertical = 12.dp))
+                for (notice in notices) {
+                    notice(Modifier.padding(vertical = 12.dp))
                     HorizontalDivider(color = colors.line)
                 }
                 if (goal != null) {
