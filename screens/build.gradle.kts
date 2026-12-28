@@ -17,6 +17,7 @@ kotlin {
         }
         minSdk = libs.versions.minSdk.get().toInt()
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
+        androidResources { enable = true }
     }
     jvm {
         compilerOptions { jvmTarget = JvmTarget.JVM_17 }
@@ -29,6 +30,7 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.material3)
+            implementation(libs.compose.resources)
         }
         // The screen tests run on the computer, which is much faster than on a phone.
         jvmTest.dependencies {
@@ -36,4 +38,8 @@ kotlin {
             implementation(libs.compose.ui.test)
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "io.github.geeree04.tokas.screens.resources"
 }

@@ -4,8 +4,8 @@ A private expenses tracker for Android and Windows. It shows what came in, what 
 was saved and what is left this month, on a home screen that follows the real day in Mauritius.
 
 ToKas is being built one part at a time. **So far:** part 1, two empty apps that share one
-engine, part 2, the engine's months, totals and savings,
-and part 3, encrypted storage.
+engine, part 2, the engine's months, totals and savings, part 3,
+encrypted storage, and part 4, the look that follows the day.
 
 Every name and amount in this repository is made up.
 
@@ -35,6 +35,15 @@ Entries are Java records, so they cannot change. An edit is a new entry with the
 Amounts are whole cents in a `long`, never a `double`, because 0.1 + 0.2 is not exactly 0.3 in
 floating point.
 
+### The look
+
+`Sky` works out from the date and time what the sky over Mauritius looks like: the lagoon by day,
+purple at sunset, dark with the first stars, then the night with its ring. The sunrise goes the
+same way back. Sunrise and sunset are calculated for Port Louis, without internet or location.
+
+Everything moves on one clock that is read only while drawing, 30 times a second. A test checks
+for every half minute of a day that all text has enough contrast.
+
 ### The storage
 
 `EntryStore` is an interface, so the rest of the app does not know that there is a database.
@@ -51,6 +60,12 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.
 - `scripts/check-private-data.sh` refuses commits and pushes that hold statements, databases,
   email addresses, stray pictures or words from a private list kept outside the repository.
+
+## Licences
+
+The fonts [Figtree](licenses/Figtree-OFL.txt) and [Inter Tight](licenses/InterTight-OFL.txt) are
+under the SIL Open Font License. The icons are from [Phosphor](licenses/Phosphor-MIT.txt), under
+the MIT licence.
 
 ## Build and test
 
