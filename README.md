@@ -9,6 +9,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Goal, regular bills and wallet by day, at sunset and at night](docs/plan.png)
 
+![Payments that wait to be checked](docs/inbox.png)
+
 ![What can be seen before unlocking](docs/lock.png)
 
 ![A past month by day and at night](docs/months.png)
@@ -67,6 +69,16 @@ in. When less than a tenth of the money in is left, the home screen warns.
 
 `CashCount` remembers what was in the wallet and works out what should be in it now. Money from the
 ATM only changes place; it is spent when something is paid with it.
+
+### The inbox
+
+What the app reads by itself becomes a `Draft`. It counts nowhere until someone taps "Add it". When
+the amount cannot be read, the app asks; it never guesses.
+
+`Matcher` keeps one payment from being counted twice, for example when Juice and the bank statement
+both show it: same amount, at most two days apart. It only asks, and never joins two by itself. A
+source reports a payment once, so two bus tickets on one statement stay two. A real payment takes
+the place of the regular bill it belongs to.
 
 ### The lock
 

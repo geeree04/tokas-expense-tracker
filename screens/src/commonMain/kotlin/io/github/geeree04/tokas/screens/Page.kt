@@ -1,6 +1,7 @@
 package io.github.geeree04.tokas.screens
 
 import androidx.compose.runtime.saveable.Saver
+import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.screens.add.EntryForm
 import io.github.geeree04.tokas.screens.plan.BillForm
 
@@ -37,6 +38,15 @@ internal sealed interface Page {
         override val back = Plan
     }
 
+    data object Inbox : Page {
+        override val back = Tabs
+    }
+
+    /** Something from the inbox that is being filled in. */
+    data class OfDraft(val draft: Draft, val form: EntryForm) : Page {
+        override val back = Inbox
+    }
+
     companion object {
         /** Lets Android close the app for a while without losing what was being filled in. */
         fun saver(state: TokasModel.State.Open) = Saver<Page, ArrayList<String>>(
@@ -44,6 +54,7 @@ internal sealed interface Page {
                 val form = when (page) {
                     is OfEntry -> page.form.toTexts()
                     is OfBill -> page.form.toTexts()
+                    is OfDraft -> listOf(page.draft.id.toString()) + page.form.toTexts()
                     else -> emptyList()
                 }
                 ArrayList(listOf(page.name) + form)
@@ -53,7 +64,11 @@ internal sealed interface Page {
                 when (texts[0]) {
                     "entry" -> EntryForm.fromTexts(form, state.entries)?.let(::OfEntry)
                     "bill" -> BillForm.fromTexts(form, state.bills)?.let(::OfBill)
-                    else -> listOf(Tabs, Plan, Goal, Count, Atm).find { it.name == texts[0] }
+                    "draft" -> state.waiting.find { it.draft.id.toString() == form[0] }?.let {
+                        EntryForm.fromTexts(form.drop(1), emptyList())
+                            ?.let { filledIn -> OfDraft(it.draft, filledIn) }
+                    }
+                    else -> listOf(Tabs, Plan, Goal, Count, Atm, Inbox).find { it.name == texts[0] }
                 }
             },
         )
@@ -70,6 +85,8 @@ internal val Page.name: String
         Page.Goal -> "goal"
         Page.Count -> "count"
         Page.Atm -> "atm"
+        Page.Inbox -> "inbox"
+        is Page.OfDraft -> "draft"
     }
 
 private val Page.depth: Int get() = back?.let { it.depth + 1 } ?: 0

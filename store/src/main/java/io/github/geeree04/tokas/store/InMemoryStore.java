@@ -4,13 +4,18 @@ import io.github.geeree04.tokas.engine.CashCount;
 import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.RegularBill;
+import io.github.geeree04.tokas.engine.inbox.Draft;
+import io.github.geeree04.tokas.engine.inbox.Source;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -21,6 +26,9 @@ public final class InMemoryStore implements TokasStore {
     private final Map<UUID, Instant> deleted = new HashMap<>();
     private final Map<UUID, RegularBill> bills = new HashMap<>();
     private final Map<UUID, Instant> deletedBills = new HashMap<>();
+    private final Map<UUID, Draft> drafts = new HashMap<>();
+    private final Set<UUID> settledDrafts = new HashSet<>();
+    private final Map<UUID, Set<Source>> seenBy = new HashMap<>();
     private Money goal;
     private CashCount cashCount;
     private boolean lockWanted = true;
@@ -110,11 +118,63 @@ public final class InMemoryStore implements TokasStore {
     }
 
     @Override
+    public synchronized List<Draft> drafts() {
+        return List.copyOf(drafts.values());
+    }
+
+    @Override
+    public synchronized void addDrafts(Collection<Draft> added) {
+        for (Draft draft : List.copyOf(added)) {
+            if (!settledDrafts.contains(draft.id())) {
+                drafts.putIfAbsent(draft.id(), draft);
+            }
+        }
+    }
+
+    @Override
+    public synchronized void changeDraft(Draft draft) {
+        drafts.replace(draft.id(), draft);
+    }
+
+    @Override
+    public synchronized void keepDraft(UUID draft, Entry entry, Instant now) {
+        if (drafts.containsKey(draft)) {
+            save(entry);
+            seenBy.computeIfAbsent(entry.id(), id -> EnumSet.noneOf(Source.class))
+                    .add(drafts.get(draft).source());
+            throwAway(draft, now);
+        }
+    }
+
+    @Override
+    public synchronized void throwAway(UUID draft, Instant now) {
+        if (drafts.remove(draft) != null) {
+            settledDrafts.add(draft);
+        }
+    }
+
+    @Override
+    public synchronized void putBack(Draft draft) {
+        settledDrafts.remove(draft.id());
+        drafts.put(draft.id(), draft);
+    }
+
+    @Override
+    public synchronized Map<UUID, Set<Source>> seenBy() {
+        Map<UUID, Set<Source>> copy = new HashMap<>();
+        seenBy.forEach((id, sources) -> copy.put(id, EnumSet.copyOf(sources)));
+        return copy;
+    }
+
+    @Override
     public synchronized void close() {
         entries.clear();
         deleted.clear();
         bills.clear();
         deletedBills.clear();
+        drafts.clear();
+        settledDrafts.clear();
+        seenBy.clear();
         goal = null;
         cashCount = null;
         lockWanted = true;

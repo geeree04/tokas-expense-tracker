@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -46,6 +47,7 @@ import io.github.geeree04.tokas.engine.GoalCheck
 import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.sky.Sky
+import io.github.geeree04.tokas.screens.inbox.InboxLine
 import io.github.geeree04.tokas.screens.look.Icons
 import io.github.geeree04.tokas.screens.look.LagoonScene
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
@@ -89,9 +91,13 @@ internal fun HomeScreen(
     onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
     modifier: Modifier = Modifier,
+    waiting: Int = 0,
+    onInbox: () -> Unit = {},
 ) {
-    if (isNight(sky)) NightHome(month, today, goal, onMonths, onPlan, onEntry, modifier)
-    else DayHome(month, today, sky, goal, onMonths, onPlan, onEntry, modifier)
+    val inbox: (@Composable (Modifier) -> Unit)? =
+        if (waiting == 0) null else { { InboxLine(waiting, Modifier.clickable(onClick = onInbox).then(it)) } }
+    if (isNight(sky)) NightHome(month, today, goal, inbox, onMonths, onPlan, onEntry, modifier)
+    else DayHome(month, today, sky, goal, inbox, onMonths, onPlan, onEntry, modifier)
 }
 
 @Composable
@@ -100,6 +106,7 @@ private fun DayHome(
     today: LocalDate,
     sky: Sky,
     goal: GoalCheck?,
+    inbox: (@Composable (Modifier) -> Unit)?,
     onMonths: () -> Unit,
     onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
@@ -146,6 +153,11 @@ private fun DayHome(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (inbox != null) {
+                Card(padding = PaddingValues(0.dp)) {
+                    inbox(Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+                }
+            }
             if (goal != null) {
                 Card(Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onPlan)) {
                     GoalWords(goal)
@@ -320,6 +332,7 @@ private fun NightHome(
     month: MonthSummary,
     today: LocalDate,
     goal: GoalCheck?,
+    inbox: (@Composable (Modifier) -> Unit)?,
     onMonths: () -> Unit,
     onPlan: () -> Unit,
     onEntry: (Entry) -> Unit,
@@ -373,6 +386,10 @@ private fun NightHome(
             }
             Column(Modifier.widthIn(max = ContentWidth)) {
                 HorizontalDivider(color = colors.line)
+                if (inbox != null) {
+                    inbox(Modifier.padding(vertical = 12.dp))
+                    HorizontalDivider(color = colors.line)
+                }
                 if (goal != null) {
                     GoalWords(goal, Modifier.clickable(onClick = onPlan).padding(vertical = 12.dp))
                     HorizontalDivider(color = colors.line)

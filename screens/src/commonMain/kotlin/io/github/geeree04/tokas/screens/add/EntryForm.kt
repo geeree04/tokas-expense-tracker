@@ -5,6 +5,7 @@ import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.EntryKind
 import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.PaidWith
+import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.engine.text.AmountText
 import io.github.geeree04.tokas.engine.text.QuickText
 import io.github.geeree04.tokas.screens.parts.plainText
@@ -103,6 +104,15 @@ internal data class EntryForm(
         )
     }
 
+    /** The draft with what was filled in here. Only when nothing is [missing]. */
+    fun toDraft(draft: Draft, today: LocalDate): Draft {
+        val entry = toEntry(today, draft.foundAt)
+        return Draft(
+            draft.id, draft.source, entry.kind, entry.amount, entry.day, entry.category,
+            entry.paidWith, entry.note, draft.foundAt,
+        )
+    }
+
     /** The form as plain texts, so that Android can keep it when it closes the app for a while. */
     fun toTexts(): List<String> = listOf(
         kind.name,
@@ -139,6 +149,21 @@ internal data class EntryForm(
             paidWith = PaidWith.CASH,
             day = today,
             words = "",
+        )
+
+        /** What was read counts as chosen, so that writing a note does not change it. */
+        fun fillIn(draft: Draft) = EntryForm(
+            kind = draft.kind,
+            amountText = draft.amount?.let(::plainText).orEmpty(),
+            category = draft.category,
+            paidWith = if (draft.kind == EntryKind.EXPENSE) draft.paidWith else PaidWith.CASH,
+            day = draft.day,
+            words = draft.note,
+            byHand = setOfNotNull(
+                Field.KIND, Field.PAID_WITH, Field.DAY,
+                Field.AMOUNT.takeIf { draft.amount != null },
+                Field.CATEGORY.takeIf { draft.category != null },
+            ),
         )
 
         fun edit(entry: Entry) = EntryForm(

@@ -55,6 +55,33 @@ final class Schema {
                                 value TEXT NOT NULL,
                                 changed_at INTEGER NOT NULL
                             )
+                            """),
+                    List.of(
+                            """
+                            CREATE TABLE draft (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                source TEXT NOT NULL,
+                                kind TEXT NOT NULL,
+                                cents INTEGER CHECK (cents > 0),
+                                day TEXT NOT NULL,
+                                category TEXT,
+                                paid_with TEXT NOT NULL,
+                                note TEXT NOT NULL,
+                                found_at INTEGER NOT NULL
+                            )
+                            """,
+                            """
+                            CREATE TABLE settled_draft (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                settled_at INTEGER NOT NULL
+                            )
+                            """,
+                            """
+                            CREATE TABLE seen_by (
+                                entry_id TEXT NOT NULL,
+                                source TEXT NOT NULL,
+                                PRIMARY KEY (entry_id, source)
+                            )
                             """));
 
     private Schema() {}

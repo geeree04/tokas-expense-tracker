@@ -7,6 +7,9 @@ import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBill
 import io.github.geeree04.tokas.engine.RegularBills
+import io.github.geeree04.tokas.engine.inbox.Draft
+import io.github.geeree04.tokas.engine.inbox.Match
+import io.github.geeree04.tokas.engine.inbox.Matcher
 import io.github.geeree04.tokas.screens.parts.title
 import io.github.geeree04.tokas.store.StoreException
 import io.github.geeree04.tokas.store.TokasStore
@@ -47,12 +50,17 @@ class TokasModel(
             val lockWanted: Boolean = true,
             /** Ids of all entries, and of the deleted ones. */
             val knownIds: Set<UUID> = emptySet(),
+            /** What the app read by itself, newest payment first. It counts nowhere yet. */
+            val waiting: List<Waiting> = emptyList(),
             /** What was just deleted and can still be brought back. */
             val removed: Removed? = null,
             /** The last change was not saved, for example because the disk is full. */
             val saveFailed: Boolean = false,
         ) : State
     }
+
+    /** @param match the entry that may be the same payment */
+    data class Waiting(val draft: Draft, val match: Match?)
 
     class Removed internal constructor(
         val title: String,
@@ -136,6 +144,37 @@ class TokasModel(
         store.saveCashCount(CashCount.of(counted, today, store.all()), clock.instant())
     }
 
+    /** Reads something in: it waits in the inbox. What was read before is left out. */
+    fun addDrafts(drafts: List<Draft>) = change { it.addDrafts(drafts) }
+
+    /** Keeps a complete draft as a payment of its own. */
+    fun keep(draft: Draft) = change {
+        val now = clock.instant()
+        it.keepDraft(draft.id, draft.toEntry(now), now)
+    }
+
+    /** Keeps one entry for both, because they are the same payment. */
+    fun join(draft: Draft, match: Match) = change {
+        val now = clock.instant()
+        it.keepDraft(draft.id, match.joinedWith(draft, now), now)
+    }
+
+    fun throwAway(draft: Draft) = change(Removed(draft.title) { it.putBack(draft) }) {
+        it.throwAway(draft.id, clock.instant())
+    }
+
+    /**
+     * Keeps a draft that was filled in by hand. When it now looks like a payment that is there
+     * already, it goes on waiting, and the inbox asks.
+     */
+    fun fillIn(draft: Draft) = change { store ->
+        store.changeDraft(draft)
+        if (store.matcher().find(draft).isEmpty) {
+            val now = clock.instant()
+            store.keepDraft(draft.id, draft.toEntry(now), now)
+        }
+    }
+
     fun undoDelete() {
         val removed = (state.value as? State.Open)?.removed ?: return
         change { removed.bringBack(it) }
@@ -182,6 +221,16 @@ class TokasModel(
     private fun TokasStore.knownIds(): Set<UUID> =
         all().mapTo(mutableSetOf()) { it.id } + deleted().map { it.id }
 
+    private fun TokasStore.matcher() = Matcher(all(), bills(), knownIds(), seenBy())
+
+    private fun TokasStore.waiting(): List<Waiting> {
+        val drafts = drafts().ifEmpty { return emptyList() }
+        val matcher = matcher()
+        return drafts
+            .sortedWith(compareByDescending(Draft::day).thenByDescending { it.foundAt })
+            .map { Waiting(it, matcher.find(it).orElse(null)) }
+    }
+
     private fun TokasStore.read(removed: Removed? = null) = State.Open(
         entries = all(),
         bills = bills(),
@@ -189,6 +238,7 @@ class TokasModel(
         cashCount = cashCount().orElse(null),
         lockWanted = lockWanted(),
         knownIds = knownIds(),
+        waiting = waiting(),
         removed = removed,
     )
 
