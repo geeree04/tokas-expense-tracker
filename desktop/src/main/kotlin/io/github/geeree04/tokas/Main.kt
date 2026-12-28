@@ -1,8 +1,10 @@
 package io.github.geeree04.tokas
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.decodeToImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -13,8 +15,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.WindowState
-import androidx.compose.ui.window.singleWindowApplication
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
 import io.github.geeree04.tokas.screens.TokasModel
@@ -26,13 +29,20 @@ import java.io.File
 
 fun main() {
     val model = TokasModel { openStore(dataFolder()) }
-    // What Escape does, the newest last.
-    val backActions = ArrayDeque<() -> Unit>()
+    application { TokasWindow(model, onClose = ::exitApplication) }
+}
 
-    singleWindowApplication(
+@Composable
+internal fun TokasWindow(model: TokasModel, onClose: () -> Unit) {
+    // What Escape does, the newest last.
+    val backActions = remember { ArrayDeque<() -> Unit>() }
+
+    Window(
+        onCloseRequest = onClose,
         title = "ToKas",
-        icon = appIcon(),
-        state = WindowState(size = DpSize(1100.dp, 720.dp)),
+        // Not earlier: pictures can be read only after Compose has started.
+        icon = remember { appIcon() },
+        state = rememberWindowState(size = DpSize(1100.dp, 720.dp)),
         onKeyEvent = { event ->
             val back = backActions.lastOrNull()
             if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && back != null) {
