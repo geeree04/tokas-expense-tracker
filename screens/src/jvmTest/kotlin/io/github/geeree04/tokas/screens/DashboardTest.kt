@@ -51,7 +51,7 @@ class DashboardTest {
         onNodeWithContentDescription("Rs 9,900").assertIsDisplayed()
         onNodeWithText("Rs 40,000").assertIsDisplayed()
         onNodeWithText("Rs 24,100").assertIsDisplayed()
-        onNodeWithText("Rs 6,000").assertIsDisplayed()
+        onAllNodesWithText("Rs 6,000").onFirst().assertIsDisplayed()
         onNodeWithText("8,460", substring = true).assertIsDisplayed()
     }
 

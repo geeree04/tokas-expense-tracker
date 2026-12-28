@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.model.TrainedCategoryModel
 import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
@@ -30,24 +31,37 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 
 private const val LARGEST_PDF = 30_000_000L
 
-fun main() {
+/** Shows made-up figures instead of the real ones. */
+internal const val MADE_UP_YEAR = "--made-up-year"
+
+fun main(arguments: Array<String>) {
+    val folder = dataFolder().apply { mkdirs() }
+    // Otherwise these libraries put files in the folder of the person and in the one for all
+    // temporary files.
+    System.setProperty("pdfbox.fontcache", folder.path)
+    System.setProperty("org.sqlite.tmpdir", folder.path)
+    val madeUp = MADE_UP_YEAR in arguments
     val model = TokasModel(
         pdfs = DesktopPdfReader(), loadCategories = TrainedCategoryModel::load,
-    ) { openStore(dataFolder()) }
-    application { TokasWindow(model, onClose = ::exitApplication) }
+    ) {
+        if (madeUp) madeUpYear(LocalDate.now(SunTimes.MAURITIUS)) else openStore(folder)
+    }
+    val title = if (madeUp) "ToKas, a made-up year" else "ToKas"
+    application { TokasWindow(model, onClose = ::exitApplication, title) }
 }
 
 @Composable
-internal fun TokasWindow(model: TokasModel, onClose: () -> Unit) {
+internal fun TokasWindow(model: TokasModel, onClose: () -> Unit, title: String = "ToKas") {
     // What Escape does, the newest last.
     val backActions = remember { ArrayDeque<() -> Unit>() }
 
     Window(
         onCloseRequest = onClose,
-        title = "ToKas",
+        title = title,
         // Not earlier: pictures can be read only after Compose has started.
         icon = remember { appIcon() },
         state = rememberWindowState(size = DpSize(1100.dp, 720.dp)),
@@ -105,7 +119,6 @@ private fun dataFolder(): File =
     File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "ToKas")
 
 private fun openStore(folder: File): SqlStore {
-    folder.mkdirs()
     val data = folder.resolve("tokas.db")
     val key = DataKey.loadOrCreate(WindowsVault(folder.resolve("tokas.key").toPath()), data.exists())
     return SqlStore(JdbcDatabase.open(data, key))

@@ -2,6 +2,7 @@ package io.github.geeree04.tokas.screens.add
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,14 +27,30 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key as ComputerKey
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.geeree04.tokas.engine.sky.Sky
@@ -45,9 +62,12 @@ import io.github.geeree04.tokas.screens.look.ScenePalette
 import io.github.geeree04.tokas.screens.look.isNight
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.FittingText
+import io.github.geeree04.tokas.screens.parts.LocalIsWide
 import io.github.geeree04.tokas.screens.parts.RoundButton
+import io.github.geeree04.tokas.screens.parts.TwoColumns
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.limitedSp
+import io.github.geeree04.tokas.screens.parts.screenWidth
 
 /**
  * A page with an amount, number keys and one button to save. The entries, the bills, the goal and
@@ -70,10 +90,24 @@ internal fun FormPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalTokasColors.current
+    val isWide = LocalIsWide.current
+    val keyboard = remember { FocusRequester() }
+    var hasKeyboard by remember { mutableStateOf(false) }
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     Box(
-        modifier.fillMaxSize().background(colors.background),
+        modifier
+            .fillMaxSize()
+            .background(colors.background)
+            // On a computer the amount can be typed at once. While something else is chosen, such
+            // as the line of words, the keys belong to that.
+            .onFocusChanged { hasKeyboard = it.isFocused }
+            .onKeyEvent { event ->
+                hasKeyboard && event.type == KeyEventType.KeyDown &&
+                    typed(event, onKey, onSave.takeIf { missing == null })
+            }
+            .focusRequester(keyboard)
+            .focusable(enabled = isWide),
         contentAlignment = Alignment.TopCenter,
     ) {
         if (isNight(sky)) {
@@ -98,7 +132,7 @@ internal fun FormPage(
             ) {
                 Column(
                     Modifier
-                        .widthIn(max = ContentWidth + 32.dp)
+                        .widthIn(max = screenWidth() + 32.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
                         .heightIn(min = 172.dp),
@@ -115,19 +149,38 @@ internal fun FormPage(
                         .padding(start = 16.dp, end = 16.dp, top = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Column(
-                        Modifier.widthIn(max = ContentWidth),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        content()
-                        Keys(onKey)
-                        Spacer(Modifier.height(2.dp))
-                    }
+                    TwoColumns(
+                        first = content,
+                        second = {
+                            Keys(onKey)
+                            // Next to the choices there is room for it, so nothing has to scroll.
+                            if (isWide) SaveRow(saveLabel, missing, onSave, onDelete, sides = 0.dp)
+                            else Spacer(Modifier.height(2.dp))
+                        },
+                        modifier = Modifier.widthIn(max = screenWidth()),
+                    )
                 }
             }
-            SaveRow(saveLabel, missing, onSave, onDelete)
+            if (!isWide) SaveRow(saveLabel, missing, onSave, onDelete, sides = 16.dp)
         }
     }
+
+    LaunchedEffect(isWide) { if (isWide) keyboard.requestFocus() }
+}
+
+/** @return whether the page did something with it */
+private fun typed(event: KeyEvent, onKey: (Key) -> Unit, onSave: (() -> Unit)?): Boolean {
+    val letter = event.utf16CodePoint.toChar().toString().replace(',', '.')
+    val key = when (event.key) {
+        ComputerKey.Backspace -> Key.DELETE
+        ComputerKey.Enter, ComputerKey.NumPadEnter -> {
+            onSave?.invoke()
+            return onSave != null
+        }
+        else -> Key.entries.find { it.label == letter } ?: return false
+    }
+    onKey(key)
+    return true
 }
 
 @Composable
@@ -215,6 +268,7 @@ private fun SaveRow(
     missing: String?,
     onSave: () -> Unit,
     onDelete: (() -> Unit)?,
+    sides: Dp,
 ) {
     val colors = LocalTokasColors.current
     Row(
@@ -222,7 +276,7 @@ private fun SaveRow(
             .navigationBarsPadding()
             .widthIn(max = ContentWidth + 32.dp)
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp),
+            .padding(start = sides, end = sides, top = 8.dp, bottom = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

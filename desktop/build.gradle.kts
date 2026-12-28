@@ -42,7 +42,22 @@ compose.desktop {
             packageName = "ToKas"
             // Windows installers need a version that starts at 1.
             packageVersion = "1.0.0"
-            windows { iconFile = project.file("src/main/icons/tokas.ico") }
+            description = "A private expenses tracker"
+            vendor = "ToKas"
+            // The libraries use these. ./gradlew :desktop:suggestRuntimeModules lists them.
+            modules("java.instrument", "java.sql", "jdk.unsupported")
+            windows {
+                iconFile = project.file("src/main/icons/tokas.ico")
+                // Never changed: Windows sees by it that a newer installer replaces the older one.
+                upgradeUuid = "27644c03-4af3-4321-a08d-2e4b3490476f"
+                // Only for the person who installs it, so no administrator is needed.
+                perUserInstall = true
+                // Not in the folder with the data, which has to stay when the app is removed.
+                // One folder only: with a folder inside a folder, the installer cannot be made.
+                installationPath = "ToKas-app"
+                menu = true
+                shortcut = true
+            }
         }
     }
 }

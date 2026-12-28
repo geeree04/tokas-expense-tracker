@@ -45,3 +45,31 @@ jobs:
       - name: The Android app cannot use the internet
         if: runner.os == 'Linux'
         run: scripts/check-android-permissions.sh
+
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: The installer for Windows
+        shell: bash
+        run: ./gradlew --no-daemon :desktop:packageMsi
+      - name: What jpackage said
+        if: failure()
+        shell: bash
+        run: cat desktop/build/compose/tmp/packageMsi.args.txt desktop/build/compose/logs/packageMsi/*.txt || true
+      - name: It installs, opens, shows a made-up year and leaves nothing behind
+        shell: pwsh
+        run: scripts/check-installer.ps1 -Picture installed.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-installer
+          path: |
+            desktop/build/compose/binaries/main/msi/*.msi
+            installed.png
+          retention-days: 7

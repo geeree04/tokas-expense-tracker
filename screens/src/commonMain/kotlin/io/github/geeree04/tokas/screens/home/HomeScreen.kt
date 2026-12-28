@@ -59,17 +59,21 @@ import io.github.geeree04.tokas.screens.look.ScenePalette
 import io.github.geeree04.tokas.screens.look.isNight
 import io.github.geeree04.tokas.screens.parts.Card
 import io.github.geeree04.tokas.screens.parts.CardTitle
+import io.github.geeree04.tokas.screens.parts.ColumnGap
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.EntryRow
 import io.github.geeree04.tokas.screens.parts.FittingText
+import io.github.geeree04.tokas.screens.parts.LocalIsWide
 import io.github.geeree04.tokas.screens.parts.Pill
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.Totals
+import io.github.geeree04.tokas.screens.parts.TwoColumns
 import io.github.geeree04.tokas.screens.parts.bare
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.limitedSp
 import io.github.geeree04.tokas.screens.parts.monthName
+import io.github.geeree04.tokas.screens.parts.screenWidth
 import io.github.geeree04.tokas.screens.parts.wordWidth
 import io.github.geeree04.tokas.screens.plan.GoalWords
 import java.time.LocalDate
@@ -77,6 +81,7 @@ import java.time.LocalDate
 /** The scene, down to where the first card begins to cover it. */
 internal val SceneHeight = 336.dp
 private const val LATEST_SHOWN = 5
+private const val LATEST_SHOWN_WIDE = 9
 
 /** Room at the end of a list, so that the last line is not under the bottom bar. */
 internal val BarSpace = 116.dp
@@ -186,32 +191,32 @@ private fun DayHome(
                 }
             },
         )
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            for (notice in notices) {
-                Card(padding = PaddingValues(0.dp)) {
-                    notice(Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+        TwoColumns(
+            first = {
+                for (notice in notices) {
+                    Card(padding = PaddingValues(0.dp)) {
+                        notice(Modifier.padding(horizontal = 18.dp, vertical = 14.dp))
+                    }
                 }
-            }
-            if (goal != null) {
-                Card(Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onPlan)) {
-                    GoalWords(goal)
+                if (goal != null) {
+                    Card(Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onPlan)) {
+                        GoalWords(goal)
+                    }
                 }
-            }
-            if (month.entries().isEmpty()) {
-                Card { EmptyMonth() }
-            } else {
                 if (month.byCategory().isNotEmpty()) {
                     Card {
                         CardTitle("Where it went", Modifier.padding(bottom = 6.dp))
                         CategoryBars(month)
                     }
                 }
-                Card { Latest(month, today, onEntry) }
-            }
-        }
+            },
+            second = {
+                Card {
+                    if (month.entries().isEmpty()) EmptyMonth() else Latest(month, today, onEntry)
+                }
+            },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
         Spacer(Modifier.height(BarSpace + navigationBarHeight()))
     }
 }
@@ -235,7 +240,7 @@ internal fun SceneWithCard(
             )
         }
         Column(
-            modifier = Modifier.widthIn(max = ContentWidth + 32.dp).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = screenWidth() + 32.dp).fillMaxWidth(),
         ) {
             Box(
                 Modifier
@@ -244,7 +249,14 @@ internal fun SceneWithCard(
                     // running into it.
                     .heightIn(min = SceneHeight - 70.dp),
             ) { header() }
-            Box(Modifier.padding(horizontal = 16.dp)) { card() }
+            // In a wide window it is as wide as the column below it.
+            Row(
+                Modifier.padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(ColumnGap),
+            ) {
+                Box(Modifier.weight(1f)) { card() }
+                if (LocalIsWide.current) Spacer(Modifier.weight(1f))
+            }
         }
     }
 }
@@ -347,7 +359,8 @@ private val BarShape = RoundedCornerShape(2.dp, 6.dp, 6.dp, 2.dp)
 @Composable
 private fun Latest(month: MonthSummary, today: LocalDate, onEntry: (Entry) -> Unit) {
     CardTitle("Latest", Modifier.padding(bottom = 2.dp))
-    for (entry in month.entries().take(LATEST_SHOWN)) {
+    val shown = if (LocalIsWide.current) LATEST_SHOWN_WIDE else LATEST_SHOWN
+    for (entry in month.entries().take(shown)) {
         EntryRow(entry, today, onClick = { onEntry(entry) })
     }
 }
@@ -387,7 +400,7 @@ private fun NightHome(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
-                Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = 20.dp),
+                Modifier.widthIn(max = screenWidth()).fillMaxWidth().padding(top = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -415,32 +428,58 @@ private fun NightHome(
                 }
                 PlanButton(onPlan)
             }
-            NightRing(month, today, size = 290.dp, Modifier.padding(top = 12.dp))
-            Row(Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(vertical = 18.dp)) {
-                NightTotal("Money in", month.moneyIn(), Modifier.weight(1f))
-                NightTotal("Spent", month.spent(), Modifier.weight(1f))
-                NightTotal("Saved", month.saved(), Modifier.weight(1f))
-            }
-            Column(Modifier.widthIn(max = ContentWidth)) {
-                HorizontalDivider(color = colors.line)
-                for (notice in notices) {
-                    notice(Modifier.padding(vertical = 12.dp))
-                    HorizontalDivider(color = colors.line)
-                }
-                if (goal != null) {
-                    GoalWords(goal, Modifier.clickable(onClick = onPlan).padding(vertical = 12.dp))
-                    HorizontalDivider(color = colors.line)
-                }
-                if (month.entries().isEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    EmptyMonth()
-                } else {
-                    NightLegend(month)
-                    HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 12.dp), color = colors.line)
-                    Latest(month, today, onEntry)
-                }
-            }
+            TwoColumns(
+                first = {
+                    NightRing(month, today, size = 290.dp, Modifier.padding(top = 12.dp))
+                    Row(
+                        Modifier
+                            .widthIn(max = ContentWidth)
+                            .fillMaxWidth()
+                            .padding(top = 6.dp, bottom = 18.dp),
+                    ) {
+                        NightTotal("Money in", month.moneyIn(), Modifier.weight(1f))
+                        NightTotal("Spent", month.spent(), Modifier.weight(1f))
+                        NightTotal("Saved", month.saved(), Modifier.weight(1f))
+                    }
+                },
+                second = {
+                    NightLines(month, today, goal, notices, onPlan, onEntry)
+                },
+                gap = 12.dp,
+            )
             Spacer(Modifier.height(BarSpace + navigationBarHeight()))
+        }
+    }
+}
+
+@Composable
+private fun NightLines(
+    month: MonthSummary,
+    today: LocalDate,
+    goal: GoalCheck?,
+    notices: List<@Composable (Modifier) -> Unit>,
+    onPlan: () -> Unit,
+    onEntry: (Entry) -> Unit,
+) {
+    val colors = LocalTokasColors.current
+    Column(Modifier.widthIn(max = ContentWidth)) {
+        // Next to the ring there is nothing above it to divide from.
+        if (!LocalIsWide.current) HorizontalDivider(color = colors.line)
+        for (notice in notices) {
+            notice(Modifier.padding(vertical = 12.dp))
+            HorizontalDivider(color = colors.line)
+        }
+        if (goal != null) {
+            GoalWords(goal, Modifier.clickable(onClick = onPlan).padding(vertical = 12.dp))
+            HorizontalDivider(color = colors.line)
+        }
+        if (month.entries().isEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            EmptyMonth()
+        } else {
+            NightLegend(month)
+            HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 12.dp), color = colors.line)
+            Latest(month, today, onEntry)
         }
     }
 }
@@ -480,7 +519,8 @@ private fun NightRing(
             if (month.daysToGo(today).isPresent && !month.left().isNegative) {
                 Text(
                     "${month.leftPerDay(today).format()} a day",
-                    color = colors.quietInk,
+                    // The water can reach up to here.
+                    color = colors.ink,
                     fontSize = limitedSp(15, largestScale = 1.2f),
                 )
             }

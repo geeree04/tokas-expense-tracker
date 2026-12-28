@@ -50,15 +50,19 @@ import io.github.geeree04.tokas.screens.look.TokasColors
 import io.github.geeree04.tokas.screens.look.isNight
 import io.github.geeree04.tokas.screens.parts.Card
 import io.github.geeree04.tokas.screens.parts.CardTitle
+import io.github.geeree04.tokas.screens.parts.ColumnGap
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.EntryRow
 import io.github.geeree04.tokas.screens.parts.FittingText
+import io.github.geeree04.tokas.screens.parts.LocalIsWide
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.Totals
+import io.github.geeree04.tokas.screens.parts.TwoColumns
 import io.github.geeree04.tokas.screens.parts.bare
 import io.github.geeree04.tokas.screens.parts.fullName
 import io.github.geeree04.tokas.screens.parts.label
 import io.github.geeree04.tokas.screens.parts.monthName
+import io.github.geeree04.tokas.screens.parts.screenWidth
 import io.github.geeree04.tokas.screens.parts.shortName
 import io.github.geeree04.tokas.screens.parts.wordWidth
 import java.time.LocalDate
@@ -78,6 +82,7 @@ internal fun MonthsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTokasColors.current
+    val isWide = LocalIsWide.current
     // Newest first. The chosen month can disappear when its last entry is deleted.
     val index = months.indexOfFirst { it.month() == chosen }
         .takeIf { it >= 0 } ?: months.indexOfFirst { it.month() == YearMonth.from(today) }
@@ -120,34 +125,49 @@ internal fun MonthsScreen(
                 if (isNight(sky)) {
                     Column(
                         Modifier
-                            .widthIn(max = ContentWidth + 32.dp)
+                            .widthIn(max = screenWidth() + 32.dp)
                             .padding(WindowInsets.statusBars.asPaddingValues())
                             .padding(start = 16.dp, end = 16.dp, top = 22.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         header()
-                        totals()
+                        // In a wide window it is as wide as the column below it.
+                        Row(horizontalArrangement = Arrangement.spacedBy(ColumnGap)) {
+                            Box(Modifier.weight(1f)) { totals() }
+                            if (isWide) Spacer(Modifier.weight(1f))
+                        }
                     }
                 } else {
                     SceneWithCard(sky, header, totals)
                 }
             }
-            if (month.byCategory().isNotEmpty() || before?.byCategory()?.isNotEmpty() == true) {
+            val hasComparison =
+                month.byCategory().isNotEmpty() || before?.byCategory()?.isNotEmpty() == true
+            if (isWide) {
                 item {
-                    Section { Comparison(month, before) }
+                    TwoColumns(
+                        first = {
+                            if (hasComparison) Card { Comparison(month, before) }
+                            if (months.size > 1) Card { KeptEachMonth(months, index, onChoose) }
+                        },
+                        second = {
+                            Card {
+                                Everything(month)
+                                for (entry in month.entries()) {
+                                    EntryRow(entry, today, onClick = { onEntry(entry) })
+                                }
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
                 }
+                return@LazyColumn
             }
-            if (months.size > 1) {
-                item {
-                    Section { KeptEachMonth(months, index, onChoose) }
-                }
-            }
+            if (hasComparison) item { Section { Comparison(month, before) } }
+            if (months.size > 1) item { Section { KeptEachMonth(months, index, onChoose) } }
             item {
                 Column(Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = 18.dp)) {
-                    CardTitle(
-                        if (month.entries().isEmpty()) "Nothing in this month" else "Everything",
-                        Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                    )
+                    Everything(month, Modifier.padding(horizontal = 20.dp))
                 }
             }
             items(month.entries(), key = { it.id().toString() }) { entry ->
@@ -161,6 +181,12 @@ internal fun MonthsScreen(
         }
     }
 }
+
+@Composable
+private fun Everything(month: MonthSummary, modifier: Modifier = Modifier) = CardTitle(
+    if (month.entries().isEmpty()) "Nothing in this month" else "Everything",
+    modifier.padding(vertical = 4.dp),
+)
 
 @Composable
 private fun Section(content: @Composable () -> Unit) {
