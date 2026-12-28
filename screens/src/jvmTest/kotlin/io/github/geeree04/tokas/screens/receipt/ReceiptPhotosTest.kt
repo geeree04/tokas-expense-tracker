@@ -76,10 +76,10 @@ class ReceiptPhotosTest {
     fun anotherPhotoIsRefusedPolitely() = runComposeUiTest {
         show { null }
         photograph()
-        waitFor("ToKas found no receipt on this photo")
+        waitFor("ToKas found no payment in this")
         onNodeWithText("OK").performClick()
         waitUntil {
-            onAllNodesWithText("ToKas found no receipt on this photo")
+            onAllNodesWithText("ToKas found no payment in this")
                 .fetchSemanticsNodes().isEmpty()
         }
         assertTrue(store.drafts().isEmpty())
@@ -125,7 +125,7 @@ class ReceiptPhotosTest {
         val model: TokasModel = openModel(store, clock)
         val photos = photos {
             model.startReading()
-            model.readReceipt(camera())
+            model.readPayment(camera())
         }
         setContent {
             CompositionLocalProvider(LocalFrozenMotion provides 0f) {

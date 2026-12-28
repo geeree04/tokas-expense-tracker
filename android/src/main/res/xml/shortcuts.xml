@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hold the icon of ToKas to see it. It can be dragged to the home screen as a button. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_juice"
+        android:shortcutId="juice"
+        android:shortcutLongLabel="@string/paid_by_juice"
+        android:shortcutShortLabel="@string/paid_by_juice">
+        <intent
+            android:action="io.github.geeree04.tokas.JUICE"
+            android:targetClass="io.github.geeree04.tokas.MainActivity"
+            android:targetPackage="io.github.geeree04.tokas" />
+    </shortcut>
+</shortcuts>

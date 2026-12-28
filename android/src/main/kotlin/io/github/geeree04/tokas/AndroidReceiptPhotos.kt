@@ -46,10 +46,10 @@ internal class AndroidReceiptPhotos(
             InputImage.fromFilePath(activity, uri)
         } catch (_: IOException) {
             photo.delete()
-            return model.readReceipt(null)
+            return model.readPayment(null)
         }
         // The picture is in memory by now.
         photo.delete()
-        PhotoText.read(image, model::readReceipt)
+        PhotoText.read(image, model::readPayment)
     }
 }

@@ -54,6 +54,11 @@ class WholeMonthTest {
 
     private class Running(val day: String, val model: TokasModel, val clock: Clock, val store: SqlStore)
 
+    private companion object {
+        /** The usual second is too short for a slow computer that really writes to its disk. */
+        const val PATIENCE = 15_000L
+    }
+
     private var running by mutableStateOf<Running?>(null)
 
     @AfterTest
@@ -190,7 +195,7 @@ class WholeMonthTest {
         onNodeWithContentDescription("What was it?").performScrollTo().performTextInput(line)
         if (exists("Choose what it was for")) onNodeWithText("Other").performScrollTo().performClick()
         onNode(hasText("Save Rs", substring = true) and hasClickAction()).performClick()
-        waitUntil { running!!.store.all().size == before + 1 }
+        waitUntil(timeoutMillis = PATIENCE) { running!!.store.all().size == before + 1 }
         waitFor("Left to spend")
     }
 
@@ -205,7 +210,9 @@ class WholeMonthTest {
     private fun ComposeUiTest.open(title: String) {
         // Not a tap on a place, because the bottom bar can be over the row.
         onNode(hasText(title) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
-        waitUntil { onAllNodes(hasContentDescription("What was it?")).fetchSemanticsNodes().size == 1 }
+        waitUntil(title, PATIENCE) {
+            onAllNodes(hasContentDescription("What was it?")).fetchSemanticsNodes().size == 1
+        }
     }
 
     private fun ComposeUiTest.press(text: String) {
@@ -221,10 +228,12 @@ class WholeMonthTest {
     }
 
     private fun ComposeUiTest.amount(text: String) =
-        waitUntil { onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(text, PATIENCE) {
+            onAllNodes(hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty()
+        }
 
     private fun ComposeUiTest.waitFor(text: String, or: String = text) =
-        waitUntil(conditionDescription = text) { exists(text) || exists(or) }
+        waitUntil(text, PATIENCE) { exists(text) || exists(or) }
 
     private fun ComposeUiTest.exists(text: String): Boolean =
         onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()

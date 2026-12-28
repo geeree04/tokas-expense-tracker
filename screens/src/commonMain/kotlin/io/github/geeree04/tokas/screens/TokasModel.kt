@@ -10,7 +10,7 @@ import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.engine.inbox.Match
 import io.github.geeree04.tokas.engine.inbox.Matcher
-import io.github.geeree04.tokas.engine.receipt.Receipt
+import io.github.geeree04.tokas.engine.receipt.PaymentText
 import io.github.geeree04.tokas.engine.receipt.TextLine
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.parts.title
@@ -154,12 +154,12 @@ class TokasModel(
     /** Something is being read, which can take a moment. */
     fun startReading() = found(Found.READING)
 
-    /** The text of a photo; null when it could not be read. */
-    fun readReceipt(lines: List<TextLine>?) {
+    /** The text of a photo or of something shared; null when it could not be read. */
+    fun readPayment(lines: List<TextLine>?) {
         val now = clock.instant()
         val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
-        val receipt = lines?.let { Receipt.read(it, today).orElse(null) }
-        if (receipt == null) found(Found.NOTHING) else add(receipt.toDraft(today, now))
+        val draft = lines?.let { PaymentText.read(it, today, now).orElse(null) }
+        if (draft == null) found(Found.NOTHING) else add(draft)
     }
 
     fun forgetFound() = found(null)
