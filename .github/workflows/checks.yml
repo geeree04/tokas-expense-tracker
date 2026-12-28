@@ -35,4 +35,4 @@ jobs:
           cache: gradle
       - name: Engine and screen tests, then both apps
         shell: bash
-        run: ./gradlew --no-daemon :engine:test :screens:jvmTest :android:assembleDebug :desktop:assemble
+        run: ./gradlew --no-daemon :engine:test :store:test :store-desktop:test :screens:jvmTest :store-android:assembleDebugAndroidTest :android:assembleDebug :desktop:assemble

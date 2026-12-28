@@ -2,6 +2,7 @@ package io.github.geeree04.tokas.engine;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -33,7 +34,8 @@ public record Entry(
         Objects.requireNonNull(amount, "amount");
         Objects.requireNonNull(day, "day");
         Objects.requireNonNull(paidWith, "paidWith");
-        Objects.requireNonNull(changedAt, "changedAt");
+        // Storage keeps milliseconds, so an entry is the same before and after it is saved.
+        changedAt = changedAt.truncatedTo(ChronoUnit.MILLIS);
         note = Objects.requireNonNull(note, "note").strip();
         if (amount.cents() <= 0) {
             throw new IllegalArgumentException("An amount must be above zero");
