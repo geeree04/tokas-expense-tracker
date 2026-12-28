@@ -49,9 +49,11 @@ public final class PlainQuestions {
                                     + "|(?:what (?:was|is|s) )?(?:my |the )?(?:last|latest)"
                                     + " (?:expense|payment|purchase)|when last"),
                     measure(
+                            Question.Measure.LEFT,
+                            "(?:can i )?(?:still )?(?:have )?(?:got )?left(?: over)?(?: to spend)?"),
+                    measure(
                             Question.Measure.KEPT,
-                            "(?:how much )?(?:did i |have i |do i |i )?(?:keep|kept|have left)"
-                                    + "|left over|what (?:is|was|s) left"),
+                            "(?:how much )?(?:did i |have i |do i |i )?(?:keep|kept)"),
                     measure(
                             Question.Measure.SAVED,
                             "(?:did i |have i |i )?(?:save|saved|put aside|put into savings)"
@@ -118,7 +120,7 @@ public final class PlainQuestions {
                             + "|entre|chaque|prochain|prochaine|ek|san|pa|avan|"
                             + "mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?"
                             + "|sundays?|weekends?|weekdays?|mornings?|evenings?|nights?|days?"
-                            + "|weeks?|months?|years?|tomorrow|\\d+|" + PeriodWords.MONTH);
+                            + "|weeks?|months?|years?|tomorrow|\\d+(?:st|nd|rd|th)?|may|" + PeriodWords.MONTH);
 
     private static final int MOST_WORDS = 3;
 
@@ -142,6 +144,9 @@ public final class PlainQuestions {
                 rest = without(rest, matcher);
                 break;
             }
+        }
+        if (measure == null && isOnlyAThing(rest)) {
+            measure = Question.Measure.SPENT;
         }
         if (measure == null) {
             return Optional.empty();
@@ -230,6 +235,15 @@ public final class PlainQuestions {
                 .find();
     }
 
+    /** "Food last month" and "how much on taxis" can only be about spending. */
+    private boolean isOnlyAThing(String rest) {
+        String things = rest.replaceAll("^how much (?:on|for) ", "");
+        Set<String> words = PlainWords.of(things);
+        return !words.isEmpty()
+                && (CATEGORIES.values().stream().anyMatch(name -> name.matcher(things).matches())
+                        || known.containsAll(words) && words.stream().noneMatch(LITTLE::contains));
+    }
+
     /** Empty when there is a word that nobody understands. */
     private Optional<List<String>> things(String rest) {
         if (CHANGES_THE_QUESTION.matcher(rest).find()) {
@@ -254,7 +268,8 @@ public final class PlainQuestions {
     private static boolean isAboutExpenses(Question.Measure measure) {
         return measure != Question.Measure.MONEY_IN
                 && measure != Question.Measure.SAVED
-                && measure != Question.Measure.KEPT;
+                && measure != Question.Measure.KEPT
+                && measure != Question.Measure.LEFT;
     }
 
     private static String without(String text, Matcher found) {

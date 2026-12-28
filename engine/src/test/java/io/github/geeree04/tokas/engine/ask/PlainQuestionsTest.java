@@ -54,7 +54,7 @@ class PlainQuestionsTest {
                 "How much money came in this month?|MONEY_IN 2027-02-01 2027-02-17",
                 "How much did I save this year?|SAVED 2027-01-01 2027-02-17",
                 "How much did I keep in January?|KEPT 2027-01-01 2027-01-31",
-                "What is left this month?|KEPT 2027-02-01 2027-02-17",
+                "What is left this month?|LEFT 2027-02-01 2027-02-17",
                 "How often did I take the bus last month?|HOW_OFTEN [bus] 2027-01-01 2027-01-31",
                 "How many times did I buy dholl puri?|HOW_OFTEN [dholl, puri] 2027-02-01 2027-02-17",
                 "What was my biggest expense last month?|LARGEST 2027-01-01 2027-01-31",
@@ -66,6 +66,11 @@ class PlainQuestionsTest {
                 "How much have I spent on taxis in total?|SPENT [taxi] ever 2027-02-17",
                 "Tell me how much I spent on going out in August|SPENT GOING_OUT 2026-08-01 2026-08-31",
                 "How much did I spend on going out?|SPENT GOING_OUT 2027-02-01 2027-02-17",
+                "How much have I got left?|LEFT 2027-02-01 2027-02-17",
+                "How much do I have left to spend?|LEFT 2027-02-01 2027-02-17",
+                "Food last month|SPENT FOOD 2027-01-01 2027-01-31",
+                "How much on taxis?|SPENT [taxi] 2027-02-01 2027-02-17",
+                "How much did I spend in May?|SPENT 2026-05-01 2026-05-31",
                 "Combien j'ai dépensé ce mois ?|SPENT 2027-02-01 2027-02-17",
                 "Combien j'ai dépensé pour la nourriture en janvier ?|SPENT FOOD 2027-01-01 2027-01-31",
                 "Komye mo finn depanse pou bis sa mwa la?|SPENT [bis] 2027-02-01 2027-02-17",
@@ -96,6 +101,10 @@ class PlainQuestionsTest {
                 "How much did I spend between January and March?",
                 "What was my smallest expense?",
                 "How much did I spend in March 2030?",
+                "How much may I spend?",
+                "How much did I spend on the 25th?",
+                "How much did I spend in the last 0 days?",
+                "total",
             })
     void whatIsNotFullyUnderstoodIsLeft(String text) {
         assertEquals("?", reader.read(text, TODAY).map(this::say).orElse("?"));

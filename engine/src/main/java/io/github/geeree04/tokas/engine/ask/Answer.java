@@ -86,10 +86,16 @@ public record Answer(Question question, boolean isKnown, Money amount, List<Entr
     }
 
     private static Money signed(Entry entry, Question.Measure measure) {
-        boolean goesAway =
-                entry.kind() == EntryKind.FROM_SAVINGS
-                        || (measure == Question.Measure.KEPT && entry.kind() == EntryKind.EXPENSE);
-        return goesAway ? Money.ZERO.minus(entry.amount()) : entry.amount();
+        boolean comesIn =
+                switch (measure) {
+                    case SAVED -> entry.kind() == EntryKind.TO_SAVINGS;
+                    case KEPT -> entry.kind() == EntryKind.INCOME;
+                    case LEFT ->
+                            entry.kind() == EntryKind.INCOME
+                                    || entry.kind() == EntryKind.FROM_SAVINGS;
+                    default -> true;
+                };
+        return comesIn ? entry.amount() : Money.ZERO.minus(entry.amount());
     }
 
     private static Answer unknown(Question question) {

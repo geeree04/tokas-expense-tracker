@@ -28,6 +28,13 @@ class QuickTextTest {
             savings 500                   | Rs 500   | TO_SAVINGS   |           |           |            | savings
             500 from savings              | Rs 500   | FROM_SAVINGS |           |           |            | from savings
             Électricité 1140 virement     | Rs 1,140 | EXPENSE      | BILLS     | BANK      |            | Électricité
+            Rs 1 500 loyer                | Rs 1,500 | EXPENSE      | BILLS     |           |            | loyer
+            loyer 12 500 roupies          | Rs 12,500 | EXPENSE     | BILLS     |           |            | loyer
+            1 500 loyer                   |          | EXPENSE      | BILLS     |           |            | 1 500 loyer
+            salary 40k                    | Rs 40,000 | INCOME      |           |           |            | salary
+            rent 12.5k                    | Rs 12,500 | EXPENSE     | BILLS     |           |            | rent
+            50/- taxi                     | Rs 50    | EXPENSE      | TRANSPORT |           |            | taxi
+            bus: 40.                      | Rs 40    | EXPENSE      | TRANSPORT |           |            | bus
             manze 125 roupi zordi         | Rs 125   | EXPENSE      | FOOD      |           | 2026-12-28 | manze
             bis 40 kass yer               | Rs 40    | EXPENSE      | TRANSPORT | CASH      | 2026-12-27 | bis
             shoes for school 900          | Rs 900   | EXPENSE      | SHOPPING  |           |            | shoes for school

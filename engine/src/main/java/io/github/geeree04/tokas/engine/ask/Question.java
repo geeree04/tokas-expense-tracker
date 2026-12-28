@@ -34,6 +34,8 @@ public record Question(
         SAVED,
         /** What was not spent of the money that came in. */
         KEPT,
+        /** What is neither spent nor saved, as on the home screen. */
+        LEFT,
         HOW_OFTEN,
         LARGEST,
         LATEST,
@@ -47,11 +49,14 @@ public record Question(
             throw new IllegalArgumentException("The days are the wrong way round");
         }
         boolean aboutExpenses =
-                measure != Measure.MONEY_IN && measure != Measure.SAVED && measure != Measure.KEPT;
+                measure != Measure.MONEY_IN
+                        && measure != Measure.SAVED
+                        && measure != Measure.KEPT
+                        && measure != Measure.LEFT;
         if (!aboutExpenses && (category != null || paidWith != null)) {
             throw new IllegalArgumentException("Only expenses have a category");
         }
-        if (measure == Measure.KEPT && !words.isEmpty()) {
+        if ((measure == Measure.KEPT || measure == Measure.LEFT) && !words.isEmpty()) {
             throw new IllegalArgumentException("What is kept is not about one thing");
         }
     }
@@ -69,6 +74,7 @@ public record Question(
             case MONEY_IN -> entry.kind() == EntryKind.INCOME;
             case SAVED ->
                     entry.kind() == EntryKind.TO_SAVINGS || entry.kind() == EntryKind.FROM_SAVINGS;
+            case LEFT -> entry.kind() != EntryKind.TO_CASH;
             case KEPT -> entry.kind() == EntryKind.INCOME || entry.kind() == EntryKind.EXPENSE;
             default -> entry.kind() == EntryKind.EXPENSE;
         };

@@ -32,6 +32,12 @@ internal class AndroidPdfReader(private val context: Context) : PdfReader {
     } catch (_: RuntimeException) {
         // A damaged file can break PDFBox in many ways.
         PdfText.Unreadable
+    } catch (_: StackOverflowError) {
+        // One that points at itself.
+        PdfText.Unreadable
+    } catch (_: OutOfMemoryError) {
+        // A small file can unpack to a huge one.
+        PdfText.Unreadable
     }
 
     /** Collects every word with its place, where PDFBox itself would write lines. */

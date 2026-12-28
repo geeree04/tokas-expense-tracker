@@ -186,7 +186,7 @@ private fun BillRow(bill: RegularBill, today: LocalDate, onClick: () -> Unit) {
                     if (next == today) "today" else dayLabel(next, today),
                 color = colors.quietInk,
                 fontSize = 13.sp,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

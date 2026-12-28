@@ -52,6 +52,13 @@ class AnswerTest {
         assertEquals(Money.rupees(29_060), ask("How much did I keep in February?").amount());
     }
 
+    /** 30,000 - 940 - 5,000 in February, and 1,500 from savings less 400 in March. */
+    @Test
+    void whatIsLeftIsTheSameAsOnTheHomeScreen() {
+        assertEquals(Money.rupees(24_060), ask("What was left in February?").amount());
+        assertEquals(Money.rupees(1_100), ask("How much have I got left?").amount());
+    }
+
     @Test
     void theAnswerShowsWhatItWasMadeFrom() {
         Answer taxis = ask("How often did I take a taxi this year?");

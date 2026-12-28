@@ -228,13 +228,19 @@ private fun MonthHeader(
             else Spacer(Modifier.size(48.dp))
         }
         Spacer(Modifier.height(8.dp))
+        // Without a salary yet, nobody has spent too much. The home screen says the same.
+        val onlySpent = month.moneyIn() == Money.ZERO && month.spent() != Money.ZERO
         Text(
-            if (month.kept().isNegative) "Overspent" else "You kept",
+            when {
+                onlySpent -> "Spent"
+                month.kept().isNegative -> "Overspent"
+                else -> "You kept"
+            },
             color = colors.ink,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
         )
-        BigAmount(month.kept())
+        BigAmount(if (onlySpent) month.spent() else month.kept())
     }
 }
 
