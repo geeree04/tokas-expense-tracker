@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The little boat of the Lagoon look. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F26B3E" android:pathData="M51,34c-8,10 -13,19 -15,30h15z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,28c12,11 18,23 19,36h-19z" />
+    <path android:fillColor="#0E3B43" android:pathData="M31,67h46c-2,7 -6,11 -11,11h-24c-6,0 -10,-4 -11,-11z" />
+</vector>

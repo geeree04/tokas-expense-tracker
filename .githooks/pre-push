@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+check="$(git rev-parse --show-toplevel)/scripts/check-private-data.sh"
+zero='^0+$'
+while read -r _ local_sha _ remote_sha; do
+    [[ "$local_sha" =~ $zero ]] && continue
+    if [[ "$remote_sha" =~ $zero ]] || ! git cat-file -e "$remote_sha" 2>/dev/null; then
+        # A new branch: check every commit that no remote has yet.
+        "$check" range "$local_sha --not --remotes"
+    else
+        "$check" range "$remote_sha..$local_sha"
+    fi
+done
