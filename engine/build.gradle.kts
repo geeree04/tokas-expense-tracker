@@ -1,5 +1,6 @@
 plugins {
     `java-library`
+    alias(libs.plugins.android.lint)
 }
 
 // The engine is plain Java 17: no Android, no screens, no files, no internet.

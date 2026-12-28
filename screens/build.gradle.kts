@@ -25,12 +25,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(project(":engine"))
+            api(project(":store"))
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.material3)
             implementation(libs.compose.resources)
+            implementation(libs.coroutines)
         }
         // The screen tests run on the computer, which is much faster than on a phone.
         jvmTest.dependencies {

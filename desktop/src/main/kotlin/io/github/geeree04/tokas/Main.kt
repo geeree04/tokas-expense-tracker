@@ -1,14 +1,66 @@
 package io.github.geeree04.tokas
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.singleWindowApplication
 import io.github.geeree04.tokas.screens.App
+import io.github.geeree04.tokas.screens.LocalBackHandler
+import io.github.geeree04.tokas.screens.TokasModel
+import io.github.geeree04.tokas.store.DataKey
+import io.github.geeree04.tokas.store.SqlEntryStore
+import io.github.geeree04.tokas.store.desktop.JdbcDatabase
+import io.github.geeree04.tokas.store.desktop.WindowsVault
+import java.io.File
 
-fun main() = singleWindowApplication(
-    title = "ToKas",
-    state = WindowState(size = DpSize(1100.dp, 720.dp)),
-) {
-    App()
+fun main() {
+    val model = TokasModel { openStore(dataFolder()) }
+    // What Escape does, the newest last.
+    val backActions = ArrayDeque<() -> Unit>()
+
+    singleWindowApplication(
+        title = "ToKas",
+        state = WindowState(size = DpSize(1100.dp, 720.dp)),
+        onKeyEvent = { event ->
+            val back = backActions.lastOrNull()
+            if (event.key == Key.Escape && event.type == KeyEventType.KeyDown && back != null) {
+                back()
+                true
+            } else {
+                false
+            }
+        },
+    ) {
+        CompositionLocalProvider(
+            LocalBackHandler provides { onBack ->
+                val newest by rememberUpdatedState(onBack)
+                DisposableEffect(Unit) {
+                    val action = { newest() }
+                    backActions.addLast(action)
+                    onDispose { backActions.remove(action) }
+                }
+            },
+        ) {
+            App(model)
+        }
+    }
+}
+
+/** Stays on this computer: Windows copies "Roaming" to other computers, but not "Local". */
+private fun dataFolder(): File =
+    File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "ToKas")
+
+private fun openStore(folder: File): SqlEntryStore {
+    folder.mkdirs()
+    val data = folder.resolve("tokas.db")
+    val key = DataKey.loadOrCreate(WindowsVault(folder.resolve("tokas.key").toPath()), data.exists())
+    return SqlEntryStore(JdbcDatabase.open(data, key))
 }
