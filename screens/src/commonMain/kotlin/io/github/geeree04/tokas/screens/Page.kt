@@ -38,6 +38,10 @@ internal sealed interface Page {
         override val back = Plan
     }
 
+    data object Notices : Page {
+        override val back = Plan
+    }
+
     data object Inbox : Page {
         override val back = Tabs
     }
@@ -68,7 +72,7 @@ internal sealed interface Page {
                         EntryForm.fromTexts(form.drop(1), emptyList())
                             ?.let { filledIn -> OfDraft(it.draft, filledIn) }
                     }
-                    else -> listOf(Tabs, Plan, Goal, Count, Atm, Inbox).find { it.name == texts[0] }
+                    else -> listOf(Tabs, Plan, Goal, Count, Atm, Notices, Inbox).find { it.name == texts[0] }
                 }
             },
         )
@@ -85,6 +89,7 @@ internal val Page.name: String
         Page.Goal -> "goal"
         Page.Count -> "count"
         Page.Atm -> "atm"
+        Page.Notices -> "notices"
         Page.Inbox -> "inbox"
         is Page.OfDraft -> "draft"
     }

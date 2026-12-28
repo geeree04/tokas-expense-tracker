@@ -9,7 +9,6 @@ import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
 import io.github.geeree04.tokas.engine.inbox.Draft;
 import io.github.geeree04.tokas.engine.inbox.Source;
-import io.github.geeree04.tokas.engine.text.AmountText;
 import io.github.geeree04.tokas.engine.text.QuickText;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -63,9 +62,6 @@ public record JuicePayment(
             words(
                     "paid", "payment", "sent", "transfer", "transferred", "paye", "paiement",
                     "envoye");
-    private static final Pattern NOT_THE_AMOUNT =
-            words("balance", "solde", "fees?", "charges?", "frais", "limit", "cashback", "points?");
-
     private static final String LABEL_END =
             "(?:\\s*(?:name|nom))?\\s*:?\\s+(?!(?:id|code|no|number)\\b)";
     private static final String SHOP_WORDS = "merchant|shop|store|biller|commercant|magasin";
@@ -79,22 +75,6 @@ public record JuicePayment(
                     ":|\\b(?:amount|montant|date|time|reference|ref|to|from|beneficiary|recipient"
                             + "|account|mobile|fees?|balance|juice|" + SHOP_WORDS + "|" + OWN_WORDS
                             + ")\\b");
-
-    private static final Pattern REFERENCE =
-            Pattern.compile(
-                    "(?<![a-z])(?:ref|reference|transaction|receipt|confirmation)"
-                            + "(?:\\s*(?:id|no|nr|number|code|ref|reference))*[ .:#]+"
-                            + "([a-z0-9-]*\\d[a-z0-9-]*)(?![/.:\\w])");
-    private static final int SHORTEST_REFERENCE = 5;
-    private static final Pattern DATE = Pattern.compile("\\d{1,4}-\\d{1,2}-\\d{1,4}");
-
-    /** The whole number or nothing: "Rs 1,2?5" is not one rupee. */
-    private static final String NUMBER_ENDS = "(?=[.,;)]?(?:\\s|$))(?!\\s\\d)";
-    private static final Pattern WITH_CURRENCY =
-            Pattern.compile(
-                    "(?<![a-z])(?:rs\\.?|mur)\\s*(" + RowText.MONEY + ")" + NUMBER_ENDS
-                            + "|(?<![^\\s:(])(?<![^a-z:.]\\s)(" + RowText.MONEY
-                            + ")\\s*(?:rs|mur)(?![a-z])");
 
     private static final Pattern LONG_NUMBER = Pattern.compile("\\+?\\d(?:[ -]?\\d){4,}");
     private static final int LONGEST_NOTE = 40;
@@ -111,7 +91,7 @@ public record JuicePayment(
             return Optional.empty();
         }
         Set<Money> amounts = amounts(rows);
-        Optional<String> code = reference(rows);
+        Optional<String> code = RowText.reference(rows);
         if (amounts.isEmpty() && code.isEmpty()) {
             // Such as an advertisement for paying with Juice.
             return Optional.empty();
@@ -151,10 +131,10 @@ public record JuicePayment(
         boolean hasLabel = false;
         for (int i = 0; i < rows.size(); i++) {
             String row = rows.get(i);
-            if (NOT_THE_AMOUNT.matcher(row).find()) {
+            if (RowText.NOT_THE_AMOUNT.matcher(row).find()) {
                 continue;
             }
-            Set<Money> inRow = withCurrency(row);
+            Set<Money> inRow = RowText.withCurrency(row);
             if (PAYING.matcher(row).find()) {
                 others.addAll(inRow);
             } else {
@@ -172,27 +152,6 @@ public record JuicePayment(
             }
         }
         return hasLabel ? labelled : others;
-    }
-
-    private static Set<Money> withCurrency(String row) {
-        Set<Money> found = new LinkedHashSet<>();
-        for (Matcher m = WITH_CURRENCY.matcher(row); m.find(); ) {
-            String text = m.group(1) != null ? m.group(1) : m.group(2);
-            AmountText.read(text.replace(" ", "")).ifPresent(found::add);
-        }
-        return found;
-    }
-
-    private static Optional<String> reference(List<String> rows) {
-        for (String row : rows) {
-            for (Matcher m = REFERENCE.matcher(row); m.find(); ) {
-                String code = m.group(1);
-                if (code.length() >= SHORTEST_REFERENCE && !DATE.matcher(code).matches()) {
-                    return Optional.of(code);
-                }
-            }
-        }
-        return Optional.empty();
     }
 
     /** What stands after a label, or on the row below it. */

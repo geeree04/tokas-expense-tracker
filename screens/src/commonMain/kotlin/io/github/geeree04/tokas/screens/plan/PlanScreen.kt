@@ -15,13 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,6 +42,7 @@ import io.github.geeree04.tokas.screens.parts.Card
 import io.github.geeree04.tokas.screens.parts.CardTitle
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.RoundButton
+import io.github.geeree04.tokas.screens.parts.SwitchRow
 import io.github.geeree04.tokas.screens.parts.dayLabel
 import io.github.geeree04.tokas.screens.parts.icon
 import io.github.geeree04.tokas.screens.parts.label
@@ -58,7 +56,7 @@ internal class LockChoice(
     val onChange: (Boolean) -> Unit,
 )
 
-/** The goal, the regular bills, the wallet and the lock. */
+/** The goal, the regular bills, the wallet, the notifications and the lock. */
 @Composable
 internal fun PlanScreen(
     goal: GoalCheck?,
@@ -74,6 +72,9 @@ internal fun PlanScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     lock: LockChoice? = null,
+    watchedApps: Int = 0,
+    /** Null where there are no notifications to read, as on Windows. */
+    onNotices: (() -> Unit)? = null,
     message: @Composable () -> Unit = {},
 ) {
     val colors = LocalTokasColors.current
@@ -102,6 +103,7 @@ internal fun PlanScreen(
             Card { Goal(goal, onGoal) }
             Card { Bills(bills, today, onBill) }
             Card { Wallet(cash, onCount, onAtm) }
+            if (onNotices != null) Card { Notices(watchedApps, onNotices) }
             if (lock != null) Card { Lock(lock) }
         }
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { message() }
@@ -212,8 +214,20 @@ private fun Wallet(cash: Money?, onCount: () -> Unit, onAtm: () -> Unit) {
 }
 
 @Composable
+private fun Notices(watchedApps: Int, onNotices: () -> Unit) {
+    CardTitle("Payment notifications")
+    Explanation(
+        when (watchedApps) {
+            0 -> "ToKas can read them from the apps you pick, so you do not have to type."
+            1 -> "ToKas reads them from 1 app."
+            else -> "ToKas reads them from $watchedApps apps."
+        },
+    )
+    ActionRow(Icons.Bell, "Pick the apps", onNotices)
+}
+
+@Composable
 private fun Lock(lock: LockChoice) {
-    val colors = LocalTokasColors.current
     CardTitle("Lock")
     if (!lock.possible) {
         Explanation(
@@ -222,33 +236,7 @@ private fun Lock(lock: LockChoice) {
         )
         return
     }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .toggleable(lock.wanted, role = Role.Switch, onValueChange = lock.onChange)
-            .heightIn(min = 52.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "Ask for my fingerprint or PIN",
-            Modifier.weight(1f),
-            color = colors.ink,
-            fontSize = 15.sp,
-        )
-        Switch(
-            checked = lock.wanted,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = colors.selected,
-                checkedThumbColor = colors.card,
-                uncheckedTrackColor = colors.line,
-                uncheckedThumbColor = colors.quietInk,
-                uncheckedBorderColor = colors.quietInk,
-            ),
-        )
-    }
+    SwitchRow("Ask for my fingerprint or PIN", lock.wanted, lock.onChange)
 }
 
 @Composable

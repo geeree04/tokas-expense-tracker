@@ -6,9 +6,13 @@ import io.github.geeree04.tokas.engine.RegularBill;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-/** Keeps what someone plans and chooses: bills, the goal, the last cash count and the lock. */
+/**
+ * Keeps what someone plans and chooses: bills, the goal, the last cash count, the lock and
+ * the apps whose notifications are read.
+ */
 public interface PlanStore {
 
     /** All bills, in no particular order. */
@@ -35,4 +39,9 @@ public interface PlanStore {
     boolean lockWanted();
 
     void saveLockWanted(boolean wanted, Instant now);
+
+    /** The apps whose payment notifications are read. None, until someone picks one. */
+    Set<String> watchedApps();
+
+    void saveWatchedApps(Set<String> apps, Instant now);
 }

@@ -6,9 +6,11 @@ import java.text.Normalizer;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,6 +35,25 @@ final class RowText {
     static final Pattern TIME = Pattern.compile("(?<!\\d)([01]?\\d|2[0-3]):[0-5]\\d");
 
     private static final int DAYS_BACK = 366;
+
+    private static final Pattern REFERENCE =
+            Pattern.compile(
+                    "(?<![a-z])(?:ref|reference|transaction|receipt|confirmation)"
+                            + "(?:\\s*(?:id|no|nr|number|code|ref|reference))*[ .:#]+"
+                            + "([a-z0-9-]*\\d[a-z0-9-]*)(?![/.:\\w])");
+    private static final int SHORTEST_REFERENCE = 5;
+    private static final Pattern DATE = Pattern.compile("\\d{1,4}-\\d{1,2}-\\d{1,4}");
+
+    /** The whole number or nothing: "Rs 1,2?5" is not one rupee. */
+    private static final String NUMBER_ENDS = "(?=[.,;)]?(?:\\s|$))(?!\\s\\d)";
+    private static final Pattern WITH_CURRENCY =
+            Pattern.compile(
+                    "(?<![a-z])(?:rs\\.?|mur)\\s*(" + MONEY + ")" + NUMBER_ENDS
+                            + "|(?<![^\\s:(])(?<![^a-z:.]\\s)(" + MONEY
+                            + ")\\s*(?:rs|mur)(?![a-z])");
+
+    static final Pattern NOT_THE_AMOUNT =
+            words("balance", "solde", "fees?", "charges?", "frais", "limit", "cashback", "points?");
 
     private RowText() {}
 
@@ -84,12 +105,39 @@ final class RowText {
         return Pattern.compile("(?<![a-z])(?:" + String.join("|", phrases) + ")(?![a-z])");
     }
 
+    /** The spaces that keep "Rs 350" on one line look like others, but "\\s" does not find them. */
+    static String usualSpaces(String text) {
+        return text.replaceAll("[\\u00a0\\u2007\\u202f]", " ");
+    }
+
     /** Small letters without accents, and one space between words. */
     static String plain(String row) {
-        return Normalizer.normalize(row, Normalizer.Form.NFD)
+        return Normalizer.normalize(usualSpaces(row), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("\\s+", " ")
                 .strip();
+    }
+
+    /** All amounts next to "Rs" or "MUR". */
+    static Set<Money> withCurrency(String row) {
+        Set<Money> found = new LinkedHashSet<>();
+        for (Matcher m = WITH_CURRENCY.matcher(row); m.find(); ) {
+            String text = m.group(1) != null ? m.group(1) : m.group(2);
+            AmountText.read(text.replace(" ", "")).ifPresent(found::add);
+        }
+        return found;
+    }
+
+    static Optional<String> reference(List<String> rows) {
+        for (String row : rows) {
+            for (Matcher m = REFERENCE.matcher(row); m.find(); ) {
+                String code = m.group(1);
+                if (code.length() >= SHORTEST_REFERENCE && !DATE.matcher(code).matches()) {
+                    return Optional.of(code);
+                }
+            }
+        }
+        return Optional.empty();
     }
 }

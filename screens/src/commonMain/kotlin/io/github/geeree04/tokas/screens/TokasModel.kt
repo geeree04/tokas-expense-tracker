@@ -11,6 +11,7 @@ import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.engine.inbox.Match
 import io.github.geeree04.tokas.engine.inbox.Matcher
+import io.github.geeree04.tokas.engine.receipt.PaymentNotice
 import io.github.geeree04.tokas.engine.receipt.PaymentText
 import io.github.geeree04.tokas.engine.receipt.TextLine
 import io.github.geeree04.tokas.engine.sky.SunTimes
@@ -18,6 +19,7 @@ import io.github.geeree04.tokas.screens.parts.title
 import io.github.geeree04.tokas.store.StoreException
 import io.github.geeree04.tokas.store.TokasStore
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -52,6 +54,8 @@ class TokasModel(
             val goal: Money? = null,
             val cashCount: CashCount? = null,
             val lockWanted: Boolean = true,
+            /** Only the notifications of these apps are read. */
+            val watchedApps: Set<String> = emptySet(),
             /** Ids of all entries, and of the deleted ones. */
             val knownIds: Set<UUID> = emptySet(),
             /** Ids of the entries that the app has read somewhere, such as on a receipt. */
@@ -69,6 +73,12 @@ class TokasModel(
 
     /** @param match the entry that may be the same payment */
     data class Waiting(val draft: Draft, val match: Match?)
+
+    /**
+     * @param app the name that people know
+     * @param at when it was first shown
+     */
+    class Notice(val app: String, val title: String, val text: String, val at: Instant)
 
     enum class Found { READING, NEW, KNOWN, NOTHING }
 
@@ -172,6 +182,35 @@ class TokasModel(
         val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
         val draft = lines?.let { PaymentText.read(it, today, now).orElse(null) }
         if (draft == null) found(Found.NOTHING) else add(draft)
+    }
+
+    /** @param app its id, such as a package name */
+    fun watch(app: String, wanted: Boolean) = change {
+        val apps = it.watchedApps()
+        it.saveWatchedApps(if (wanted) apps + app else apps - app, clock.instant())
+    }
+
+    /**
+     * A notification of any app. Its text is only looked at when the app has been picked; [notice]
+     * is not even asked for it otherwise. Whatever is on the screen stays there.
+     */
+    fun readNotice(app: String, notice: () -> Notice) {
+        scope.launch {
+            val store = store ?: return@launch
+            try {
+                if (app !in store.watchedApps()) return@launch
+                val shown = notice()
+                val now = clock.instant()
+                val today = shown.at.atZone(SunTimes.MAURITIUS).toLocalDate()
+                val draft = PaymentNotice.read(shown.app, shown.title, shown.text, shown.at, today, now)
+                if (draft.isEmpty) return@launch
+                store.addDrafts(listOf(draft.get()))
+                val waiting = store.waiting()
+                mutableState.update { if (it is State.Open) it.copy(waiting = waiting) else it }
+            } catch (_: StoreException) {
+                // Nobody asked for this, so there is nobody to tell. The bank statement has it too.
+            }
+        }
     }
 
     fun forgetFound() = found(null)
@@ -280,6 +319,7 @@ class TokasModel(
         goal = goal().orElse(null),
         cashCount = cashCount().orElse(null),
         lockWanted = lockWanted(),
+        watchedApps = watchedApps(),
         knownIds = knownIds(),
         readIds = seenBy().keys,
         waiting = waiting(),

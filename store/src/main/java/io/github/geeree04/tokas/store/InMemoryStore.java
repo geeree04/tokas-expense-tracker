@@ -32,6 +32,7 @@ public final class InMemoryStore implements TokasStore {
     private Money goal;
     private CashCount cashCount;
     private boolean lockWanted = true;
+    private Set<String> watchedApps = Set.of();
 
     @Override
     public synchronized void saveAll(Collection<Entry> changed) {
@@ -118,6 +119,16 @@ public final class InMemoryStore implements TokasStore {
     }
 
     @Override
+    public synchronized Set<String> watchedApps() {
+        return watchedApps;
+    }
+
+    @Override
+    public synchronized void saveWatchedApps(Set<String> apps, Instant now) {
+        watchedApps = Set.copyOf(apps);
+    }
+
+    @Override
     public synchronized List<Draft> drafts() {
         return List.copyOf(drafts.values());
     }
@@ -178,6 +189,7 @@ public final class InMemoryStore implements TokasStore {
         goal = null;
         cashCount = null;
         lockWanted = true;
+        watchedApps = Set.of();
     }
 
     private static List<Deleted> toList(Map<UUID, Instant> deleted) {

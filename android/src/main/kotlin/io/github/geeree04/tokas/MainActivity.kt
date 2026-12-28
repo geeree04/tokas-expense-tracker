@@ -18,6 +18,7 @@ import io.github.geeree04.tokas.screens.LocalBackHandler
 class MainActivity : ComponentActivity() {
 
     private val app get() = application as TokasApplication
+    private val noticeApps by lazy { AndroidNoticeApps(this) }
     private var juiceAsked by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalBackHandler provides { onBack -> BackHandler { onBack() } }) {
                 App(
                     app.model, lock = app.lock, device = deviceLock, photos = photos,
-                    voice = voice, juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
+                    voice = voice, noticeApps = noticeApps, juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
                 )
             }
         }
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.lock.cameBack()
+        noticeApps.lookAgain()
     }
 
     override fun onStop() {

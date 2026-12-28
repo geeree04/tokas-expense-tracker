@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -203,6 +206,39 @@ internal fun EntryRow(
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
             maxLines = 1,
+        )
+    }
+}
+
+/** The whole row can be tapped, not only the switch. */
+@Composable
+internal fun SwitchRow(text: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = LocalTokasColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(on, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 52.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            Modifier.weight(1f),
+            color = colors.ink,
+            fontSize = 15.sp,
+        )
+        Switch(
+            checked = on,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.selected,
+                checkedThumbColor = colors.card,
+                uncheckedTrackColor = colors.line,
+                uncheckedThumbColor = colors.quietInk,
+                uncheckedBorderColor = colors.quietInk,
+            ),
         )
     }
 }
