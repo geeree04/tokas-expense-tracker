@@ -53,7 +53,8 @@ compose.desktop {
                 // Only for the person who installs it, so no administrator is needed.
                 perUserInstall = true
                 // Not in the folder with the data, which has to stay when the app is removed.
-                installationPath = "Programs\\ToKas"
+                // With "/", because a "\" gets lost on the way to jpackage.
+                installationPath = "Programs/ToKas"
                 menu = true
                 shortcut = true
             }

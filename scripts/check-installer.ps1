@@ -12,6 +12,7 @@ $msi = Get-ChildItem "$root/desktop/build/compose/binaries/main/msi/*.msi" | Sel
 $local = $env:LOCALAPPDATA
 $app = "$local\Programs\ToKas\ToKas.exe"
 $data = Join-Path ([IO.Path]::GetTempPath()) "tokas-installer-check"
+$log = Join-Path ([IO.Path]::GetTempPath()) "tokas-installer.log"
 $places = @(
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs",
     [Environment]::GetFolderPath("Desktop"),
@@ -26,7 +27,7 @@ function Find-Tokas {
 }
 
 function Invoke-Installer($action) {
-    $done = Start-Process msiexec -ArgumentList $action, "`"$($msi.FullName)`"", "/qn", "/norestart" -Wait -PassThru
+    $done = Start-Process msiexec -ArgumentList $action, "`"$($msi.FullName)`"", "/qn", "/norestart", "/l*v", "`"$log`"" -Wait -PassThru
     if ($done.ExitCode -ne 0) { Fail "msiexec $action gave $($done.ExitCode)" }
 }
 
@@ -37,7 +38,12 @@ if (Find-Tokas) { Fail "ToKas is installed here already, and this check would re
 Invoke-Installer "/i"
 $running = $null
 try {
-    if (-not (Test-Path $app)) { Fail "$app is missing" }
+    if (-not (Test-Path $app)) {
+        # Says where it went instead.
+        Select-String $log -Pattern "ToKas\.exe", "INSTALLDIR", "ALLUSERS", "MSIINSTALLPERUSER" |
+            Select-Object -First 25 | ForEach-Object Line
+        Fail "$app is missing"
+    }
     if (@(Find-Tokas | Where-Object { $_ -like "*.lnk" }).Count -lt 2) { Fail "A shortcut is missing" }
 
     # Its own data folder, so that nobody's real data is touched.
@@ -75,6 +81,7 @@ try {
     Get-Process ToKas -ErrorAction SilentlyContinue | Where-Object Path -like "$local\Programs\ToKas\*" |
         Stop-Process -Force
     Invoke-Installer "/x"
+    Remove-Item $log -ErrorAction SilentlyContinue
     Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
 }
 $left = Find-Tokas
