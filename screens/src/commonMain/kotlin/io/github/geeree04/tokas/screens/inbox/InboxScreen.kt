@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,13 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,57 +58,63 @@ internal fun InboxScreen(
     onJoin: (Draft, Match) -> Unit,
     onFillIn: (Draft) -> Unit,
     onThrowAway: (Draft) -> Unit,
+    onKeepAll: () -> Unit,
+    onJoinAll: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     message: @Composable () -> Unit = {},
 ) {
+    val clear = waiting.count { it.match == null && it.draft.isComplete }
+    val same = waiting.count { it.match?.expected == false }
     val colors = LocalTokasColors.current
     Box(modifier.fillMaxSize().background(colors.background), Alignment.TopCenter) {
         if (isNight(sky)) NightSky(Modifier.fillMaxSize())
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 22.dp),
+        // A bank statement brings a long list.
+        LazyColumn(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                Modifier.widthIn(max = ContentWidth).fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RoundButton(
-                    Icons.CaretLeft, "Back", onClose, background = colors.card, tint = colors.ink,
-                )
-                Text(
-                    "To check", color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                )
-            }
-            if (waiting.isEmpty()) {
-                Card {
-                    CardTitle("All done")
-                    Quiet("What ToKas reads by itself waits here until you have looked at it.")
+            item {
+                Row(
+                    Modifier.widthIn(max = ContentWidth).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RoundButton(
+                        Icons.CaretLeft, "Back", onClose, background = colors.card, tint = colors.ink,
+                    )
+                    Text(
+                        "To check", color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                    )
                 }
             }
-            for (each in waiting) {
-                key(each.draft.id) {
+            if (waiting.isEmpty()) {
+                item {
                     Card {
-                        Payment(each.draft, today, onThrowAway)
-                        val match = each.match
-                        if (match != null) {
-                            SamePayment(each.draft, match, today, onKeep, onJoin, onFillIn)
-                        } else {
-                            Answers {
-                                if (each.draft.isComplete) {
-                                    Answer("Add it", main = true) { onKeep(each.draft) }
-                                    Answer("Change") { onFillIn(each.draft) }
-                                } else {
-                                    Answer(question(each.draft), main = true) {
-                                        onFillIn(each.draft)
-                                    }
+                        CardTitle("All done")
+                        Quiet("What ToKas reads by itself waits here until you have looked at it.")
+                    }
+                }
+            }
+            if (clear > 1 || same > 1) {
+                item { Card { AllAtOnce(clear, same, onKeepAll, onJoinAll) } }
+            }
+            items(waiting, key = { it.draft.id.toString() }) { each ->
+                Card {
+                    Payment(each.draft, today, onThrowAway)
+                    val match = each.match
+                    if (match != null) {
+                        SamePayment(each.draft, match, today, onKeep, onJoin, onFillIn)
+                    } else {
+                        Answers {
+                            if (each.draft.isComplete) {
+                                Answer("Add it", main = true) { onKeep(each.draft) }
+                                Answer("Change") { onFillIn(each.draft) }
+                            } else {
+                                Answer(question(each.draft), main = true) {
+                                    onFillIn(each.draft)
                                 }
                             }
                         }
@@ -117,6 +123,20 @@ internal fun InboxScreen(
             }
         }
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) { message() }
+    }
+}
+
+/** After a bank statement there can be fifty, and nobody taps fifty times. */
+@Composable
+private fun AllAtOnce(clear: Int, same: Int, onKeepAll: () -> Unit, onJoinAll: () -> Unit) {
+    CardTitle("All at once")
+    if (clear > 1) {
+        Quiet("$clear are new and complete.")
+        Answers { Answer("Add all $clear", main = true, onClick = onKeepAll) }
+    }
+    if (same > 1) {
+        Quiet("$same look like payments that you already have.")
+        Answers { Answer("All $same are the same", main = clear <= 1, onClick = onJoinAll) }
     }
 }
 

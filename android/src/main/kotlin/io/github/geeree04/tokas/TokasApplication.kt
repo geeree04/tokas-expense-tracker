@@ -13,7 +13,7 @@ import io.github.geeree04.tokas.store.android.AndroidVault
 /** Lives as long as the app does, so the open data survives turning the phone. */
 open class TokasApplication : Application() {
 
-    val model by lazy { TokasModel { openStore() } }
+    val model by lazy { TokasModel(pdfs = AndroidPdfReader(this)) { openStore() } }
     val lock = AppLock(SystemClock::elapsedRealtime)
 
     protected open fun openStore(): TokasStore {

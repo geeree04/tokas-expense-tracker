@@ -41,6 +41,13 @@ dependencies {
     implementation(libs.androidx.core)
     // Its model is inside the app, so photos are read without internet.
     implementation(libs.mlkit.text)
+    // Reads the words of bank statements. It asks for an old Bouncy Castle, which opens PDFs with
+    // a password, so the newest is named here. The rest of it is only for signed files.
+    implementation(libs.pdfbox.android) {
+        exclude(group = "org.bouncycastle", module = "bcpkix-jdk15to18")
+        exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
+    }
+    implementation(libs.bouncycastle)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)

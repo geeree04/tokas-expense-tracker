@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -30,7 +31,7 @@ class SharedPaymentTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val folder = context.cacheDir.resolve("photos").apply { mkdirs() }
     private val store = InMemoryStore()
-    private val model = TokasModel { store }
+    private val model = TokasModel(pdfs = AndroidPdfReader(context)) { store }
     private val rows = listOf(
         "MCB Juice", "Payment successful", "Amount: Rs 1,285.50", "Merchant: Corner supermarket",
         "Reference: AB12345678",
@@ -66,6 +67,24 @@ class SharedPaymentTest {
         assertEquals(TokasModel.Found.KNOWN, share("image/png", screenshot))
         assertEquals(TokasModel.Found.KNOWN, share(rows.joinToString("\n")))
         assertTrue(context.cacheDir.listFiles()!!.none { it.name.startsWith("shared") })
+    }
+
+    /** A scanned PDF holds a picture and no text. */
+    @Test
+    fun aScannedPdfIsReadLikeAPhoto() {
+        val picture = createBitmap(1190, 1684)
+        picture.eraseColor(Color.WHITE)
+        write(Canvas(picture), size = 36f)
+        val pdf = file("scanned.pdf") { out ->
+            val document = PdfDocument()
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, 1).create())
+            page.canvas.drawBitmap(picture, null, Rect(0, 0, 595, 842), null)
+            document.finishPage(page)
+            document.writeTo(out)
+            document.close()
+        }
+        assertEquals(TokasModel.Found.NEW, share("application/pdf", pdf))
+        assertEquals(Money(128_550), store.drafts().single().amount)
     }
 
     @Test

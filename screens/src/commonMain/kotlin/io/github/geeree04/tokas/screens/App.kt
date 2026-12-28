@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -74,6 +75,7 @@ import io.github.geeree04.tokas.screens.plan.GoalPage
 import io.github.geeree04.tokas.screens.plan.LockChoice
 import io.github.geeree04.tokas.screens.plan.PlanScreen
 import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
+import io.github.geeree04.tokas.screens.statement.PasswordQuestion
 import io.github.geeree04.tokas.screens.voice.Voice
 import io.github.geeree04.tokas.store.StoreException
 import java.time.Clock
@@ -91,6 +93,7 @@ private const val MESSAGE_MILLIS = 6_000L
  * @param photos null where receipts cannot be photographed
  * @param voice null where the phone cannot turn speech into text by itself
  * @param noticeApps null where the notifications of other apps cannot be read
+ * @param onStatement lets someone choose the PDF of a statement; null where that is not possible
  * @param juiceAsked the quick button "Paid by Juice" was tapped outside the app
  * @param onJuiceOpened its page is open now
  */
@@ -103,6 +106,7 @@ fun App(
     photos: ReceiptPhotos? = null,
     voice: Voice? = null,
     noticeApps: NoticeApps? = null,
+    onStatement: (() -> Unit)? = null,
     juiceAsked: Boolean = false,
     onJuiceOpened: () -> Unit = {},
 ) {
@@ -128,7 +132,7 @@ fun App(
                         keeper.SaveableStateProvider("app") {
                             OpenApp(
                                 model, current, now, sky, clock, lock, device, photos,
-                                voice, noticeApps, juiceAsked, onJuiceOpened,
+                                voice, noticeApps, onStatement, juiceAsked, onJuiceOpened,
                             )
                         }
                     }
@@ -150,6 +154,7 @@ private fun OpenApp(
     photos: ReceiptPhotos?,
     voice: Voice?,
     noticeApps: NoticeApps?,
+    onStatement: (() -> Unit)?,
     juiceAsked: Boolean,
     onJuiceOpened: () -> Unit,
 ) {
@@ -259,6 +264,8 @@ private fun OpenApp(
                         }
                     }
                 },
+                // Closed first: afterwards the inbox opens, or home says what went wrong.
+                onStatement = onStatement?.let { choose -> { closeAfter(choose) } },
                 watchedApps = state.watchedApps.size,
                 onNotices = noticeApps?.let { { page = Page.Notices } },
                 message = {
@@ -290,6 +297,8 @@ private fun OpenApp(
                 onJoin = model::join,
                 onFillIn = { page = Page.OfDraft(it, EntryForm.fillIn(it)) },
                 onThrowAway = model::throwAway,
+                onKeepAll = model::keepAll,
+                onJoinAll = model::joinAll,
                 onClose = close,
                 message = {
                     Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
@@ -323,6 +332,15 @@ private fun OpenApp(
                     closeAfter { model.save(Entry.toCash(amount, today, "", clock.instant())) }
                 },
                 onClose = close,
+            )
+        }
+    }
+    state.locked?.let { pdf ->
+        key(pdf) {
+            PasswordQuestion(
+                wasWrong = pdf.wasWrong,
+                onOpen = { model.unlock(pdf, it) },
+                onCancel = model::leaveLocked,
             )
         }
     }
@@ -441,6 +459,8 @@ private val TokasModel.Found.words: String?
         TokasModel.Found.NEW -> null
         TokasModel.Found.KNOWN -> "You have read this one before"
         TokasModel.Found.NOTHING -> "ToKas found no payment in this"
+        TokasModel.Found.NOT_ADDING_UP ->
+            "The sums in this statement do not add up, so nothing was added"
     }
 
 /** The data cannot be opened. It is never deleted, so this only explains and tries again. */

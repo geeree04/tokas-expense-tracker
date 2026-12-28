@@ -13,13 +13,15 @@ import androidx.core.graphics.createBitmap
 import com.google.mlkit.vision.common.InputImage
 import io.github.geeree04.tokas.engine.receipt.PaymentText
 import io.github.geeree04.tokas.screens.TokasModel
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import kotlin.concurrent.thread
 
 /**
- * Reads what another app shares with ToKas: the PDF or a screenshot of a Juice confirmation, the
- * photo of a receipt, or text. Nothing of it is kept but the payment.
+ * Reads what another app shares with ToKas: the PDF or a screenshot of a Juice confirmation, a
+ * bank statement, the photo of a receipt, or text. Nothing of it is kept but the payment.
  */
 internal class SharedPayment(private val context: Context, private val model: TokasModel) {
 
@@ -28,38 +30,65 @@ internal class SharedPayment(private val context: Context, private val model: To
         val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
         when {
-            uri != null -> thread { readFile(uri) }
+            uri != null -> read(uri)
             text != null -> model.readPayment(PaymentText.lines(text.take(LONGEST_TEXT).toString()))
             else -> model.readPayment(null)
         }
     }
 
-    private fun readFile(uri: Uri) {
-        val image = try {
+    /** Also for a file that someone chose inside ToKas. */
+    fun read(uri: Uri) {
+        model.startReading()
+        thread {
             // Other addresses could point at the files of ToKas itself.
-            if (uri.scheme != ContentResolver.SCHEME_CONTENT) null
-            else if (context.contentResolver.getType(uri) == "application/pdf") {
-                InputImage.fromBitmap(firstPage(uri), 0)
-            } else {
-                InputImage.fromFilePath(context, uri)
-            }
-        } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
-            // Not allowed to open it, or the PDF has a password.
-            null
+            if (uri.scheme != ContentResolver.SCHEME_CONTENT) model.readPayment(null)
+            else if (context.contentResolver.getType(uri) == PDF) readPdf(uri)
+            else readPicture { InputImage.fromFilePath(context, uri) }
         }
+    }
+
+    /** Most PDFs hold their text. One that was scanned is a picture, so it is read as one. */
+    private fun readPdf(uri: Uri) {
+        val file = orNull {
+            context.contentResolver.openInputStream(uri)?.use { it.upTo(LARGEST_PDF) }
+        }
+        if (file == null) model.readPayment(null)
+        else model.readPdf(file) { readPicture { InputImage.fromBitmap(firstPage(file), 0) } }
+    }
+
+    private fun readPicture(open: () -> InputImage) {
+        val image = orNull(open)
         if (image == null) model.readPayment(null) else PhotoText.read(image, model::readPayment)
     }
 
+    private fun <T> orNull(work: () -> T): T? = try {
+        work()
+    } catch (_: IOException) {
+        null
+    } catch (_: SecurityException) {
+        // Not allowed to open it, or the PDF has a password.
+        null
+    }
+
+    /** Null when there is more. */
+    private fun InputStream.upTo(limit: Int): ByteArray? {
+        val file = ByteArrayOutputStream()
+        val part = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = read(part)
+            if (count < 0) return file.toByteArray()
+            file.write(part, 0, count)
+            if (file.size() > limit) return null
+        }
+    }
+
     /** Android can only draw a PDF that is a file, so it is one for a moment. */
-    private fun firstPage(uri: Uri): Bitmap {
+    private fun firstPage(file: ByteArray): Bitmap {
         val copy = File.createTempFile("shared", ".pdf", context.cacheDir)
         try {
-            val shared = context.contentResolver.openInputStream(uri) ?: throw IOException()
-            shared.use { from -> copy.outputStream().use(from::copyTo) }
-            ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
-                PdfRenderer(file).use { pdf ->
+            copy.writeBytes(file)
+            ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY).use { opened ->
+                PdfRenderer(opened).use { pdf ->
                     pdf.openPage(0).use { page ->
                         val height = (WIDTH.toLong() * page.height / page.width)
                             .coerceIn(1, TALLEST)
@@ -78,7 +107,10 @@ internal class SharedPayment(private val context: Context, private val model: To
 
     private companion object {
         const val LONGEST_TEXT = 10_000
+        const val LARGEST_PDF = 30_000_000
         const val WIDTH = 1_600
         const val TALLEST = 4_800L
     }
 }
+
+internal const val PDF = "application/pdf"

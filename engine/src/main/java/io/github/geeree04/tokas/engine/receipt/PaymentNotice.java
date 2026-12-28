@@ -2,7 +2,6 @@ package io.github.geeree04.tokas.engine.receipt;
 
 import static io.github.geeree04.tokas.engine.receipt.RowText.words;
 
-import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
@@ -123,9 +122,6 @@ public final class PaymentNotice {
             return "";
         }
         String name = matcher.group(1).strip();
-        boolean shouted = name.equals(name.toUpperCase(Locale.ROOT));
-        String tidy =
-                shouted ? name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT) : name;
-        return tidy.substring(0, Math.min(tidy.length(), Entry.LONGEST_NOTE));
+        return RowText.asNote(name);
     }
 }

@@ -8,6 +8,11 @@ import androidx.compose.ui.unit.dp
 
 /** Icons from Phosphor (MIT licence, see licenses/Phosphor-MIT.txt). */
 internal object Icons {
+    val FileText: ImageVector by icon(
+        "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16" +
+            ",0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,176H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H" +
+            "96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm-8-56V44l44,44Z"
+    )
     val ForkKnife: ImageVector by icon(
         "M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40." +
             "49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H" +

@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,11 +29,16 @@ class MainActivity : ComponentActivity() {
         val deviceLock = AndroidDeviceLock(this)
         val photos = AndroidReceiptPhotos(this, app.model)
         val voice = voiceOf(this)
+        val statement = registerForActivityResult(OpenDocument()) { chosen ->
+            if (chosen != null) SharedPayment(this, app.model).read(chosen)
+        }
         setContent {
             CompositionLocalProvider(LocalBackHandler provides { onBack -> BackHandler { onBack() } }) {
                 App(
                     app.model, lock = app.lock, device = deviceLock, photos = photos,
-                    voice = voice, noticeApps = noticeApps, juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
+                    voice = voice, noticeApps = noticeApps,
+                    onStatement = { statement.launch(arrayOf(PDF)) },
+                    juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
                 )
             }
         }
