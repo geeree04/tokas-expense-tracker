@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -156,8 +157,8 @@ public record QuickText(
 
     public static QuickText read(String written, LocalDate today) {
         String text = CENTS.matcher(NumberWords.toDigits(written)).replaceAll("$1.$3$2");
-        text = SPACED.matcher(text).replaceAll(QuickText::together);
-        text = THOUSANDS.matcher(text).replaceAll(QuickText::inFull);
+        text = replace(SPACED, text, QuickText::together);
+        text = replace(THOUSANDS, text, QuickText::inFull);
         List<Found> amounts = amounts(text);
         Optional<Found> amount = amounts.size() == 1 ? Optional.of(amounts.get(0)) : Optional.empty();
         String words = plain(text);
@@ -188,10 +189,23 @@ public record QuickText(
                 without(text, remove));
     }
 
+    /** Matcher can do this by itself only from Android 14. */
+    private static String replace(
+            Pattern pattern, String text, Function<MatchResult, String> replacement) {
+        StringBuilder replaced = new StringBuilder();
+        int from = 0;
+        Matcher matcher = pattern.matcher(text);
+        while (matcher.find()) {
+            replaced.append(text, from, matcher.start()).append(replacement.apply(matcher));
+            from = matcher.end();
+        }
+        return replaced.append(text.substring(from)).toString();
+    }
+
     private static String together(MatchResult found) {
         String before = found.group(1) == null ? "" : found.group(1);
         String amount = found.group(2) == null ? found.group(3) : found.group(2);
-        return Matcher.quoteReplacement(before + amount.replaceAll("\\D", ""));
+        return before + amount.replaceAll("\\D", "");
     }
 
     private static String inFull(MatchResult found) {

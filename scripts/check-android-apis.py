@@ -84,6 +84,17 @@ def calls(sdk: Path, apk: Path) -> set[tuple[str, str, str]]:
     return found
 
 
+def changed_after(apk: Path) -> list[Path]:
+    """Code that is newer than the app. An old app once passed while the new one stopped."""
+    built = apk.stat().st_mtime
+    return [
+        file
+        for module in ROOT.iterdir()
+        for file in (module / "src").glob("*[mM]ain/**/*")
+        if file.suffix in (".java", ".kt") and file.stat().st_mtime > built
+    ]
+
+
 def is_guarded(ours: str, owner: str) -> bool:
     """Classes inside a class have its name, a dollar sign and their own name."""
     outer = ours[len(OURS):-1].split("$")[0]
@@ -94,6 +105,10 @@ def main() -> int:
     sdk = Path(os.environ["ANDROID_HOME"])
     default = ROOT / "android/build/outputs/apk/debug/android-debug.apk"
     apk = Path(sys.argv[1]) if len(sys.argv) > 1 else default
+    changed = changed_after(apk)
+    if changed:
+        print(f"{apk.name} is older than {changed[0].relative_to(ROOT)}. Delete it and build it again.")
+        return 1
     versions = (ROOT / "gradle/libs.versions.toml").read_text()
     oldest = int(re.search(r'^minSdk = "(\d+)"', versions, re.MULTILINE).group(1))
 
