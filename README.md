@@ -25,10 +25,11 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![A past month by day and at night](docs/months.png)
 
-**Version 0.2** adds quicker ways to write a payment down: photograph the receipt, share the Juice
-confirmation, or say it. Version 0.1 is the tracker by hand: salary, expenses, savings, regular
-bills, a goal, the wallet, every past month and the lock. Payment notifications and bank statements
-come next.
+**Version 0.3** fills most of a month by itself. It reads the payment notifications of your bank and
+the PDF of a bank statement, guesses what each payment was for, and asks before it counts anything.
+Version 0.2 brought receipts, Juice and voice, and version 0.1 is the tracker by hand: salary,
+expenses, savings, regular bills, a goal, the wallet, every past month and the lock. Keeping a phone
+and a computer the same comes next.
 
 Every name and amount in this repository is made up.
 
@@ -146,9 +147,10 @@ So one correction is enough.
 The model is trained in Python by [`train.py`](model/training/train.py) with about a thousand
 made-up phrases, and runs in plain Java on the phone itself. It looks at pieces of two to five
 letters, so it also knows "supermaket". ONNX Runtime would have made the Android app 150 MB larger
-for a model of 0.2 MB, so it is only used in a test, which checks that both give the same answers. For 243 phrases that it never saw, the word list
-alone is right for 38%, and both together for 83%. When the model is not sure, the app asks. The
-[report](model/training/report.md) also shows what it gets wrong.
+for a model of 0.2 MB, so it is only used in a test, which checks that both give the same
+answers. For 243 phrases that it never saw, the word list alone is right for 38%, and both together
+for 83%. When the model is not sure, the app asks. The [report](model/training/report.md) also shows
+what it gets wrong.
 
 ### Voice
 
@@ -190,6 +192,8 @@ for every half minute of a day that all text has enough contrast.
 `WholeMonthTest` uses the real screens, sums and encrypted file through a made-up month, from the
 salary to the last day. It starts the app again for every day, so what was not saved is gone.
 `EveryWayTest` enters one payment by voice, Juice and receipt, in every order, and counts it once.
+`QuietMonthTest` types nothing: notifications, a regular bill, the PDF of a statement and the trained
+model fill a month, and what is left at the end is what the bank and the wallet hold together.
 
 ### The storage
 

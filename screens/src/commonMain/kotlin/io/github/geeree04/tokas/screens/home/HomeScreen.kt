@@ -148,6 +148,7 @@ private fun DayHome(
     onEntry: (Entry) -> Unit,
     modifier: Modifier,
 ) {
+    val headline = headline(month)
     val colors = LocalTokasColors.current
     Column(
         modifier = modifier
@@ -167,12 +168,12 @@ private fun DayHome(
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (month.left().isNegative) "Overspent" else "Left to spend",
+                        headline.words,
                         color = colors.ink,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    BigAmount(month.left())
+                    BigAmount(headline.amount)
                 }
             },
             card = {
@@ -452,6 +453,7 @@ private fun NightRing(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalTokasColors.current
+    val headline = headline(month)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         MoneyRing(
             parts = ringParts(month, colors::of, colors.saved),
@@ -463,12 +465,12 @@ private fun NightRing(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                if (month.left().isNegative) "Overspent" else "Left to spend",
+                headline.words,
                 color = colors.quietInk,
                 fontSize = limitedSp(15, largestScale = 1.2f),
             )
             FittingText(
-                month.left().bare(),
+                headline.amount.bare(),
                 largest = limitedSp(62, largestScale = 1f),
                 weight = FontWeight.Normal,
                 align = TextAlign.Center,
@@ -484,6 +486,19 @@ private fun NightRing(
             }
         }
     }
+}
+
+internal class Headline(val words: String, val amount: Money)
+
+/**
+ * The bank statement brings the salary at the end of the month. Until any money is written down,
+ * nobody can say that too much was spent.
+ */
+internal fun headline(month: MonthSummary): Headline = when {
+    month.moneyIn() == Money.ZERO && month.spent() != Money.ZERO ->
+        Headline("Spent so far", month.spent())
+    month.left().isNegative -> Headline("Overspent", month.left())
+    else -> Headline("Left to spend", month.left())
 }
 
 /**
