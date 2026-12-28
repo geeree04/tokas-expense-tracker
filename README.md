@@ -13,6 +13,8 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![Saying a payment by day and at night](docs/voice.png)
 
+![Picking the apps whose payment notifications are read](docs/notices.png)
+
 ![Payments that wait to be checked](docs/inbox.png)
 
 ![Money left at the end of a month](docs/month-end.png)
@@ -109,6 +111,14 @@ the name, phone or account number of someone else.
 For a quick note by hand, hold the icon of ToKas and tap "Paid by Juice". It can be dragged to the
 home screen as a button of its own.
 
+### Payment notifications
+
+Pick your bank under Plan, and a payment that it reports waits in the inbox. Android hands the
+notifications of all apps to `NoticeService`; those of an app that was not picked are dropped
+without looking at their text. `PaymentNotice` needs a word that says money went out, an amount in
+rupees, and no word such as "failed", "received" or "code". Only a shop is kept, never the name of
+a person. The balance is not kept either.
+
 ### Voice
 
 Tap the microphone and say "fifty rupees bus" or "cinquante roupies bus". The words are filled in
@@ -165,6 +175,8 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 - The Android app has no internet permission. A check looks into the finished app, because a library
   can bring one along.
 - Photos of receipts and shared confirmations are read on the phone and not kept.
+- Notifications are read only after you allow it in Android's settings, and only of the apps you
+  pick. None is picked at the start.
 - The microphone is asked for when it is first tapped, and listens only until the line is said.
 - It asks for the fingerprint or PIN of the phone, and the list of recent apps shows no amounts.
 - Android's own backup is switched off, so entries are not copied to a cloud by themselves.

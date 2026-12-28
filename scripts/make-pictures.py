@@ -18,6 +18,7 @@ PICTURES = {
     "plan": ["plan-14-00", "plan-18-40", "plan-21-00"],
     "receipt": ["add-photo-14-00", "add-photo-21-00"],
     "voice": ["voice-14-00", "voice-21-00"],
+    "notices": ["notices-14-00", "notices-21-00"],
     "month-end": ["month-end-14-00", "month-end-21-00"],
     "inbox": ["inbox-14-00", "inbox-18-40", "inbox-21-00"],
     "lock": ["lock-14-00", "lock-18-40", "lock-21-00"],

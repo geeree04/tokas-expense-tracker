@@ -243,6 +243,15 @@ public abstract class StoreContract {
     }
 
     @Test
+    public void onlyPickedAppsAreWatched() {
+        assertEquals(Set.of(), store.watchedApps());
+        store.saveWatchedApps(Set.of("made.up.bank", "made.up.wallet"), NOW);
+        assertEquals(Set.of("made.up.bank", "made.up.wallet"), store.watchedApps());
+        store.saveWatchedApps(Set.of(), NOW);
+        assertEquals(Set.of(), store.watchedApps());
+    }
+
+    @Test
     public void draftsComeBackTheSameAndCountNowhere() {
         Draft whole = draft(Money.rupees(350), Category.TRANSPORT);
         Draft unclear = draft(null, null);

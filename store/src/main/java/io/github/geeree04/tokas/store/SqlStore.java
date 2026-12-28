@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Keeps everything in SQLite, the same way on Android and Windows. */
 public final class SqlStore implements TokasStore {
@@ -33,6 +35,7 @@ public final class SqlStore implements TokasStore {
     private static final String GOAL = "goal";
     private static final String CASH_COUNT = "cash_count";
     private static final String LOCK = "lock";
+    private static final String WATCHED_APPS = "watched_apps";
 
     private final SqlDatabase database;
 
@@ -153,6 +156,19 @@ public final class SqlStore implements TokasStore {
     @Override
     public synchronized void saveLockWanted(boolean wanted, Instant now) {
         saveSetting(LOCK, Boolean.toString(wanted), now);
+    }
+
+    @Override
+    public synchronized Set<String> watchedApps() {
+        return setting(WATCHED_APPS).stream()
+                .flatMap(apps -> Stream.of(apps.split("\n")))
+                .filter(app -> !app.isEmpty())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public synchronized void saveWatchedApps(Set<String> apps, Instant now) {
+        saveSetting(WATCHED_APPS, String.join("\n", apps), now);
     }
 
     @Override

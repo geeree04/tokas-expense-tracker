@@ -17,7 +17,7 @@ android {
         targetSdk = libs.versions.sdk.get().toInt()
         versionCode = 2
         versionName = "0.2.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "io.github.geeree04.tokas.TestRunner"
     }
 
     lint {

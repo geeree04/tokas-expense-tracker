@@ -12,6 +12,11 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- To list the apps whose notifications can be picked. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <!-- The text reader asks for these to send statistics to Google. It works without them. -->
@@ -58,6 +63,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/photos" />
         </provider>
+        <!-- Does nothing until the person allows it in the settings of the phone. -->
+        <service
+            android:name=".NoticeService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <!-- Would send those statistics. Without a target, nothing is even tried. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"

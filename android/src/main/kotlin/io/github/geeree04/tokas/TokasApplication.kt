@@ -6,16 +6,17 @@ import io.github.geeree04.tokas.screens.TokasModel
 import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.store.DataKey
 import io.github.geeree04.tokas.store.SqlStore
+import io.github.geeree04.tokas.store.TokasStore
 import io.github.geeree04.tokas.store.android.AndroidDatabase
 import io.github.geeree04.tokas.store.android.AndroidVault
 
 /** Lives as long as the app does, so the open data survives turning the phone. */
-class TokasApplication : Application() {
+open class TokasApplication : Application() {
 
     val model by lazy { TokasModel { openStore() } }
     val lock = AppLock(SystemClock::elapsedRealtime)
 
-    private fun openStore(): SqlStore {
+    protected open fun openStore(): TokasStore {
         // Android never copies this folder to a backup.
         val data = noBackupFilesDir.resolve("tokas.db")
         val key = DataKey.loadOrCreate(AndroidVault(noBackupFilesDir.resolve("tokas.key")), data.exists())

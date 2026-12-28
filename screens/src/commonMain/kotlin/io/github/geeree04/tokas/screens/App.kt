@@ -61,6 +61,8 @@ import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.look.TokasTheme
 import io.github.geeree04.tokas.screens.look.isNight
 import io.github.geeree04.tokas.screens.months.MonthsScreen
+import io.github.geeree04.tokas.screens.notices.NoticeApps
+import io.github.geeree04.tokas.screens.notices.NoticesScreen
 import io.github.geeree04.tokas.screens.parts.BottomBar
 import io.github.geeree04.tokas.screens.parts.ContentWidth
 import io.github.geeree04.tokas.screens.parts.Tab
@@ -88,6 +90,7 @@ private const val MESSAGE_MILLIS = 6_000L
  * @param device the lock of the phone; null where there is none to ask, as on Windows
  * @param photos null where receipts cannot be photographed
  * @param voice null where the phone cannot turn speech into text by itself
+ * @param noticeApps null where the notifications of other apps cannot be read
  * @param juiceAsked the quick button "Paid by Juice" was tapped outside the app
  * @param onJuiceOpened its page is open now
  */
@@ -99,6 +102,7 @@ fun App(
     device: DeviceLock? = null,
     photos: ReceiptPhotos? = null,
     voice: Voice? = null,
+    noticeApps: NoticeApps? = null,
     juiceAsked: Boolean = false,
     onJuiceOpened: () -> Unit = {},
 ) {
@@ -124,7 +128,7 @@ fun App(
                         keeper.SaveableStateProvider("app") {
                             OpenApp(
                                 model, current, now, sky, clock, lock, device, photos,
-                                voice, juiceAsked, onJuiceOpened,
+                                voice, noticeApps, juiceAsked, onJuiceOpened,
                             )
                         }
                     }
@@ -145,6 +149,7 @@ private fun OpenApp(
     device: DeviceLock?,
     photos: ReceiptPhotos?,
     voice: Voice?,
+    noticeApps: NoticeApps?,
     juiceAsked: Boolean,
     onJuiceOpened: () -> Unit,
 ) {
@@ -254,10 +259,21 @@ private fun OpenApp(
                         }
                     }
                 },
+                watchedApps = state.watchedApps.size,
+                onNotices = noticeApps?.let { { page = Page.Notices } },
                 message = {
                     Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
                 },
             )
+            Page.Notices -> noticeApps?.let { apps ->
+                NoticesScreen(
+                    apps = apps,
+                    watched = state.watchedApps,
+                    sky = sky,
+                    onWatch = { app, wanted -> model.watch(app.id, wanted) },
+                    onClose = close,
+                )
+            }
             is Page.OfBill -> BillPage(
                 form = shown.form,
                 sky = sky,
