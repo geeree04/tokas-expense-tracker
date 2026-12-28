@@ -7,6 +7,7 @@ import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.screens.MadeUp
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -142,4 +143,16 @@ class EntryFormTest {
         id, kind, amount, day, category,
         if (kind == EntryKind.EXPENSE) paidWith else PaidWith.BANK, note, changedAt,
     )
+
+    @Test
+    fun aGuessFillsInTheCategoryButNeverChangesAChoice() {
+        val today = LocalDate.of(2026, 12, 28)
+        val guess = { words: String -> Category.SHOPPING.takeIf { words == "corner shop" } }
+        val written = EntryForm.new(today).write("corner shop 40", today, guess)
+        assertEquals(Category.SHOPPING, written.category)
+        assertEquals(null, written.write("corner", today, guess).category)
+        val chosen = written.choose(Category.FOOD).write("corner shop 50", today, guess)
+        assertEquals(Category.FOOD, chosen.category)
+        assertEquals(null, EntryForm.new(today).write("salary 40,000", today) { Category.FOOD }.category)
+    }
 }

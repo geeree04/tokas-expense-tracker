@@ -8,6 +8,8 @@ import io.github.geeree04.tokas.engine.MonthEnd
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBill
 import io.github.geeree04.tokas.engine.RegularBills
+import io.github.geeree04.tokas.engine.guess.Categories
+import io.github.geeree04.tokas.engine.guess.CategoryModel
 import io.github.geeree04.tokas.engine.inbox.Draft
 import io.github.geeree04.tokas.engine.inbox.Match
 import io.github.geeree04.tokas.engine.inbox.Matcher
@@ -24,6 +26,7 @@ import io.github.geeree04.tokas.store.TokasStore
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +48,7 @@ import kotlinx.coroutines.launch
 class TokasModel(
     private val clock: Clock = Clock.systemUTC(),
     private val pdfs: PdfReader = PdfReader { _, _ -> PdfText.Unreadable },
+    loadCategories: () -> CategoryModel = { CategoryModel.NONE },
     private val openStore: () -> TokasStore,
 ) {
     sealed interface State {
@@ -113,8 +117,11 @@ class TokasModel(
 
     val state: StateFlow<State> = mutableState
 
+    private val learned = lazy(loadCategories)
+
     init {
         open()
+        scope.launch(Dispatchers.IO) { learned.value.guess("") }
     }
 
     /** Also used to try again after [State.Closed]. */
@@ -218,7 +225,7 @@ class TokasModel(
                 val today = shown.at.atZone(SunTimes.MAURITIUS).toLocalDate()
                 val draft = PaymentNotice.read(shown.app, shown.title, shown.text, shown.at, today, now)
                 if (draft.isEmpty) return@launch
-                store.addDrafts(listOf(draft.get()))
+                store.addDrafts(listOf(store.categories().fill(draft.get())))
                 val waiting = store.waiting()
                 mutableState.update { if (it is State.Open) it.copy(waiting = waiting) else it }
             } catch (_: StoreException) {
@@ -269,21 +276,28 @@ class TokasModel(
         val statement = Statement.read(pages, today).orElse(null)
         if (statement != null) {
             // With one wrong row no other row is certain, so it is all or nothing.
-            if (statement.addsUp()) add(statement.toDrafts(now)) else found(Found.NOT_ADDING_UP)
+            if (statement.addsUp()) add { statement.toDrafts(it, now) } else found(Found.NOT_ADDING_UP)
             return
         }
         val draft = pages.firstOrNull()?.let { PaymentText.read(it, today, now).orElse(null) }
         if (draft == null) otherwise() else add(draft)
     }
 
+    /** For the screens, which never wait: the model helps as soon as it is loaded. */
+    fun categories(entries: List<Entry>) = Categories(entries) { text ->
+        if (learned.isInitialized()) learned.value.guess(text) else Optional.empty()
+    }
+
+    private fun TokasStore.categories() = Categories(all(), learned.value)
+
     fun forgetFound() = found(null)
 
-    private fun add(draft: Draft) = add(listOf(draft))
+    private fun add(draft: Draft) = add { listOf(it.fill(draft)) }
 
     /** They wait in the inbox. What was read before is left out. */
-    private fun add(drafts: List<Draft>) = change { store ->
+    private fun add(drafts: (Categories) -> List<Draft>) = change { store ->
         val before = store.drafts().size
-        store.addDrafts(drafts)
+        store.addDrafts(drafts(store.categories()))
         if (store.drafts().size > before) Found.NEW else Found.KNOWN
     }
 

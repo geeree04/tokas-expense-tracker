@@ -15,6 +15,7 @@ androidxTestRunner = "1.7.0"
 androidxTestJunit = "1.3.0"
 pdfbox = "3.0.8"
 pdfboxAndroid = "2.0.27.0"
+onnxruntime = "1.32.0"
 bouncyCastle = "1.87"
 jna = "5.19.1"
 sdk = "37"
@@ -41,6 +42,7 @@ androidx-sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidxSq
 sqlite-jdbc-crypt = { module = "io.github.willena:sqlite-jdbc", version.ref = "sqliteJdbc" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }
+onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk15to18", version.ref = "bouncyCastle" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }

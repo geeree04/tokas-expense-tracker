@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.geeree04.tokas.engine.Category
 import io.github.geeree04.tokas.engine.Entry
 import io.github.geeree04.tokas.engine.EntryKind
 import io.github.geeree04.tokas.engine.PaidWith
@@ -69,6 +70,7 @@ internal fun AddScreen(
     photos: ReceiptPhotos? = null,
     voice: Voice? = null,
     already: Entry? = null,
+    guess: (String) -> Category? = { null },
 ) {
     var choosingDay by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -111,7 +113,7 @@ internal fun AddScreen(
         Words(voice.takeIf { form.editing == null }) {
             TextLine(
                 form.words,
-                onChange = { onChange(form.write(it, today)) },
+                onChange = { onChange(form.write(it, today, guess)) },
                 name = "What was it?",
                 hint = if (form.editing != null) "Note" else hint(form.kind),
                 onDone = { if (form.missing == null) onSave() else focus.clearFocus() },
@@ -122,7 +124,7 @@ internal fun AddScreen(
     if (voice != null) {
         LaunchedEffect(voice.state) {
             (voice.state as? Voice.State.Heard)?.let {
-                onChange(form.hear(it.guesses, today))
+                onChange(form.hear(it.guesses, today, guess))
                 voice.stop()
             }
         }

@@ -186,6 +186,10 @@ private fun OpenApp(
     }
     val cash = remember(state, today) { state.cashCount?.expected(state.entries, today) }
 
+    // Only made when someone writes something.
+    val categories by remember(state.entries) { lazy { model.categories(state.entries) } }
+    val guess = { words: String -> categories.of(words, today).orElse(null) }
+
     AnimatedContent(
         targetState = page,
         contentKey = { it.name },
@@ -230,6 +234,7 @@ private fun OpenApp(
                     }
                 },
                 voice = voice,
+                guess = guess,
                 already = remember(state, shown.form) {
                     val amount = shown.form.amount.takeIf { shown.form.editing == null }
                     amount?.let {
@@ -313,6 +318,7 @@ private fun OpenApp(
                 onSave = { closeAfter { model.fillIn(shown.form.toDraft(shown.draft, today)) } },
                 onDelete = {},
                 onClose = close,
+                guess = guess,
             )
             Page.Goal -> GoalPage(
                 state.goal, sky,

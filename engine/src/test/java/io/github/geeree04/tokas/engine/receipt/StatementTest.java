@@ -8,6 +8,8 @@ import io.github.geeree04.tokas.engine.Category;
 import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
+import io.github.geeree04.tokas.engine.guess.Categories;
+import io.github.geeree04.tokas.engine.guess.CategoryModel;
 import io.github.geeree04.tokas.engine.inbox.Draft;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -25,6 +27,8 @@ class StatementTest {
 
     private static final LocalDate TODAY = LocalDate.of(2027, 2, 10);
     private static final Instant NOW = Instant.parse("2027-02-10T05:00:00Z");
+
+    private static final Categories LIST = new Categories(List.of(), CategoryModel.NONE);
 
     private static final String USUAL = """
             MADE-UP BANK                      Statement of account
@@ -59,7 +63,7 @@ class StatementTest {
 
     @Test
     void theTotalsAreThoseOfTheStatement() {
-        List<Draft> drafts = read(USUAL).toDrafts(NOW);
+        List<Draft> drafts = read(USUAL).toDrafts(LIST, NOW);
         Money in = Money.ZERO;
         Money out = Money.ZERO;
         for (Draft draft : drafts) {
@@ -73,7 +77,7 @@ class StatementTest {
 
     @Test
     void paymentsBecomeDrafts() {
-        List<Draft> drafts = read(USUAL).toDrafts(NOW);
+        List<Draft> drafts = read(USUAL).toDrafts(LIST, NOW);
         assertEquals(
                 List.of(
                         "INCOME null BANK Salary",
@@ -97,8 +101,8 @@ class StatementTest {
 
     @Test
     void readingItTwiceGivesTheSameIds() {
-        List<Draft> once = read(USUAL).toDrafts(NOW);
-        assertEquals(once, read(USUAL).toDrafts(NOW));
+        List<Draft> once = read(USUAL).toDrafts(LIST, NOW);
+        assertEquals(once, read(USUAL).toDrafts(LIST, NOW));
         assertEquals(once.size(), once.stream().map(Draft::id).distinct().count());
     }
 
@@ -109,8 +113,8 @@ class StatementTest {
                 .filter(row -> !row.contains("SALARY") && !row.contains("Total"))
                 .map(row -> row.contains("Opening") ? row.replace(" 1,000.00", "41,000.00") : row)
                 .collect(Collectors.joining("\n"));
-        List<Draft> all = read(USUAL).toDrafts(NOW);
-        assertEquals(all.subList(1, all.size()), read(later).toDrafts(NOW));
+        List<Draft> all = read(USUAL).toDrafts(LIST, NOW);
+        assertEquals(all.subList(1, all.size()), read(later).toDrafts(LIST, NOW));
     }
 
     @Test
@@ -184,7 +188,7 @@ class StatementTest {
                 06/01/2027  POS CORNER SHOP     100.00   500.00
                 """);
         assertEquals(2, statement.movements().size());
-        assertEquals(1, statement.toDrafts(NOW).size());
+        assertEquals(1, statement.toDrafts(LIST, NOW).size());
     }
 
     @Test

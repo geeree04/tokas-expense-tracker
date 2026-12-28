@@ -43,6 +43,9 @@ try allowed desktop/src/main/resources/tokas.png picture
 try blocked desktop/src/main/resources/receipt.png picture
 try blocked statement.PDF text
 try blocked entries.csv text
+try allowed model/training/test.csv text
+try blocked model/training/entries.csv text
+try blocked model/training/test.csv 'zanfan boutik'
 try blocked Notes.java '// paid at zanfan boutik'
 try blocked Test.java 'rupees(54321.99)'
 # Put together here so that the guard does not stop its own test.

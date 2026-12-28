@@ -6,9 +6,9 @@ import io.github.geeree04.tokas.engine.Category;
 import io.github.geeree04.tokas.engine.EntryKind;
 import io.github.geeree04.tokas.engine.Money;
 import io.github.geeree04.tokas.engine.PaidWith;
+import io.github.geeree04.tokas.engine.guess.Categories;
 import io.github.geeree04.tokas.engine.inbox.Draft;
 import io.github.geeree04.tokas.engine.inbox.Source;
-import io.github.geeree04.tokas.engine.text.QuickText;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -73,8 +73,10 @@ public record Statement(List<Movement> movements) {
     /**
      * What has to be looked at. Cash that was put into the account is left out: it only changed
      * place and is not new money.
+     *
+     * @param categories sees all that the bank wrote, also what is not kept
      */
-    public List<Draft> toDrafts(Instant now) {
+    public List<Draft> toDrafts(Categories categories, Instant now) {
         List<Draft> drafts = new ArrayList<>();
         Map<String, Integer> seen = new HashMap<>();
         for (Movement movement : movements) {
@@ -86,22 +88,28 @@ public record Statement(List<Movement> movements) {
             int same = seen.merge(reference, 1, Integer::sum);
             String plain = RowText.plain(movement.text());
             if (!CASH_PUT_IN.matcher(plain).find()) {
-                drafts.add(toDraft(movement, plain, reference + " " + same, now));
+                drafts.add(toDraft(movement, plain, reference + " " + same, categories, now));
             }
         }
         return drafts;
     }
 
-    private static Draft toDraft(Movement movement, String plain, String reference, Instant now) {
+    private static Draft toDraft(
+            Movement movement, String plain, String reference, Categories categories, Instant now) {
         boolean out = movement.change().isNegative();
         EntryKind kind = kind(plain, out);
         boolean fee = FEES.matcher(plain).find();
+        String note = note(movement.text(), plain, kind, fee);
         Category category = null;
         if (kind == EntryKind.EXPENSE) {
-            category =
+            // The name of a shop alone says it best.
+            Optional<Category> found =
                     fee
-                            ? Category.BILLS
-                            : QuickText.read(plain, movement.day()).category().orElse(null);
+                            ? Optional.of(Category.BILLS)
+                            : categories
+                                    .of(note, movement.day())
+                                    .or(() -> categories.of(movement.text(), movement.day()));
+            category = found.orElse(null);
         }
         return new Draft(
                 Draft.idFor(Source.STATEMENT, reference),
@@ -111,7 +119,7 @@ public record Statement(List<Movement> movements) {
                 movement.day(),
                 category,
                 kind == EntryKind.EXPENSE ? paidWith(plain) : PaidWith.BANK,
-                note(movement.text(), plain, kind, fee),
+                note,
                 now);
     }
 
