@@ -26,11 +26,12 @@ class MainActivity : ComponentActivity() {
         hideInRecentApps()
         val deviceLock = AndroidDeviceLock(this)
         val photos = AndroidReceiptPhotos(this, app.model)
+        val voice = voiceOf(this)
         setContent {
             CompositionLocalProvider(LocalBackHandler provides { onBack -> BackHandler { onBack() } }) {
                 App(
                     app.model, lock = app.lock, device = deviceLock, photos = photos,
-                    juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
+                    voice = voice, juiceAsked = juiceAsked, onJuiceOpened = { juiceAsked = false },
                 )
             }
         }

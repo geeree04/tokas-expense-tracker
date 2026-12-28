@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No internet permission, so nothing can leave the phone. -->
+<!-- No internet permission: ToKas cannot send anything. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Lets the phone ask for the fingerprint. The app only gets the answer: yes or no. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Asked only when someone taps the microphone. The phone itself turns speech into text. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <!-- The text reader asks for these to send statistics to Google. It works without them. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
