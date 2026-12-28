@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class AnyQuestionsTest {
@@ -56,10 +57,39 @@ class AnyQuestionsTest {
         assertEquals(Optional.empty(), read("Cabs again, how bad was it?", simple));
     }
 
+    /** All of these came from a real model. */
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "Taxis again, how bad was it last month?|How much did I spend on transport last month?",
+                "Give me my taxi total for this year|How much did I spend on taxi in total?",
+                "Taxi to the airport, how much?|How much did I spend on taxi today?",
+                "Is my spending normal?|How much did I spend on food this month?",
+                "My usual payments, please|How much did I spend by card this month?",
+            })
+    void aModelMayNotChangeWhatIsAsked(String text, String simple) {
+        assertEquals(Optional.empty(), read(text, simple));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "Damage at the shops in January?|How much did I spend on shopping in January?",
+                "Juice payments, how bad last month?|How much did I spend with juice last month?",
+                "Lunch, how bad this month?|How much did I spend on food this month?",
+                "The last days, how bad?|How much did I spend this week?",
+            })
+    void otherwiseItMayHelp(String text, String simple) {
+        assertTrue(read(text, simple).isPresent());
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {
                 "Everything except taxis, how bad was it?",
+                "Which day costs me most?",
                 "Where will my money go next month?",
                 "Taxis or food, what took most?",
                 "",
