@@ -45,6 +45,11 @@ import kotlinx.coroutines.runBlocking
 @OptIn(ExperimentalTestApi::class)
 class EveryWayTest {
 
+    private companion object {
+        /** For slow computers, because this really writes to the disk. */
+        const val PATIENCE = 15_000L
+    }
+
     private enum class Way { SAID, JUICE, RECEIPT }
 
     private class Running(val file: File, val model: TokasModel, val clock: Clock, val store: SqlStore)
@@ -89,13 +94,15 @@ class EveryWayTest {
         start(file, "2027-03-01")
         waitFor("February ended with Rs 39,650 left.")
         onNodeWithText("Put it in savings").performScrollTo().performClick()
-        waitUntil { !exists("Put it in savings") }
+        waitUntil(timeoutMillis = PATIENCE) { !exists("Put it in savings") }
         val saved = running!!.store.all().single { it.kind == EntryKind.TO_SAVINGS }
         assertEquals(Money.rupees(39_650), saved.amount)
         assertEquals(LocalDate.of(2027, 2, 28), saved.day)
 
         running!!.model.delete(saved)
-        waitUntil { running!!.store.all().none { it.kind == EntryKind.TO_SAVINGS } }
+        waitUntil(timeoutMillis = PATIENCE) {
+            running!!.store.all().none { it.kind == EntryKind.TO_SAVINGS }
+        }
         start(file, "2027-03-02")
         waitForIdle()
         assertEquals(false, exists("Put it in savings"))
@@ -113,7 +120,7 @@ class EveryWayTest {
         )
         waitFor("February ended with Rs 500 left.")
         onNodeWithText("Leave it").performScrollTo().performClick()
-        waitUntil { !exists("Leave it") }
+        waitUntil(timeoutMillis = PATIENCE) { !exists("Leave it") }
         assertEquals(1, running!!.store.all().size)
         start(file, "2027-03-02")
         waitForIdle()
@@ -129,7 +136,7 @@ class EveryWayTest {
                 onNodeWithContentDescription("Say it").performScrollTo().performClick()
                 voice.state = Voice.State.Heard(listOf("three hundred and fifty rupees taxi"))
                 press(if (isFirst) "Save Rs 350" else "The same")
-                waitUntil { voice.state == Voice.State.Quiet }
+                waitUntil(timeoutMillis = PATIENCE) { voice.state == Voice.State.Quiet }
             }
             Way.JUICE -> read(
                 model, isFirst,
@@ -140,8 +147,10 @@ class EveryWayTest {
                 model, isFirst, "CORNER TAXI\n10/02/2027 09:10\nRide 350.00\nTOTAL 350.00",
             )
         }
-        waitUntil { exists("Home") }
-        waitUntil { running!!.store.drafts().isEmpty() && running!!.store.all().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { exists("Home") }
+        waitUntil(timeoutMillis = PATIENCE) {
+            running!!.store.drafts().isEmpty() && running!!.store.all().isNotEmpty()
+        }
     }
 
     private fun ComposeUiTest.read(model: TokasModel, isFirst: Boolean, text: String) {
@@ -172,7 +181,7 @@ class EveryWayTest {
         val model = TokasModel(clock) { store }
         runBlocking { model.state.first { it is TokasModel.State.Open } }
         running = Running(file, model, clock, store)
-        waitUntil { exists("Home") }
+        waitUntil(timeoutMillis = PATIENCE) { exists("Home") }
     }
 
     private fun ComposeUiTest.press(text: String) {
@@ -181,7 +190,7 @@ class EveryWayTest {
     }
 
     private fun ComposeUiTest.waitFor(text: String, why: String = text) =
-        waitUntil(conditionDescription = why) { exists(text) }
+        waitUntil(why, PATIENCE) { exists(text) }
 
     private fun ComposeUiTest.exists(text: String): Boolean =
         onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() ||
