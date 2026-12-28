@@ -58,6 +58,10 @@ jobs:
       - name: The installer for Windows
         shell: bash
         run: ./gradlew --no-daemon :desktop:packageMsi
+      - name: What jpackage said
+        if: failure()
+        shell: bash
+        run: cat desktop/build/compose/tmp/packageMsi.args.txt desktop/build/compose/logs/packageMsi/*.txt || true
       - name: It installs, opens, shows a made-up year and leaves nothing behind
         shell: pwsh
         run: scripts/check-installer.ps1 -Picture installed.png
