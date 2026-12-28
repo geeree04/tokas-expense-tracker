@@ -37,6 +37,7 @@ internal fun understood(question: Question, today: LocalDate): String {
         Measure.MONEY_IN -> "Money in"
         Measure.SAVED -> "Put into savings"
         Measure.KEPT -> "Not spent"
+        Measure.LEFT -> "Neither spent nor saved"
         Measure.HOW_OFTEN -> "Payments"
         Measure.LARGEST -> "Largest expense"
         Measure.LATEST -> "Last payment"

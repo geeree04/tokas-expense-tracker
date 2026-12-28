@@ -3,9 +3,12 @@
     python -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python train.py
 
-It reads phrases.csv, chooses its settings with validation.csv, and writes report.md and
-the model: as plain numbers for the app, and as ONNX for the test that compares both. test.csv is
-only read for the report, after everything has been chosen.
+It reads phrases.csv, chooses its settings with a fifth of it at a time, and writes report.md and
+the model: as plain numbers for the app, and as ONNX for the test that compares both.
+
+test.csv is read after everything has been chosen, to measure how good it is. The words in it that
+phrases.csv lacks were kept out of there on purpose. The model in the app then learns from both
+lists, with the same settings, because every word helps.
 """
 
 import csv
@@ -29,9 +32,18 @@ QUICK_TEXT = HERE.parents[1] / "engine/src/main/java/io/github/geeree04/tokas/en
 CLASSES = ["FOOD", "BILLS", "TRANSPORT", "SHOPPING", "GOING_OUT", "OTHER", "NONE"]
 BUCKETS = 8192
 SHORTEST, LONGEST = 2, 5
+# "to" and "of" say nothing about a payment.
+SHORTEST_WORD = 3
+# In shorter words, one other letter makes another word.
+SHORTEST_MISSPELT = 5
 SEED = 7
 # A wrong category is easily overlooked, and asking takes one tap.
 COST_OF_WRONG = 3
+# Only for the test that compares Java with Python: slips, short words and words nobody knows.
+ODD_TEXTS = [
+    "supermaket", "tehatre", "groceriess", "dril", "zzz qqq", "blorfing", "to of", "taxii",
+    "bsu", "Électricité", "xylofonist", "petrl",
+]
 
 
 def plain(text: str) -> str:
@@ -116,6 +128,34 @@ def from_word_list(known: dict[str, list[str]], text: str) -> str | None:
     return max(found)[1] if found else None
 
 
+def vocabulary(phrases: list[tuple[str, str]]) -> list[str]:
+    return sorted({
+        word for text, _ in phrases for word in plain(text).split() if len(word) >= SHORTEST_WORD
+    })
+
+
+def one_slip_apart(one: str, other: str) -> bool:
+    """One letter more, less or different, or two that changed places."""
+    if len(one) > len(other):
+        one, other = other, one
+    if len(one) == len(other):
+        places = [i for i in range(len(one)) if one[i] != other[i]]
+        if len(places) == 2:
+            first, second = places
+            return second == first + 1 and one[first] == other[second] and one[second] == other[first]
+        return len(places) <= 1
+    return any(other[:i] + other[i + 1 :] == one for i in range(len(other)))
+
+
+def has_known_word(known: set[str], text: str) -> bool:
+    """Pieces of words look alike: a drill is not to drink. So one word must be known as a whole."""
+    return any(
+        word in known
+        or (len(word) >= SHORTEST_MISSPELT and any(one_slip_apart(word, other) for other in known))
+        for word in plain(text).split()
+    )
+
+
 def score(guesses: list[str | None], examples: list[tuple[str, str]]) -> tuple[int, int, int]:
     """Right, wrong and asked. Saying nothing is right when nobody could know."""
     right = wrong = asked = 0
@@ -139,29 +179,55 @@ class Model:
         self.weights = fitted.coef_.T.astype(np.float32)
         self.bias = fitted.intercept_.astype(np.float32)
 
+    def learn_words(self, phrases: list[tuple[str, str]]) -> "Model":
+        self.words = vocabulary(phrases)
+        return self
+
     def chances(self, examples: list[tuple[str, str]]) -> np.ndarray:
         scores = np.stack([features(text) for text, _ in examples]) @ self.weights + self.bias
         powers = np.exp(scores - scores.max(axis=1, keepdims=True))
         return powers / powers.sum(axis=1, keepdims=True)
 
 
-def answers(chances: np.ndarray, sure: float) -> list[str | None]:
-    best = chances.argmax(axis=1)
+def answers(model: Model, sure: float, examples: list[tuple[str, str]]) -> list[str | None]:
+    chances = model.chances(examples)
+    known = set(model.words)
     return [
-        CLASSES[k] if CLASSES[k] != "NONE" and row[k] >= sure else None
-        for k, row in zip(best, chances)
+        CLASSES[k] if CLASSES[k] != "NONE" and row[k] >= sure and has_known_word(known, text) else None
+        for k, row, (text, _) in zip(chances.argmax(axis=1), chances, examples)
     ]
 
 
-def worth(guesses: list[str | None], examples: list[tuple[str, str]]) -> int:
-    right, wrong, _ = score(guesses, examples)
+def worth(result: tuple[int, int, int]) -> int:
+    right, wrong, _ = result
     return right - COST_OF_WRONG * wrong
 
 
-def least_sure(chances: np.ndarray, examples: list[tuple[str, str]]) -> float:
-    """The limit below which it is better to ask."""
-    limits = [round(limit / 100, 2) for limit in range(20, 96)]
-    return max(limits, key=lambda sure: worth(answers(chances, sure), examples))
+def in_turns(phrases: list[tuple[str, str]], strength: float) -> list[tuple[Model, list]]:
+    """Five times, a fifth of the phrases is kept back for a model that learns from the others."""
+    phrases = random.Random(SEED).sample(phrases, len(phrases))
+    pairs = []
+    for turn in range(5):
+        others = [phrase for i, phrase in enumerate(phrases) if i % 5 != turn]
+        model = Model(strength, more_examples(others)).learn_words(others)
+        pairs.append((model, phrases[turn::5]))
+    return pairs
+
+
+def total(
+    pairs: list[tuple[Model, list]], sure: float, known: dict[str, list[str]]
+) -> tuple[int, int, int]:
+    sums = (0, 0, 0)
+    for model, kept_back in pairs:
+        guesses = with_list(known, answers(model, sure, kept_back), kept_back)
+        sums = tuple(map(sum, zip(sums, score(guesses, kept_back))))
+    return sums
+
+
+def with_list(
+    known: dict[str, list[str]], guesses: list[str | None], examples: list[tuple[str, str]]
+) -> list[str | None]:
+    return [from_word_list(known, text) or guess for guess, (text, _) in zip(guesses, examples)]
 
 
 def save(model: Model, sure: float) -> None:
@@ -171,6 +237,8 @@ def save(model: Model, sure: float) -> None:
     (IN_THE_APP / "categories.bin").write_bytes(
         struct.pack(">H", len(names)) + names + struct.pack(">f", sure)
         + model.bias.astype(">f4").tobytes() + model.weights.astype(">f4").tobytes()
+        + struct.pack(">I", len(model.words))
+        + b"".join(struct.pack(">H", len(word)) + word.encode() for word in model.words)
     )
 
 
@@ -194,84 +262,86 @@ def save_onnx(model: Model) -> None:
     onnx.save(file, FOR_THE_TEST / "categories.onnx")
 
 
-def save_reference(model: Model, test: list[tuple[str, str]]) -> None:
+def save_reference(model: Model, sure: float, texts: list[str]) -> None:
     """What Python answers, so that a test can see that Java answers the same."""
     with open(FOR_THE_TEST / "expected.csv", "w", newline="") as file:
         lines = csv.writer(file, lineterminator="\n")
-        lines.writerow(["text", "category", *CLASSES])
-        for (text, category), row in zip(test, model.chances(test)):
-            lines.writerow([text, category, *(f"{chance:.4f}" for chance in row)])
+        lines.writerow(["text", "guess", *CLASSES])
+        examples = [(text, "") for text in texts]
+        guesses = answers(model, sure, examples)
+        for text, guess, row in zip(texts, guesses, model.chances(examples)):
+            lines.writerow([text, guess or "NONE", *(f"{chance:.4f}" for chance in row)])
 
 
 def main() -> None:
-    phrases, validation = read("phrases.csv"), read("validation.csv")
-    examples = more_examples(phrases)
+    phrases, test, known = read("phrases.csv"), read("test.csv"), word_list()
     best = None
-    for strength in (1, 3, 10, 30, 100):
-        model = Model(strength, examples)
-        chances = model.chances(validation)
-        sure = least_sure(chances, validation)
-        given = answers(chances, sure)
-        right, wrong, asked = score(given, validation)
-        print(f"strength {strength:>3}  sure {sure}  right {right}  wrong {wrong}  asked {asked}")
-        if best is None or worth(given, validation) > best[0]:
-            best = (worth(given, validation), strength, sure, model)
-    _, strength, sure, model = best
+    for strength in (1, 3, 10, 30):
+        pairs = in_turns(phrases, strength)
+        for sure in [limit / 20 for limit in range(8, 19)]:
+            result = total(pairs, sure, known)
+            if best is None or worth(result) > worth(best[0]):
+                best = (result, strength, sure)
+        print(f"strengths up to {strength}: {best}", flush=True)
+    usual, strength, sure = best
+
+    measured = Model(strength, more_examples(phrases)).learn_words(phrases)
+    guessed = answers(measured, sure, test)
+    listed = with_list(known, [None] * len(test), test)
+    together = with_list(known, guessed, test)
+
+    everything = phrases + test
+    model = Model(strength, more_examples(everything)).learn_words(everything)
     save(model, sure)
     save_onnx(model)
+    save_reference(model, sure, [text for text, _ in test] + ODD_TEXTS)
 
-    test = read("test.csv")
-    save_reference(model, test)
-    known = word_list()
-    listed = [from_word_list(known, text) for text, _ in test]
-    guessed = answers(model.chances(test), sure)
-    together = [one or other for one, other in zip(listed, guessed)]
-    rows = [
-        ("Word list", score(listed, test)),
-        ("Model", score(guessed, test)),
-        ("Word list, then the model", score(together, test)),
-    ]
+    def row(name: str, result: tuple[int, int, int], count: int) -> str:
+        right, wrong, asked = result
+        return (f"| {name} | {right} ({right / count:.0%}) | {wrong} ({wrong / count:.0%}) "
+                f"| {asked} ({asked / count:.0%}) |")
+
     lines = [
-        "# How well the category model works",
+        "# How well the category guess works",
         "",
-        f"Trained with {len(phrases)} made-up phrases, {len(examples)} with misspelt and longer ones.",
-        f"The settings (strength {strength}, sure from {sure}) were chosen with "
-        f"{len(validation)} other phrases.",
-        f"The numbers below are from {len(test)} phrases that were used for nothing else.",
+        "Saying nothing is right for phrases that nobody could know, such as a transfer. All",
+        "phrases are made up and by one author, so real notes can be harder.",
+        "",
+        "## With words that it never saw",
+        "",
+        f"Trained with {len(phrases)} phrases, and tried with {len(test)} new ones after everything was",
+        "chosen. Most of their words were kept out of the training on purpose, so this is the hard case.",
         "",
         "| | Right | Wrong | Asks although it could know |",
         "|---|---|---|---|",
-        *(f"| {name} | {r} ({r / len(test):.0%}) | {w} | {a} |" for name, (r, w, a) in rows),
+        row("Word list", score(listed, test), len(test)),
+        row("Model", score(guessed, test), len(test)),
+        row("Word list, then the model", score(together, test), len(test)),
         "",
-        "Saying nothing is right for the phrases that nobody could know, such as a transfer.",
+        "## With the usual mix of words",
         "",
-        "| Category | Phrases | Word list right | Model right |",
+        f"The {len(phrases)} phrases for training, a fifth at a time: a model that learned from the other",
+        "four fifths guesses them. Here more words were seen before in another phrase. The settings",
+        f"(strength {strength}, sure from {sure}) are the best ones here, when a wrong guess costs as much",
+        f"as {COST_OF_WRONG} right ones bring.",
+        "",
+        "| | Right | Wrong | Asks although it could know |",
         "|---|---|---|---|",
-    ]
-    for category in CLASSES:
-        here = [i for i, (_, c) in enumerate(test) if c == category]
-        wanted = None if category == "NONE" else category
-        lines.append(
-            f"| {category} | {len(here)} | {sum(listed[i] == wanted for i in here)} "
-            f"| {sum(guessed[i] == wanted for i in here)} |"
-        )
-    lines += [
+        row("Word list, then the model", usual, len(phrases)),
         "",
-        "All three lists were written by the same author, so real notes will be harder than these.",
-        "After the first look at the wrong answers, the rule for asking was made stricter. The",
-        "phrases and the settings were not changed to fit this list.",
+        "## What it gets wrong",
         "",
-        "Wrong answers of the model:",
+        "Among the new phrases:",
         "",
         *(
             f"- {text}: {guess} instead of {category if category != 'NONE' else 'asking'}"
-            for guess, (text, category) in zip(guessed, test)
+            for guess, (text, category) in zip(together, test)
             if guess is not None and guess != category
         ),
         "",
     ]
     (HERE / "report.md").write_text("\n".join(lines))
-    print("\n".join(lines[:14]))
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

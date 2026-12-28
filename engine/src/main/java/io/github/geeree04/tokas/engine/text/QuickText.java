@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -52,6 +54,20 @@ public record QuickText(
     private static final Pattern MAYBE_CENTS =
             Pattern.compile(
                     "\\d\\s*(?:rupees?|roupies?|roupi)(?:\\s+(?:and|et))?\\s+\\d{2}(?!\\d)",
+                    Pattern.CASE_INSENSITIVE);
+
+    /** "Rs 1 500": a space between thousands, but only where "Rs" says that it is one amount. */
+    private static final Pattern SPACED =
+            Pattern.compile(
+                    "((?:rs\\.?|₹)\\s*)(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)(?![\\p{L}\\d])"
+                            + "|(?<![\\p{L}\\d.,])(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+)"
+                            + "(?=\\s*(?:rs|rupees?|roupies?|roupi)\\b)",
+                    Pattern.CASE_INSENSITIVE);
+
+    /** "40k" is 40,000. */
+    private static final Pattern THOUSANDS =
+            Pattern.compile(
+                    "(?<![\\p{L}\\d.,])(\\d{1,3})(?:[.,](\\d))?k(?![\\p{L}\\d])",
                     Pattern.CASE_INSENSITIVE);
 
     private static final Map<EntryKind, List<String>> KINDS =
@@ -108,6 +124,9 @@ public record QuickText(
     private static final Pattern LOOSE_ENDS =
             Pattern.compile("^(?:for|pour|pou|by|with|in|par|en|,|-|:|\\s)+$", Pattern.CASE_INSENSITIVE);
 
+    /** What stays of "50/- taxi" and "bus: 40" next to the words. */
+    private static final String EDGES = "^[\\s,.:;/=-]+|[\\s,.:;/=-]+$";
+
     /** Every word that means something here, so that a speech reader can listen for them. */
     public static List<String> knownWords() {
         return Stream.of(KINDS, CATEGORIES, PAID_WITH, DAYS_AGO)
@@ -138,6 +157,8 @@ public record QuickText(
 
     public static QuickText read(String written, LocalDate today) {
         String text = CENTS.matcher(NumberWords.toDigits(written)).replaceAll("$1.$3$2");
+        text = replace(SPACED, text, QuickText::together);
+        text = replace(THOUSANDS, text, QuickText::inFull);
         List<Found> amounts = amounts(text);
         Optional<Found> amount = amounts.size() == 1 ? Optional.of(amounts.get(0)) : Optional.empty();
         String words = plain(text);
@@ -166,6 +187,29 @@ public record QuickText(
                 paidWithIsClear ? Optional.of(paidWith.get().meaning()) : Optional.empty(),
                 daysAgo.map(found -> today.minusDays(found.meaning())),
                 without(text, remove));
+    }
+
+    /** Matcher can do this by itself only from Android 14. */
+    private static String replace(
+            Pattern pattern, String text, Function<MatchResult, String> replacement) {
+        StringBuilder replaced = new StringBuilder();
+        int from = 0;
+        Matcher matcher = pattern.matcher(text);
+        while (matcher.find()) {
+            replaced.append(text, from, matcher.start()).append(replacement.apply(matcher));
+            from = matcher.end();
+        }
+        return replaced.append(text.substring(from)).toString();
+    }
+
+    private static String together(MatchResult found) {
+        String before = found.group(1) == null ? "" : found.group(1);
+        String amount = found.group(2) == null ? found.group(3) : found.group(2);
+        return before + amount.replaceAll("\\D", "");
+    }
+
+    private static String inFull(MatchResult found) {
+        return found.group(1) + (found.group(2) == null ? "0" : found.group(2)) + "00";
     }
 
     /** The numbers that can be the amount. One with "Rs" next to it beats all others. */
@@ -250,7 +294,7 @@ public record QuickText(
                                 .filter(piece -> !piece.isEmpty())
                                 .filter(piece -> !LOOSE_ENDS.matcher(piece).matches())
                                 .collect(Collectors.toList()));
-        return note.replaceAll("\\s+", " ").strip();
+        return note.replaceAll("\\s+", " ").replaceAll(EDGES, "").strip();
     }
 
     private record Found(String text, int start, int end) {}

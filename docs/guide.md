@@ -19,7 +19,7 @@ Windows + R and enter `"%LOCALAPPDATA%\ToKas-app\ToKas.exe" --made-up-year`.
 
 1. Tap **+** and enter your salary as money in.
 2. Tap **+** again for something you bought. Enter the amount and pick a category, or type `bus 40`.
-3. Open **Plan** at the top of the home screen and add what comes every month, such as the rent. It is then added by itself.
+3. Open **Plan**, the round button with a target at the top right of the home screen, and add what comes every month, such as the rent. It is then added by itself.
 4. Count your wallet once, also under **Plan**. From then on ToKas knows how much cash should be left.
 
 ## Less typing

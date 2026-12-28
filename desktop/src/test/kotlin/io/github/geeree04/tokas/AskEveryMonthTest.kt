@@ -27,6 +27,7 @@ class AskEveryMonthTest {
             assertEquals(month.spent(), ask("How much did I spend in $name?"))
             assertEquals(month.moneyIn(), ask("How much did I earn in $name?"))
             assertEquals(month.saved(), ask("How much did I save in $name?"))
+            assertEquals(month.left(), ask("How much was left in $name?"))
             assertEquals(month.kept(), ask("How much did I keep in $name?"))
             for ((category, word) in Words) {
                 assertEquals(

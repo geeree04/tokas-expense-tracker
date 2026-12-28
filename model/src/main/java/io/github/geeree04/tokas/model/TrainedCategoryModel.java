@@ -7,8 +7,10 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The model that {@code training/train.py} made. It runs on the phone or computer itself, and
@@ -23,12 +25,16 @@ public final class TrainedCategoryModel implements CategoryModel {
     /** What the training calls a text that says nothing, such as a transfer. */
     private static final String NONE = "NONE";
     private static final int FEWEST_LETTERS = 3;
+    /** In shorter words, one other letter makes another word. */
+    private static final int SHORTEST_MISSPELT = 5;
 
     private final List<String> classes;
     private final float sure;
     private final float[] bias;
     /** For each feature one number per class. */
     private final float[][] weights;
+    /** Every word that it learned from. */
+    private final Set<String> known = new HashSet<>();
 
     private TrainedCategoryModel(DataInputStream file) throws IOException {
         classes = List.of(file.readUTF().split(","));
@@ -37,6 +43,9 @@ public final class TrainedCategoryModel implements CategoryModel {
         weights = new float[Words.BUCKETS][];
         for (int i = 0; i < weights.length; i++) {
             weights[i] = floats(file);
+        }
+        for (int left = file.readInt(); left > 0; left--) {
+            known.add(file.readUTF());
         }
     }
 
@@ -62,9 +71,24 @@ public final class TrainedCategoryModel implements CategoryModel {
             best = chances[i] > chances[best] ? i : best;
         }
         String name = classes.get(best);
-        return chances[best] >= sure && !name.equals(NONE)
+        return chances[best] >= sure && !name.equals(NONE) && hasKnownWord(text)
                 ? Optional.of(Category.valueOf(name))
                 : Optional.empty();
+    }
+
+    /**
+     * Pieces of words look alike: a drill is not to drink. So one word must be known as a whole, or
+     * be only one slip away from a known one. Otherwise the app asks.
+     */
+    private boolean hasKnownWord(String text) {
+        for (String word : Words.plain(text).split(" ")) {
+            if (known.contains(word)
+                    || word.length() >= SHORTEST_MISSPELT
+                            && known.stream().anyMatch(other -> Words.oneSlipApart(word, other))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** One for each class; together they are 1. */

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -46,6 +48,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -95,7 +98,7 @@ internal fun FormPage(
     var hasKeyboard by remember { mutableStateOf(false) }
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    Box(
+    BoxWithConstraints(
         modifier
             .fillMaxSize()
             .background(colors.background)
@@ -110,6 +113,11 @@ internal fun FormPage(
             .focusable(enabled = isWide),
         contentAlignment = Alignment.TopCenter,
     ) {
+        // The number keys stay in place while the choices scroll, so that no digit is ever hidden.
+        // While words are typed, the phone's own keyboard needs that room.
+        val isTyping = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val keysStay = !isWide && !isTyping && maxHeight >= FewestForKeys
+
         if (isNight(sky)) {
             NightSky(Modifier.fillMaxSize())
         } else {
@@ -135,7 +143,7 @@ internal fun FormPage(
                         .widthIn(max = screenWidth() + 32.dp)
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .heightIn(min = 172.dp),
+                        .heightIn(min = if (keysStay) 150.dp else 172.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     TopRow(onClose, corner)
@@ -152,7 +160,7 @@ internal fun FormPage(
                     TwoColumns(
                         first = content,
                         second = {
-                            Keys(onKey)
+                            if (!keysStay) Keys(onKey)
                             // Next to the choices there is room for it, so nothing has to scroll.
                             if (isWide) SaveRow(saveLabel, missing, onSave, onDelete, sides = 0.dp)
                             else Spacer(Modifier.height(2.dp))
@@ -161,12 +169,23 @@ internal fun FormPage(
                     )
                 }
             }
+            if (keysStay) {
+                Keys(
+                    onKey,
+                    Modifier
+                        .widthIn(max = ContentWidth + 32.dp)
+                        .padding(start = 16.dp, end = 16.dp, top = 6.dp),
+                )
+            }
             if (!isWide) SaveRow(saveLabel, missing, onSave, onDelete, sides = 16.dp)
         }
     }
 
     LaunchedEffect(isWide) { if (isWide) keyboard.requestFocus() }
 }
+
+/** On a lower screen, the keys would leave no room for the choices. */
+private val FewestForKeys = 600.dp
 
 /** @return whether the page did something with it */
 private fun typed(event: KeyEvent, onKey: (Key) -> Unit, onSave: (() -> Unit)?): Boolean {
@@ -230,9 +249,9 @@ internal fun withCommas(text: String): String {
 }
 
 @Composable
-private fun Keys(onPress: (Key) -> Unit) {
+private fun Keys(onPress: (Key) -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalTokasColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (row in Key.entries.chunked(3)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (key in row) {

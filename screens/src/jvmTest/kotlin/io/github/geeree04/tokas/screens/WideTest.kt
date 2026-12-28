@@ -3,17 +3,20 @@ package io.github.geeree04.tokas.screens
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
@@ -90,6 +93,24 @@ class WideTest {
         // Large letters need the room of two columns for one.
         inWindow(1000, 900, "14:00", letters = 1.6f) {
             assertEquals(left("Where it went"), left("Latest"))
+        }
+    }
+
+    /** The 0 was once below the edge of an ordinary phone, and "Rs 300" needed scrolling. */
+    @Test
+    fun aPhoneShowsEveryNumberKeyAtOnce() {
+        for ((width, height) in listOf(360 to 640, 360 to 740, 393 to 781, 412 to 870)) {
+            inWindow(width, height, "14:00") {
+                onNodeWithContentDescription("Add").performClick()
+                waitForIdle()
+                picture("phone-add-$height")
+                for (key in listOf("1", "5", "9", ".")) onNodeWithText(key).assertIsDisplayed()
+                onNodeWithContentDescription("Erase").assertIsDisplayed()
+                onNodeWithText("3").performClick()
+                onAllNodesWithText("0").onLast().assertIsDisplayed().performClick()
+                onNodeWithText("Food").performScrollTo().performClick()
+                onNodeWithText("Save Rs 30").assertIsDisplayed()
+            }
         }
     }
 

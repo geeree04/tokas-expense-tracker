@@ -43,13 +43,14 @@ final class PeriodWords {
                     List.of("november", "nov", "novembre", "novam"),
                     List.of("december", "dec", "decembre", "desam"));
 
+    /** "How much may I spend" is not about May. */
     static final String MONTH =
             "("
                     + MONTHS.stream()
                             .flatMap(List::stream)
                             .sorted((a, b) -> b.length() - a.length())
                             .collect(Collectors.joining("|"))
-                    + ")";
+                    + ")(?<!\\bmay(?= (?:i|we)\\b))";
 
     private static final Map<String, Integer> NUMBERS =
             Map.of(
@@ -115,6 +116,8 @@ final class PeriodWords {
                                     + "|jusqu a maintenant",
                             (m, today) -> new Days(null, today)));
 
+    private static final Pattern NO_TIME = Pattern.compile("\\b0+ (?:days?|months?|dernier)");
+
     private PeriodWords() {}
 
     /**
@@ -125,6 +128,9 @@ final class PeriodWords {
         for (Rule rule : RULES) {
             Matcher matcher = rule.words().matcher(text);
             if (matcher.find()) {
+                if (NO_TIME.matcher(matcher.group()).find()) {
+                    return null;
+                }
                 Days days = rule.days().apply(matcher, today);
                 if (days.from() != null && days.from().isAfter(days.to())) {
                     return null;

@@ -151,13 +151,12 @@ A bakery is food, also when the bank writes "SUNRISE BAKERY 0042". `Categories` 
 places: what you chose before for the same words, then a list of known words, then a small model.
 So one correction is enough.
 
-The model is trained in Python by [`train.py`](model/training/train.py) with about a thousand
+The model is trained in Python by [`train.py`](model/training/train.py) with 2,800
 made-up phrases, and runs in plain Java on the phone itself. It looks at pieces of two to five
-letters, so it also knows "supermaket". ONNX Runtime would have made the Android app 150 MB larger
+letters, so it also knows "supermaket". If it knows no word of the text, the app asks. ONNX Runtime would have made the Android app 150 MB larger
 for a model of 0.2 MB, so it is only used in a test, which checks that both give the same
-answers. For 243 phrases that it never saw, the word list alone is right for 38%, and both together
-for 83%. When the model is not sure, the app asks. The [report](model/training/report.md) also shows
-what it gets wrong.
+answers. The [report](model/training/report.md) measures it with phrases that it did not learn, even
+with words that it never saw, and shows what it gets wrong. Most often it then asks.
 
 ### Questions in words
 
