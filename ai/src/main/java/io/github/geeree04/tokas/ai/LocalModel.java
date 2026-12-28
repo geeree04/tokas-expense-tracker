@@ -32,25 +32,38 @@ public final class LocalModel implements Rephraser {
 
     private static final String TASK =
             """
-            You rewrite one question about a person's own money into one simple English question.
-            You never answer it. Use only one of these forms:
-            How much did I spend [on THING] [in cash | with juice | by card] [TIME]?
-            How much did I earn [TIME]?
-            How much did I save [TIME]?
-            How much did I keep [TIME]?
-            How many times did I pay [for THING] [TIME]?
-            What was my biggest expense [TIME]?
-            When did I last pay [for THING]?
-            How much do I spend [on THING] on average per month?
-            THING is one of food, bills, transport, shopping, going out, or a word of the question \
-            itself.
-            TIME is one of today, yesterday, this week, last week, this month, last month, this \
-            year, last year, in January (or another month), since March (or another month), in \
-            total.
-            Juice is a way of paying in Mauritius. "Keep" is what was not spent.
-            If the question is about something else, or no form fits it exactly, write only: NONE
-            Write only the new question.
+            You rewrite a question about a person's own money into one simple English question. \
+            You never answer it.
+            Keep the exact thing that is asked about. Taxi stays taxi, never transport. Rent stays \
+            rent, never bills.
+            Keep the exact time. If no time is given, add none.
+            The simple question starts with one of these:
+            How much did I spend
+            How much did I earn
+            How much did I save
+            How much did I keep
+            How many times did I pay
+            What was my biggest expense
+            When did I last pay
+            How much do I spend on average per month
+            After that it may have: on a thing, in cash, with juice, by card, a time.
+            Juice is an app for paying, not a drink. "Keep" is money that was not spent.
+            If the question is not about the person's own past payments, or if it asks for something \
+            that these beginnings cannot ask, write only: NONE
             """;
+
+    /** Shows the model what is meant. None of these are in the tests with the real model. */
+    private static final List<String> EXAMPLES =
+            List.of(
+                    "Petrol, was it a lot last week?", "How much did I spend on petrol last week?",
+                    "Cinema visits this year?", "How many times did I pay for cinema this year?",
+                    "What went out by card yesterday?", "How much did I spend by card yesterday?",
+                    "Juice total for March?", "How much did I spend with juice in March?",
+                    "Clothes, what did they cost me?", "How much did I spend on clothes?",
+                    "Combien de pain en avril ?", "How much did I spend on bread in April?",
+                    "Is a bus ticket expensive?", "NONE",
+                    "Which shop is the best?", "NONE",
+                    "Internet bill, when was that?", "When did I last pay for internet?");
 
     private static final Pattern NAME = field("name");
     private static final Pattern CONTENT = field("content");
@@ -76,15 +89,36 @@ public final class LocalModel implements Rephraser {
             String asked =
                     "{\"model\":" + quoted(model.get())
                             + ",\"stream\":false,\"think\":false,\"keep_alive\":\"2m\""
-                            + ",\"options\":{\"temperature\":0,\"num_predict\":60,\"num_ctx\":1024}"
-                            + ",\"messages\":[{\"role\":\"system\",\"content\":" + quoted(TASK)
-                            + "},{\"role\":\"user\",\"content\":" + quoted(question) + "}]}";
+                            + ",\"options\":{\"temperature\":0,\"num_predict\":60,\"num_ctx\":2048}"
+                            + ",\"messages\":[" + messages(question) + "]}";
             return first(CONTENT, ask("/api/chat", asked, PATIENCE_TO_ANSWER))
                     .map(String::strip)
                     .filter(simple -> !simple.isEmpty() && !simple.startsWith("NONE"));
         } catch (IOException e) {
             return Optional.empty();
         }
+    }
+
+    /** Whether there is a model to ask. */
+    boolean isThere() {
+        try {
+            return model().isPresent();
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static String messages(String question) {
+        StringBuilder all = new StringBuilder(message("system", TASK));
+        for (int i = 0; i < EXAMPLES.size(); i += 2) {
+            all.append(',').append(message("user", EXAMPLES.get(i)));
+            all.append(',').append(message("assistant", EXAMPLES.get(i + 1)));
+        }
+        return all.append(',').append(message("user", question)).toString();
+    }
+
+    private static String message(String role, String text) {
+        return "{\"role\":\"" + role + "\",\"content\":" + quoted(text) + "}";
     }
 
     /** The best model that is on this computer already. Nothing is ever downloaded. */

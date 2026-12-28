@@ -4,6 +4,7 @@ import io.github.geeree04.tokas.engine.Category;
 import io.github.geeree04.tokas.engine.Entry;
 import io.github.geeree04.tokas.engine.PaidWith;
 import io.github.geeree04.tokas.engine.text.PlainWords;
+import io.github.geeree04.tokas.engine.text.QuickText;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -82,6 +83,12 @@ public final class PlainQuestions {
                     whole("(?:with |by |using |par |avec |ar )(?:my |the |a )?(?:card|carte|kart)"),
                     PaidWith.BANK,
                     whole("(?:by|with|from|par) (?:the |my )?(?:bank transfer|bank|virement)"));
+
+    private static final Pattern SHOPS = whole("shops?|stores?|magasins?|magazins?");
+    private static final Pattern CASH = whole("cash|coins|notes|wallet|especes|liquide|kass");
+    private static final Pattern JUICE = whole("juice");
+    private static final Pattern CARD = whole("cards?|cartes?|kart");
+    private static final Pattern BANK = whole("bank|transfers?|virements?|labank|banque");
 
     private static final Set<String> LITTLE =
             Set.of(
@@ -186,6 +193,41 @@ public final class PlainQuestions {
     /** Whether this word is in a note. */
     boolean knows(String word) {
         return known.contains(word);
+    }
+
+    /** The words of this question that are in notes, such as "taxi". They say what it is about. */
+    Set<String> knownThings(String written, LocalDate today) {
+        String text = PlainWords.text(written);
+        PeriodWords.Found time = PeriodWords.find(text, today);
+        String rest = time == null ? text : time.rest();
+        for (Pattern category : CATEGORIES.values()) {
+            rest = category.matcher(rest).replaceAll(" ");
+        }
+        Set<String> things = PlainWords.of(rest);
+        things.removeAll(LITTLE);
+        things.removeAll(BEFORE_A_THING);
+        things.retainAll(known);
+        return things;
+    }
+
+    /** Whether a question names this category, or something that belongs to it. */
+    static boolean isNamed(Category category, String written, LocalDate today) {
+        String text = PlainWords.text(written);
+        return CATEGORIES.get(category).matcher(text).find()
+                || QuickText.read(written, today).category().filter(category::equals).isPresent()
+                || (category == Category.SHOPPING && SHOPS.matcher(text).find());
+    }
+
+    /** Whether a question names this way of paying, in any words. */
+    static boolean isNamed(PaidWith paidWith, String written) {
+        return (switch (paidWith) {
+                    case CASH -> CASH;
+                    case JUICE -> JUICE;
+                    case CARD -> CARD;
+                    case BANK -> BANK;
+                })
+                .matcher(PlainWords.text(written))
+                .find();
     }
 
     /** Empty when there is a word that nobody understands. */

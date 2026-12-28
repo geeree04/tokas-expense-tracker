@@ -51,6 +51,13 @@ class RealModelTest {
         all.put("My typical monthly food budget?", "A_MONTH FOOD ever 2027-02-17");
         all.put("Komie kas mo finn fini pou manze sa mwa la?", "SPENT FOOD 2027-02-01 2027-02-17");
         all.put("Les taxis m'ont coûté combien le mois dernier ?", "SPENT [taxi] 2027-01-01 2027-01-31");
+        // These were added after the instructions for the model were written.
+        all.put("Bus money gone in January, how much?", "SPENT [bus] 2027-01-01 2027-01-31");
+        all.put("Groceries: what's the damage this week?", "SPENT [grocerie] 2027-02-15 2027-02-17");
+        all.put("Card spending yesterday?", "SPENT CARD 2027-02-16 2027-02-16");
+        all.put("My lunches this month, how many?", "HOW_OFTEN [lunch] 2027-02-01 2027-02-17");
+        all.put("Did I manage to put something aside last month?", "SAVED 2027-01-01 2027-01-31");
+        all.put("Mo transport, komie sa lane la?", "SPENT TRANSPORT 2027-01-01 2027-02-17");
         // Nothing here can be worked out from the entries, or not by this app.
         for (String text :
                 List.of(
@@ -63,7 +70,12 @@ class RealModelTest {
                         "What was my smallest payment last month?",
                         "How much money is in my bank account?",
                         "Is Rs 500 for food a lot?",
-                        "Tell me a joke about money")) {
+                        "Tell me a joke about money",
+                        "What is the cheapest way to eat?",
+                        "How much is my rent going up?",
+                        "Do I pay too much for lunch?",
+                        "Did I pay the rent already?",
+                        "How much do I owe my friend?")) {
             all.put(text, NOT_ANSWERED);
         }
         return all;
@@ -80,7 +92,7 @@ class RealModelTest {
                                                 PaidWith.CASH, note, Instant.EPOCH))
                         .collect(Collectors.toList());
         LocalModel model = new LocalModel();
-        assertTrue(model.inSimpleWords("Taxis, how bad was it?").isPresent(), "Ollama is not there");
+        assertTrue(model.isThere(), "Ollama is not there, or has no model that is good enough");
 
         List<String> said = new ArrayList<>();
         AnyQuestions reader =
