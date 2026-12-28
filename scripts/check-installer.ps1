@@ -10,20 +10,21 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot
 $msi = Get-ChildItem "$root/desktop/build/compose/binaries/main/msi/*.msi" | Select-Object -First 1
 $local = $env:LOCALAPPDATA
-$app = "$local\Programs\ToKas\ToKas.exe"
+$app = "$local\ToKas-app\ToKas.exe"
 $data = Join-Path ([IO.Path]::GetTempPath()) "tokas-installer-check"
 $log = Join-Path ([IO.Path]::GetTempPath()) "tokas-installer.log"
 $places = @(
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs",
-    [Environment]::GetFolderPath("Desktop"),
-    "$local\Programs"
+    [Environment]::GetFolderPath("Desktop")
 )
 
 function Fail($text) { throw "FAILED: $text" }
 
 function Find-Tokas {
-    Get-ChildItem $places -Recurse -Filter "*ToKas*" -ErrorAction SilentlyContinue |
-        ForEach-Object FullName
+    $found = @(Get-ChildItem $places -Recurse -Filter "*ToKas*" -ErrorAction SilentlyContinue)
+    # The folder "ToKas" next to it holds the data of the person, and it stays.
+    $found += @(Get-Item (Split-Path $app) -ErrorAction SilentlyContinue)
+    $found | ForEach-Object FullName
 }
 
 function Invoke-Installer($action) {
@@ -78,7 +79,7 @@ try {
     if (-not (Test-Path "$data\ToKas\tokas.db")) { Fail "The real data was not saved" }
 } finally {
     $env:LOCALAPPDATA = $local
-    Get-Process ToKas -ErrorAction SilentlyContinue | Where-Object Path -like "$local\Programs\ToKas\*" |
+    Get-Process ToKas -ErrorAction SilentlyContinue | Where-Object Path -like "$local\ToKas-app\*" |
         Stop-Process -Force
     Invoke-Installer "/x"
     Remove-Item $log -ErrorAction SilentlyContinue
