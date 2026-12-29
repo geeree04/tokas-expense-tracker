@@ -48,17 +48,18 @@ import io.github.geeree04.tokas.engine.Months
 import io.github.geeree04.tokas.engine.PaidWith
 import io.github.geeree04.tokas.engine.RegularBills
 import io.github.geeree04.tokas.engine.Usual
-import io.github.geeree04.tokas.engine.inbox.Matcher
 import io.github.geeree04.tokas.engine.ask.Rephraser
+import io.github.geeree04.tokas.engine.inbox.Matcher
 import io.github.geeree04.tokas.engine.sky.Sky
 import io.github.geeree04.tokas.engine.sky.SunTimes
 import io.github.geeree04.tokas.screens.add.AddScreen
 import io.github.geeree04.tokas.screens.add.EntryForm
+import io.github.geeree04.tokas.screens.ask.AskScreen
+import io.github.geeree04.tokas.screens.backup.BackupCard
 import io.github.geeree04.tokas.screens.home.HomeScreen
 import io.github.geeree04.tokas.screens.inbox.InboxScreen
 import io.github.geeree04.tokas.screens.lock.AppLock
 import io.github.geeree04.tokas.screens.lock.DeviceLock
-import io.github.geeree04.tokas.screens.ask.AskScreen
 import io.github.geeree04.tokas.screens.lock.LockScreen
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.look.TokasTheme
@@ -81,6 +82,7 @@ import io.github.geeree04.tokas.screens.receipt.ReceiptPhotos
 import io.github.geeree04.tokas.screens.statement.PasswordQuestion
 import io.github.geeree04.tokas.screens.voice.Voice
 import io.github.geeree04.tokas.store.StoreException
+import io.github.geeree04.tokas.sync.SyncException
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -88,6 +90,7 @@ import java.time.YearMonth
 import kotlinx.coroutines.delay
 
 private const val MESSAGE_MILLIS = 6_000L
+private const val BETWEEN_COPIES = 5 * 60_000L
 
 /**
  * The whole app. Android and Windows both open this.
@@ -169,6 +172,17 @@ private fun OpenApp(
 ) {
     val today = now.atZone(SunTimes.MAURITIUS).toLocalDate()
     LaunchedEffect(model, today) { model.startDay(today) }
+    val backup = model.backup
+    val backupState = backup?.state?.collectAsState()?.value
+    // Also brings in what another device wrote in the meantime.
+    if (backup != null) {
+        LaunchedEffect(backup) {
+            while (true) {
+                backup.soon()
+                delay(BETWEEN_COPIES)
+            }
+        }
+    }
     var page by rememberSaveable(stateSaver = Page.saver(state)) { mutableStateOf(Page.Tabs) }
     // Kept here, so that closing a page leads back to where it was opened.
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
@@ -229,6 +243,8 @@ private fun OpenApp(
         when (shown) {
             Page.Tabs -> TabsPage(
                 model, state, today, sky, goal, tab, chosenMonth,
+                signInAgain = backupState?.on == true &&
+                    backupState.problem == SyncException.Reason.SIGN_IN,
                 onTab = { tab = it },
                 onMonth = { chosenMonth = it },
                 onOpen = { page = it },
@@ -289,6 +305,7 @@ private fun OpenApp(
                 onStatement = onStatement?.let { choose -> { closeAfter(choose) } },
                 watchedApps = state.watchedApps.size,
                 onNotices = noticeApps?.let { { page = Page.Notices } },
+                backup = backup?.let { { BackupCard(it, backupState!!, today) } },
                 message = {
                     Message(state, onUndo = model::undoDelete, onDone = model::dismissMessage)
                 },
@@ -386,6 +403,7 @@ private fun TabsPage(
     goal: GoalCheck?,
     tab: Tab,
     chosenMonth: YearMonth,
+    signInAgain: Boolean,
     onTab: (Tab) -> Unit,
     onMonth: (YearMonth) -> Unit,
     onOpen: (Page) -> Unit,
@@ -405,6 +423,7 @@ private fun TabsPage(
                     goal = goal,
                     waiting = state.waiting.size,
                     onInbox = { onOpen(Page.Inbox) },
+                    signInAgain = signInAgain,
                     monthEnd = remember(state, today) {
                         MonthEnd.of(state.entries, state.knownIds, today).orElse(null)
                     },

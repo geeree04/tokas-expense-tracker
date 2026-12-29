@@ -15,7 +15,7 @@ android {
         applicationId = "io.github.geeree04.tokas"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.sdk.get().toInt()
-        versionCode = 5
+        versionCode = 6
         versionName = providers.gradleProperty("tokas.version").get()
         testInstrumentationRunner = "io.github.geeree04.tokas.TestRunner"
     }
@@ -42,6 +42,8 @@ dependencies {
     implementation(libs.androidx.core)
     // Its model is inside the app, so photos are read without internet.
     implementation(libs.mlkit.text)
+    // Asks for the permission for the hidden folder in Google Drive.
+    implementation(libs.play.auth)
     // Reads the words of bank statements. It asks for an old Bouncy Castle, which opens PDFs with
     // a password, so the newest is named here. The rest of it is only for signed files.
     implementation(libs.pdfbox.android) {

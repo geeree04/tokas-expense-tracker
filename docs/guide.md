@@ -34,6 +34,16 @@ Windows + R and enter `"%LOCALAPPDATA%\ToKas-app\ToKas.exe" --made-up-year`.
 
 What ToKas read by itself waits in the inbox. It counts only after you have said yes.
 
+## Backup, and the same on phone and laptop
+
+1. Open **Plan** and tap **Sign in with Google** in the backup card.
+2. Pick your account on Google's page and allow the one permission: files that this app made itself.
+3. Do the same on the other device, with the same account.
+
+Both then show the same entries, within about five minutes while ToKas is open. On a new phone, install
+ToKas and sign in, and everything comes back. If the home screen says that the backup has stopped,
+tap it and sign in again. Nothing is lost in the meantime.
+
 ## Looking back
 
 **Months** shows each month next to the one before it. There you can also ask, for example "How much
@@ -42,9 +52,10 @@ it says so and does not guess.
 
 ## Good to know
 
-- Everything stays on your device, in an encrypted file. There is no account and no server.
-- **There is no backup yet.** If you remove the app from the phone, or lose the phone, the entries
-  are gone. Keeping a phone and a computer the same through your own Google Drive is being built.
+- Everything is on your device, in an encrypted file. Without the sign-in to Google it stays there,
+  and there is **no backup**: if you lose the phone or remove the app, the entries are gone.
+- With the sign-in, a copy is in your own Google Drive, in a folder that only ToKas uses. ToKas cannot
+  see your other files, and nobody else gets a copy.
 - A forgotten phone PIN cannot be reset by ToKas.
 - An update goes over the old version and keeps your entries. Do not remove the old version first.
 

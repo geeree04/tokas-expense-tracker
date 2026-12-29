@@ -25,6 +25,7 @@ PICTURES = {
     "lock": ["lock-14-00", "lock-18-40", "lock-21-00"],
     "ask": ["ask-answer", "ask-unknown"],
     "wide": ["wide-home-14-00", "wide-home-21-00"],
+    "backup": ["backup-home-14-00", "backup-home-21-00"],
     "months": ["months-14-00", "months-21-00"],
 }
 

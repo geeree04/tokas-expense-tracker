@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,8 +37,10 @@ import io.github.geeree04.tokas.screens.look.Icons
 import io.github.geeree04.tokas.screens.look.LocalTokasColors
 import io.github.geeree04.tokas.screens.look.NightSky
 import io.github.geeree04.tokas.screens.look.isNight
+import io.github.geeree04.tokas.screens.parts.ActionRow
 import io.github.geeree04.tokas.screens.parts.Card
 import io.github.geeree04.tokas.screens.parts.CardTitle
+import io.github.geeree04.tokas.screens.parts.Explanation
 import io.github.geeree04.tokas.screens.parts.RoundButton
 import io.github.geeree04.tokas.screens.parts.SwitchRow
 import io.github.geeree04.tokas.screens.parts.TwoColumns
@@ -57,7 +58,7 @@ internal class LockChoice(
     val onChange: (Boolean) -> Unit,
 )
 
-/** The goal, the regular bills, the wallet, the statement, the notifications and the lock. */
+/** The goal, the regular bills, the wallet, the statement, the notifications, the backup and the lock. */
 @Composable
 internal fun PlanScreen(
     goal: GoalCheck?,
@@ -77,6 +78,8 @@ internal fun PlanScreen(
     watchedApps: Int = 0,
     /** Null where there are no notifications to read, as on Windows. */
     onNotices: (() -> Unit)? = null,
+    /** Null where there is no copy in Google Drive, as with the made-up year. */
+    backup: (@Composable () -> Unit)? = null,
     message: @Composable () -> Unit = {},
 ) {
     val colors = LocalTokasColors.current
@@ -111,6 +114,7 @@ internal fun PlanScreen(
                     Card { Wallet(cash, onCount, onAtm) }
                     if (onStatement != null) Card { BankStatement(onStatement) }
                     if (onNotices != null) Card { Notices(watchedApps, onNotices) }
+                    if (backup != null) Card { backup() }
                     if (lock != null) Card { Lock(lock) }
                 },
             )
@@ -253,33 +257,6 @@ private fun Lock(lock: LockChoice) {
         return
     }
     SwitchRow("Ask for my fingerprint or PIN", lock.wanted, lock.onChange)
-}
-
-@Composable
-private fun Explanation(text: String) {
-    Text(
-        text,
-        Modifier.padding(top = 4.dp, bottom = 4.dp),
-        color = LocalTokasColors.current.quietInk,
-        fontSize = 15.sp,
-    )
-}
-
-@Composable
-private fun ActionRow(icon: ImageVector, text: String, onClick: () -> Unit) {
-    val colors = LocalTokasColors.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, Modifier.size(20.dp), colors.selected)
-        Text(text, color = colors.selected, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-    }
 }
 
 /** The state of the goal in one sentence. The words say it, the colour only repeats it. */

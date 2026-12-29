@@ -24,10 +24,13 @@ import io.github.geeree04.tokas.model.TrainedCategoryModel
 import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
 import io.github.geeree04.tokas.screens.TokasModel
+import io.github.geeree04.tokas.screens.backup.BackupParts
 import io.github.geeree04.tokas.store.DataKey
 import io.github.geeree04.tokas.store.SqlStore
 import io.github.geeree04.tokas.store.desktop.JdbcDatabase
 import io.github.geeree04.tokas.store.desktop.WindowsVault
+import io.github.geeree04.tokas.sync.BrowserSignIn
+import io.github.geeree04.tokas.sync.SyncNotes
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
@@ -50,6 +53,8 @@ fun main(arguments: Array<String>) {
     val madeUp = MADE_UP_YEAR in arguments
     val model = TokasModel(
         pdfs = DesktopPdfReader(), loadCategories = TrainedCategoryModel::load,
+        // Made-up figures must never get into the copy of the real ones.
+        backupParts = if (madeUp || googleClientId.isEmpty()) null else backupIn(folder),
     ) {
         if (madeUp) madeUpYear(LocalDate.now(SunTimes.MAURITIUS)) else openStore(folder)
     }
@@ -124,6 +129,14 @@ private fun appIcon(): Painter =
 /** Stays on this computer: Windows copies "Roaming" to other computers, but not "Local". */
 private fun dataFolder(): File =
     File(System.getenv("LOCALAPPDATA") ?: System.getProperty("user.home"), "ToKas")
+
+private fun backupIn(folder: File): BackupParts {
+    val permission = WindowsVault(folder.resolve("google.key").toPath())
+    return BackupParts(
+        DesktopGoogle(BrowserSignIn(googleClientId, permission, ::openBrowser)),
+        SyncNotes(folder.resolve("sync.txt").toPath()),
+    )
+}
 
 private fun openStore(folder: File): SqlStore {
     val data = folder.resolve("tokas.db")

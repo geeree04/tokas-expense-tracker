@@ -18,10 +18,13 @@ import io.github.geeree04.tokas.engine.receipt.PaymentText
 import io.github.geeree04.tokas.engine.receipt.Statement
 import io.github.geeree04.tokas.engine.receipt.TextLine
 import io.github.geeree04.tokas.engine.sky.SunTimes
+import io.github.geeree04.tokas.screens.backup.Backup
+import io.github.geeree04.tokas.screens.backup.BackupParts
 import io.github.geeree04.tokas.screens.parts.title
 import io.github.geeree04.tokas.screens.statement.PdfReader
 import io.github.geeree04.tokas.screens.statement.PdfText
 import io.github.geeree04.tokas.store.StoreException
+import io.github.geeree04.tokas.store.SyncedStore
 import io.github.geeree04.tokas.store.TokasStore
 import java.time.Clock
 import java.time.Instant
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * Stands between the screens and the storage. There is one for the whole app, and it outlives the
@@ -49,6 +53,7 @@ class TokasModel(
     private val clock: Clock = Clock.systemUTC(),
     private val pdfs: PdfReader = PdfReader { _, _ -> PdfText.Unreadable },
     loadCategories: () -> CategoryModel = { CategoryModel.NONE },
+    backupParts: BackupParts? = null,
     private val openStore: () -> TokasStore,
 ) {
     sealed interface State {
@@ -119,6 +124,18 @@ class TokasModel(
 
     private val learned = lazy(loadCategories)
 
+    /** Null when there is nothing to copy to. */
+    val backup: Backup? = backupParts?.let {
+        Backup(
+            it.account, it.notes, clock, scope, it.pause,
+            onDisk = object : Backup.OnDisk {
+                override fun <T : Any> use(work: (SyncedStore) -> T): T? =
+                    runBlocking(disk) { store?.let(work) }
+            },
+            onNews = ::showNews,
+        )
+    }
+
     init {
         open()
         scope.launch(Dispatchers.IO) { learned.value.guess("") }
@@ -133,6 +150,7 @@ class TokasModel(
                 val opened = openStore()
                 store = opened
                 opened.addDueBills()
+                backup?.soon()
                 opened.read()
             } catch (e: StoreException) {
                 State.Closed(e.reason())
@@ -148,6 +166,7 @@ class TokasModel(
             val store = store ?: return@launch
             try {
                 if (store.addDueBills()) mutableState.value = store.read()
+                backup?.soon()
             } catch (_: StoreException) {
                 // Nothing was asked for, so there is nothing to report. It is tried again tomorrow
                 // and with the next change.
@@ -376,10 +395,31 @@ class TokasModel(
             mutableState.value = try {
                 val found = work(store) as? Found
                 store.addDueBills()
+                backup?.soon()
                 store.read(removed).copy(found = found)
             } catch (_: StoreException) {
                 val before = mutableState.value as? State.Open ?: return@launch
                 before.copy(removed = null, saveFailed = true)
+            }
+        }
+    }
+
+    /** Another device had something new. Whatever is on the screen stays there. */
+    private fun showNews() {
+        scope.launch {
+            val store = store ?: return@launch
+            try {
+                store.addDueBills()
+                val fresh = store.read()
+                mutableState.update {
+                    if (it !is State.Open) return@update it
+                    fresh.copy(
+                        locked = it.locked, removed = it.removed, found = it.found,
+                        saveFailed = it.saveFailed,
+                    )
+                }
+            } catch (_: StoreException) {
+                // It is in the storage, and is shown after the next change.
             }
         }
     }

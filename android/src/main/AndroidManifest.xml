@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No internet permission: ToKas cannot send anything. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Lets the phone ask for the fingerprint. The app only gets the answer: yes or no. -->
@@ -19,8 +18,10 @@
         </intent>
     </queries>
 
-    <!-- The text reader asks for these to send statistics to Google. It works without them. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Only for the copy in Google Drive, and only used after signing in. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- The text reader asks for this to send statistics to Google. It works without it. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
@@ -73,7 +74,8 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
-        <!-- Would send those statistics. Without a target, nothing is even tried. -->
+        <!-- Would send those statistics. Without a target, nothing is even tried. A script checks
+             that it is not in the finished app. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
             tools:node="remove" />
