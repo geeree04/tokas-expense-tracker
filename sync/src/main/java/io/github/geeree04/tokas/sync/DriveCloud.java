@@ -30,7 +30,7 @@ public final class DriveCloud implements Cloud {
     private static final int TOO_MANY = 429;
     private static final int SERVER_ERROR = 500;
 
-    private static final Pattern FILE = Pattern.compile("\\{[^{}]*\"id\"[^{}]*}");
+    private static final Pattern FILE = Pattern.compile("\\{[^{}]*\"id\"[^{}]*\\}");
     private static final Pattern NEXT = field("nextPageToken");
     private static final Pattern ID = field("id");
     private static final Pattern NAME = field("name");

@@ -242,3 +242,30 @@ internal fun SwitchRow(text: String, on: Boolean, onChange: (Boolean) -> Unit) {
         )
     }
 }
+
+@Composable
+internal fun Explanation(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier.padding(top = 4.dp, bottom = 4.dp),
+        color = LocalTokasColors.current.quietInk,
+        fontSize = 15.sp,
+    )
+}
+
+@Composable
+internal fun ActionRow(icon: ImageVector, text: String, onClick: () -> Unit) {
+    val colors = LocalTokasColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, Modifier.size(20.dp), colors.selected)
+        Text(text, color = colors.selected, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+    }
+}

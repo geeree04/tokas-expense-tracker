@@ -27,12 +27,14 @@ was saved and what is left this month, on a home screen that follows the real da
 
 ![A past month by day and at night](docs/months.png)
 
-**Version 0.4** answers questions in words, uses the width of a computer's window and has an installer
-for Windows. Version 0.3 fills most of a month by itself: it reads the payment notifications of your
+![When the backup needs a new sign-in](docs/backup.png)
+
+**Version 0.5** keeps a phone and a computer the same through your own Google Drive, which is also
+the backup. Version 0.4 answers questions in words, uses the width of a computer's window and has an
+installer for Windows. Version 0.3 fills most of a month by itself: it reads the payment notifications of your
 bank and the PDF of a statement, guesses what each payment was for, and asks before it counts
 anything. Version 0.2 brought receipts, Juice and voice, and version 0.1 is the tracker by hand:
-salary, expenses, savings, regular bills, a goal, the wallet, every past month and the lock. Keeping
-a phone and a computer the same comes next; its engine is ready and waits for the Google sign-in.
+salary, expenses, savings, regular bills, a goal, the wallet, every past month and the lock.
 
 [How to install and use it](docs/guide.md)
 
@@ -250,8 +252,8 @@ a file is damaged, the app refuses to open it and never deletes or replaces it.
 
 ### The same on every device
 
-This part is finished and tested, but not yet connected to the apps: they have no sign-in, and the
-Android app still has no internet permission.
+This is off until you sign in to Google on the Plan page. After that it runs by itself: a few seconds
+after a change, when the app opens, and every five minutes while it is open.
 
 A `Snapshot` is everything that the devices should agree on. Two of them can always be merged: for
 each entry the newest change wins, and deleting is a change too. The result is the same no matter
@@ -267,10 +269,29 @@ A clock that was wrong once must not win for ever. So a change is always dated l
 replaces. An expense that a regular bill adds gets a fixed early date, so a second device that also
 adds it never undoes a correction.
 
+**The sign-in** asks for one permission only, `drive.appdata`: the hidden folder of this app. ToKas
+cannot see any other file, and it never sees the password.
+
+- On Android, Google Play services shows the page and keeps the permission (`AndroidGoogle`).
+  Google recognises the app by its name and its signature.
+- On Windows, `BrowserSignIn` opens Google in the usual browser. The answer comes back to a small
+  server that listens only on this computer, only while it waits. PKCE makes the answer useless to
+  any other program. The lasting permission is saved encrypted by the Windows account.
+
+There is no client secret in the code, because a secret inside an app that anyone can open is none.
+The client ID in `gradle.properties` is public in every app that signs in. A copy of this project
+needs its own: put it in `tokas.googleClientId`. Without one, the Windows app has no backup card.
+
+`BackupTest` runs two made-up devices with the real screens against a stand-in for Google Drive.
+`BrowserSignInTest` plays Google, with refusals, wrong answers and a lost connection.
+
 ## Privacy
 
-- The Android app has no internet permission. A check looks into the finished app, because a library
-  can bring one along.
+- Nothing leaves the device before you sign in to Google. Then the entries go to the hidden folder
+  of the app in your own Google Drive, and nowhere else. There is no server of ToKas.
+- The Android app has the internet permission for this. The text reader on it would use that to send
+  statistics to Google, so the part that sends is taken out. A check looks into the finished app for
+  that part and for permissions that a library brings along.
 - Photos of receipts, shared confirmations and bank statements are read on the phone and not kept.
 - Notifications are read only after you allow it in Android's settings, and only of the apps you
   pick. None is picked at the start.
@@ -300,6 +321,6 @@ git config core.hooksPath .githooks                # once per clone: switches th
 ./gradlew :desktop:packageMsi                      # its installer (on Windows)
 ./gradlew :android:assembleDebug                   # the Android app
 scripts/check-private-data-test.sh                 # tests of the guard
-scripts/check-android-permissions.sh               # no internet permission slipped in?
+scripts/check-android-permissions.sh               # no other permission slipped in, no statistics?
 python3 scripts/check-android-apis.py              # does the app only use what Android 8 has?
 ```

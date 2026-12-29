@@ -26,6 +26,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":store"))
+            api(project(":sync"))
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.ui)

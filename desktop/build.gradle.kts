@@ -28,6 +28,16 @@ dependencies {
     testImplementation(libs.coroutines)
 }
 
+// The name of the app at Google. It is public, as in every app that signs in.
+val googleClientId = tasks.register("googleClientId") {
+    val id = providers.gradleProperty("tokas.googleClientId").orElse("")
+    val folder = layout.buildDirectory.dir("google")
+    inputs.property("id", id)
+    outputs.dir(folder)
+    doLast { folder.get().file("google-client-id.txt").asFile.writeText(id.get()) }
+}
+sourceSets.main { resources.srcDir(googleClientId) }
+
 tasks.test {
     // Each test class starts from nothing, as the app does.
     forkEvery = 1
@@ -45,7 +55,7 @@ compose.desktop {
             description = "A private expenses tracker"
             vendor = "ToKas"
             // The libraries use these. ./gradlew :desktop:suggestRuntimeModules lists them.
-            modules("java.instrument", "java.sql", "jdk.unsupported")
+            modules("java.instrument", "java.sql", "jdk.crypto.ec", "jdk.unsupported")
             windows {
                 iconFile = project.file("src/main/icons/tokas.ico")
                 // Never changed: Windows sees by it that a newer installer replaces the older one.

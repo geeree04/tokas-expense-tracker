@@ -1,6 +1,7 @@
 package io.github.geeree04.tokas
 
 import android.content.Intent
+import android.content.IntentSender
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -8,11 +9,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import io.github.geeree04.tokas.screens.App
 import io.github.geeree04.tokas.screens.LocalBackHandler
 
@@ -32,6 +37,19 @@ class MainActivity : ComponentActivity() {
         val statement = registerForActivityResult(OpenDocument()) { chosen ->
             if (chosen != null) SharedPayment(this, app.model).read(chosen)
         }
+        val googlePage = registerForActivityResult(StartIntentSenderForResult()) { answer ->
+            app.google.answered(answer.data)
+        }
+        val show = { page: IntentSender ->
+            googlePage.launch(IntentSenderRequest.Builder(page).build())
+        }
+        app.google.show = show
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                // After turning the phone, the new screen is there before the old one goes.
+                if (app.google.show === show) app.google.show = null
+            }
+        })
         setContent {
             CompositionLocalProvider(LocalBackHandler provides { onBack -> BackHandler { onBack() } }) {
                 App(
@@ -63,6 +81,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         app.lock.cameBack()
         noticeApps.lookAgain()
+        app.model.backup?.soon()
     }
 
     override fun onStop() {

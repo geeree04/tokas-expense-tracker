@@ -48,6 +48,7 @@ import io.github.geeree04.tokas.engine.Money
 import io.github.geeree04.tokas.engine.MonthEnd
 import io.github.geeree04.tokas.engine.MonthSummary
 import io.github.geeree04.tokas.engine.sky.Sky
+import io.github.geeree04.tokas.screens.backup.SignInLine
 import io.github.geeree04.tokas.screens.inbox.InboxLine
 import io.github.geeree04.tokas.screens.look.Icons
 import io.github.geeree04.tokas.screens.look.LagoonScene
@@ -99,11 +100,13 @@ internal fun HomeScreen(
     modifier: Modifier = Modifier,
     waiting: Int = 0,
     onInbox: () -> Unit = {},
+    signInAgain: Boolean = false,
     monthEnd: MonthEnd? = null,
     onMonthEnd: (MonthEnd, save: Boolean) -> Unit = { _, _ -> },
 ) {
     val notices = buildList<@Composable (Modifier) -> Unit> {
         if (waiting > 0) add { InboxLine(waiting, Modifier.clickable(onClick = onInbox).then(it)) }
+        if (signInAgain) add { SignInLine(Modifier.clickable(onClick = onPlan).then(it)) }
         if (monthEnd != null) add { MonthEndOffer(monthEnd, onMonthEnd, it) }
     }
     if (isNight(sky)) NightHome(month, today, goal, notices, onMonths, onPlan, onEntry, modifier)
