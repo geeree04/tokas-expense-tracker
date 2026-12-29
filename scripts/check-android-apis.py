@@ -5,6 +5,9 @@ passes every test on a computer and then stops the app on an older phone. Androi
 not look into all of our modules, so this one reads the APK itself, after Android's build tools
 have replaced what they can replace.
 
+It also looks at the search patterns. Java takes a "}" as it is, Android wants a backslash before it
+and stops the app otherwise.
+
 Usage: python3 scripts/check-android-apis.py [apk]      (needs ANDROID_HOME)
 """
 
@@ -56,10 +59,21 @@ def since(classes: dict, name: str, member: str) -> int | None:
     return min(results) if results else None
 
 
-def calls(sdk: Path, apk: Path) -> set[tuple[str, str, str]]:
-    """Every (our class, their class, member) in the app."""
+def bad_pattern(text: str) -> bool:
+    """Is this a search pattern with a brace that Android does not take?"""
+    if not re.search(r"\\[dDsSwWbpR{]|\(\?|\[\^", text):
+        return False
+    rest = re.sub(r"\\[pP]\{\w+\}|\\.", "", text)
+    rest = re.sub(r"\[[^\]]*\]", "", rest)
+    rest = re.sub(r"\{\d+(,\d*)?\}", "", rest)
+    return "{" in rest or "}" in rest
+
+
+def calls(sdk: Path, apk: Path) -> tuple[set[tuple[str, str, str]], set[tuple[str, str]]]:
+    """Every (our class, their class, member) and every (our class, text) in the app."""
     dexdump = newest(sdk / "build-tools") / "dexdump"
     found = set()
+    texts = set()
     with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(apk) as archive:
         for name in archive.namelist():
             if not re.fullmatch(r"classes\d*\.dex", name):
@@ -73,6 +87,9 @@ def calls(sdk: Path, apk: Path) -> set[tuple[str, str, str]]:
                 if "Class descriptor" in line:
                     descriptor = line.split("'")[1]
                     ours = descriptor if descriptor.startswith(OURS) else None
+                elif ours and "const-string" in line:
+                    written = line.partition('"')[2].rpartition('"')[0]
+                    texts.add((ours, re.sub(r'\\(["\\])', r"\1", written)))
                 elif ours:
                     call = re.search(
                         r"(?:invoke|[si](?:get|put))\S* .*?\bL((?:java|javax|android)/[^;]+);\.([^: ]+):(\S+)",
@@ -81,7 +98,7 @@ def calls(sdk: Path, apk: Path) -> set[tuple[str, str, str]]:
                     if call:
                         owner, member, shape = call.groups()
                         found.add((ours, owner, member + shape if shape[0] == "(" else member))
-    return found
+    return found, texts
 
 
 def changed_after(apk: Path) -> list[Path]:
@@ -113,9 +130,10 @@ def main() -> int:
     oldest = int(re.search(r'^minSdk = "(\d+)"', versions, re.MULTILINE).group(1))
 
     classes = read_versions(sdk)
-    found = calls(sdk, apk)
-    if len(found) < 100:
-        print(f"Only {len(found)} calls found, so this check does not work any more.")
+    found, texts = calls(sdk, apk)
+    patterns = [text for _, text in texts if re.search(r"\\[ds]|\(\?", text)]
+    if len(found) < 100 or len(patterns) < 20:
+        print(f"Only {len(found)} calls and {len(patterns)} patterns found, so this check does not work any more.")
         return 1
     problems = [
         (ours, owner, member, version)
@@ -126,8 +144,14 @@ def main() -> int:
     ]
     for ours, owner, member, version in problems:
         print(f"{ours[1:-1]} uses {owner}.{member}, which needs Android API {version}")
-    print(f"{len(found)} calls checked for Android API {oldest}, {len(problems)} problems.")
-    return 1 if problems else 0
+    stops = sorted((ours, text) for ours, text in texts if bad_pattern(text))
+    for ours, text in stops:
+        print(f"{ours[1:-1]} has a search pattern that stops the app on Android: {text}")
+    print(
+        f"{len(found)} calls and {len(patterns)} patterns checked for Android API {oldest}, "
+        f"{len(problems) + len(stops)} problems."
+    )
+    return 1 if problems or stops else 0
 
 
 if __name__ == "__main__":
